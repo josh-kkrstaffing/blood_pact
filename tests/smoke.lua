@@ -2513,6 +2513,25 @@ check(clickText(gm, "Party") and gm.ns.Party.frame:IsShown(), "the Party button 
 check(clickText(gm, "Casino") and gm.ns.Casino.frame:IsShown(), "the Casino button sits in the title bar, beside Party")
 check(clickText(gm, "Slots") and clickText(gm, "The Card Room") and clickText(gm, "Hold'em") and clickText(gm, "Seven of Clubs") and clickText(gm, "Blackjack")
     and clickText(gm, "The Floor") and clickText(gm, "Roulette"), "the Casino has two rooms: the Floor for roulette and slots, the Card Room for the three card games")
+run(gm, "how to play", function()
+    local G = gm.ns.Casino
+    local f = G.frame
+    local need = { ["Roulette"] = "35 to 1", ["Slots"] = "Three Tigers return 100", ["Blackjack"] = "pays 6 to 5",
+        ["Hold'em"] = "pair of fours or better", ["Seven of Clubs"] = "Take the Box" }
+    for page, words in pairs(need) do
+        G.Toggle(page)
+        if not f:IsShown() then G.Toggle(page) end
+        local how = f.how
+        how:GetScript("OnClick")(how, "LeftButton")
+        check(f.help:IsShown() and f.help:GetText():find(words, 1, true) ~= nil and how:GetText() == "Back to the game"
+            and not f.roulette:IsShown() and not f.holdem:IsShown() and not f.sevens:IsShown(), "How to play explains " .. page)
+        how:GetScript("OnClick")(how, "LeftButton")
+        check(not f.help:IsShown() and how:GetText() == "How to play", "and Back to the game returns to " .. page)
+    end
+    G.Toggle("Chips")
+    check(not f.how:IsShown(), "the Chips page keeps its own help button")
+    G.Toggle("Roulette")
+end)
 run(gm, "rooms", function()
     local f = gm.ns.Casino.frame
     check(f.tabs["Roulette"]:IsShown() and not f.tabs["Blackjack"]:IsShown() and not f.rooms["The Floor"]:IsEnabled(), "a room shows only its own games")

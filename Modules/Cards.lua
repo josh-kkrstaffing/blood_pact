@@ -156,8 +156,12 @@ function K.Rank(cards)
     return score(0, singles[1], singles[2], singles[3], singles[4], singles[5]), 0, singles[1]
 end
 
+local PLURAL = { [2] = "twos", [3] = "threes", [4] = "fours", [5] = "fives", [6] = "sixes", [7] = "sevens", [8] = "eights",
+    [9] = "nines", [10] = "tens", [11] = "jacks", [12] = "queens", [13] = "kings", [14] = "aces" }
+
 function K.HandName(cat, high)
     if cat == 8 and high == 14 then return "a royal flush" end
+    if cat == 1 and PLURAL[high] then return "a pair of " .. PLURAL[high] end     -- the pair's rank decides whether the dealer qualifies
     return K.HANDS[cat]
 end
 

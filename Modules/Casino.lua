@@ -545,6 +545,68 @@ end)
 ns.On("PLAYER_LOGOUT", function() G.Commit() end)
 
 ---------------------------------------------------------------------------
+-- How to play: a page of plain steps for each game, behind the How to play button.
+---------------------------------------------------------------------------
+G.HOWTO = {}
+G.HOWTO["Roulette"] = {
+    "|cffffd100How to play Roulette|r",
+    "1. Type a stake, like 5s or 1g.",
+    "2. Click what to bet on. Each click puts one stake there, and you can bet on several things for the same spin. For one number, type it in the box and click Bet the number.",
+    "3. Click Spin. The ball lands in one of 38 pockets: 1 to 36, 0 and 00.",
+    "|cffffd100What pays|r",
+    "Red, Black, Odd, Even, 1-18 and 19-36 pay 1 to 1: a 1s bet wins 1s.",
+    "A dozen (1st 12, 2nd 12, 3rd 12) or a column pays 2 to 1.",
+    "A single number pays 35 to 1.",
+    "0 and 00 are green. When the ball lands on one, every bet loses except a bet on that number. That is where the house's edge of 5.26% comes from.",
+}
+G.HOWTO["Slots"] = {
+    "|cffffd100How to play Slots|r",
+    "1. Type a stake, like 5s or 1g.",
+    "2. Click Pull. Three reels roll and stop one at a time.",
+    "3. Three of the same symbol wins. Nothing else to decide.",
+    "|cffffd100What pays|r",
+    ("Three Tigers return %d times your stake. Three Sevens %d, three Bars %d, three Bells %d, three Cherries %d, three Lemons %d.")
+        :format(G.SLOT_PAYS.Tiger, G.SLOT_PAYS.Seven, G.SLOT_PAYS.Bar, G.SLOT_PAYS.Bell, G.SLOT_PAYS.Cherry, G.SLOT_PAYS.Lemon),
+    ("Two Cherries on the first two reels return %d times your stake."):format(G.TWO_CHERRIES),
+    "Anything else loses the stake. Over time the machine keeps 7.34% of what is played.",
+}
+G.HOWTO["Blackjack"] = {
+    "|cffffd100How to play Blackjack|r",
+    "Get closer to 21 than the dealer without going over. Cards 2 to 10 count their number, a jack, queen or king counts 10, and an ace counts 11 or 1, whichever suits your hand.",
+    "1. Type a stake and click Deal. You get two cards and see one of the dealer's.",
+    "2. Hit takes another card. Stand keeps what you have. Going over 21 loses at once, and reaching 21 ends your turn at once.",
+    "3. Double doubles your stake for exactly one more card. Split turns two cards of the same rank into two hands, each with its own stake, once a deal.",
+    "4. Then the dealer draws to 17 or more, and draws again on a 17 that counts an ace as 11.",
+    "|cffffd100What pays|r",
+    "Beating the dealer pays 1 to 1. An ace with a ten-card on the deal is blackjack and pays 6 to 5. The same total is a push: your stake comes back. If the dealer goes over 21, every hand still in wins.",
+    "The house's edge is 2.14% against perfect play, and more against guesswork.",
+}
+G.HOWTO["Hold'em"] = {
+    "|cffffd100How to play Hold'em|r",
+    "One poker hand, you against the dealer.",
+    "1. Type your ante as the stake and click Deal. You get two cards, and three shared cards (the flop) are dealt face up.",
+    "2. Raise or Fold. Raise costs twice your ante and plays the hand out. Fold gives up the ante. There is one raise and it is always that size.",
+    "3. Two more shared cards are dealt. Each side makes its best five-card poker hand from its own two cards and the five shared ones.",
+    "|cffffd100\"The dealer doesn't qualify\"|r",
+    "The dealer needs a pair of fours or better to play. With less, the dealer's hand doesn't count: your ante is paid and your raise simply comes back, whatever you hold.",
+    "|cffffd100What pays when the dealer qualifies|r",
+    "Better hand than the dealer: the ante pays by the table and the raise pays 1 to 1. A tie returns everything. A worse hand loses both.",
+    "Ante table: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1.",
+    "Hands, best first: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, a pair, high card. House edge 2.16%.",
+}
+G.HOWTO["Seven of Clubs"] = {
+    "|cffffd100How to play Seven of Clubs|r",
+    "1. Type a stake, pick 1, 3 or 5 rounds and click Deal. The whole deck is dealt to you, the Dealer and the Pit Boss.",
+    "2. The table has a row for each suit. A suit starts with its 7, then its 6, then its 8, and then grows a card at a time down to the ace and up to the king. Whoever holds the 7 of clubs starts.",
+    "3. On your turn, the cards you may lay stand up with a gold edge. Click one. If you can lay a card, you must.",
+    "4. No card to lay? Click Take the Box. You are stuck with it until someone else can't play.",
+    "5. An ace or a king earns one more card: lay it, or click End turn.",
+    "6. A round ends when a hand is empty. Each card left in a hand is 1 point and the Box is 15.",
+    ("7. After the last round the most points pays its stake to the fewest, and the middle seat keeps its own. The house keeps %d%% of a win."):format(V.CUT_PCT),
+    "Holding back a card the others need can leave one of them with the Box. The house counts cards and plays to win, but it never looks at your hand.",
+}
+
+---------------------------------------------------------------------------
 -- The art. Every picture is the addon's own, drawn by tools/art.py: a sheet
 -- of cards, the wheel and its ball, the reel symbols, the felt and a chip.
 ---------------------------------------------------------------------------
@@ -612,6 +674,7 @@ local function roomOf(page)
     end
 end
 local sevensRounds = 3
+local helping = false     -- is the How to play page showing
 local GIVE_UP = "Giving up loses your stake. Click Give up again to do it."
 local HOUSE_PACE = 0.7    -- seconds between the house's moves at Seven of Clubs
 local HOUSE_CHUNK = 4     -- deals the house thinks through per frame while it waits
@@ -825,7 +888,7 @@ local function build()
     f.rooms, f.tabs = {}, {}
     local function open(page)
         stopMoving()
-        game, note = page, nil
+        game, note, helping = page, nil, false
         lastIn[roomOf(page).name] = page
         if page == "Chips" then Chips.Opened() end
         G.Refresh()
@@ -849,6 +912,17 @@ local function build()
     f.stake:SetText("1s")
     f.stakeHint = W.Text(f, "like 5s, 1g or 1g 50s", "GameFontDisableSmall")
     f.stakeHint:SetPoint("TOPLEFT", 140, -100)
+    f.how = W.Button(f, "How to play", 120, 22, function()
+        helping = not helping
+        G.Refresh()
+    end)
+    f.how:SetPoint("TOPRIGHT", -12, -96)
+    f.help = W.Text(f, "", "GameFontHighlight")
+    f.help:SetPoint("TOPLEFT", 12, -128)
+    f.help:SetWidth(536)
+    f.help:SetJustifyH("LEFT")
+    f.help:SetJustifyV("TOP")
+    f.help:SetWordWrap(true)
 
     local function stake()
         local s, why = G.Stake(f.stake:GetText())
@@ -1019,11 +1093,11 @@ local function build()
     action(b, 4, "Double", G.BJDouble)
     action(b, 5, "Split", G.BJSplit)
     -- Hold'em: the dealer and the board on top, your cards below.
-    local h = table_("Your stake is the ante. See your cards and the flop, then call for twice the ante or fold. The dealer needs a pair of fours to qualify. Ante pays: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1. The call pays even money. House edge 2.16%.",
+    local h = table_("Your stake is the ante. See your cards and the flop, then raise twice the ante to play on, or fold. The dealer needs a pair of fours to qualify; if it doesn't, your ante is paid and your raise comes back. Ante pays: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1. The raise pays even money. House edge 2.16%.",
         { { 12, TOP }, { 276, TOP }, { 12, LOW } })
     f.holdem = h
     action(h, 1, "Deal", function() local st = stake(); if not st then return nil, note end; return G.HEDeal(st) end, "accent")
-    action(h, 2, "Call", G.HECall)
+    action(h, 2, "Raise", G.HECall)
     action(h, 3, "Fold", G.HEFold)
 
     -- Seven of Clubs: the four suits on the felt, the house's seats above, your hand below.
@@ -1169,7 +1243,7 @@ end
 function G.Refresh()
     local f = G.frame
     if not (f and f:IsShown()) then return end
-    f:SetHeight(game == SEVENS and 708 or 484)
+    f:SetHeight(helping and 580 or (game == SEVENS and 708 or 484))
     -- While the wheel or the reels are moving, nothing on screen gives the result away.
     if not anim or anim.kind == "house" then
         local _, house = G.Nets(Red.State())
@@ -1187,6 +1261,17 @@ function G.Refresh()
         b:SetEnabled(name ~= game)
     end
     f.sevens:SetShown(game == SEVENS)
+    f.how:SetShown(game ~= "Chips")
+    f.how:SetText(helping and "Back to the game" or "How to play")
+    f.help:SetShown(helping)
+    if helping then
+        -- The instructions take the game's place until Back to the game is clicked.
+        f.roulette:Hide(); f.slots:Hide(); f.blackjack:Hide(); f.holdem:Hide(); f.sevens:Hide(); f.chipsPage:Hide()
+        f.help:SetText(table.concat(G.HOWTO[game] or {}, "\n\n"))
+        f.status:Hide()
+        return
+    end
+    local tip             -- a line of explanation for the status bar, when a result needs one
     f.roulette:SetShown(game == "Roulette")
     f.slots:SetShown(game == "Slots")
     f.blackjack:SetShown(game == "Blackjack")
@@ -1243,7 +1328,10 @@ function G.Refresh()
             lay(board, hand.board, hand)
             you.label:SetText("You" .. (hand.mine and (": " .. hand.mine) or "") .. "   ante " .. Chips.Text(hand.ante))
             lay(you, hand.player, hand)
-            t.result:SetText(playing and ("Call for " .. Chips.Text(hand.ante * 2) .. " or fold")
+            if hand.how == "nofit" then
+                tip = "Doesn't qualify: the dealer needs a pair of fours or better to play. With less, your ante is paid and your raise comes back."
+            end
+            t.result:SetText(playing and ("Raise " .. Chips.Text(hand.ante * 2) .. " to play your hand, or fold and lose the ante")
                 or hand.how == "fold" and ("|cffff6040You folded. The house takes " .. Chips.Text(hand.ante) .. "|r")
                 or ((hand.how == "nofit" and "The dealer doesn't qualify. " or "") .. outcome(hand.staked, hand.back)))
         else
@@ -1254,7 +1342,7 @@ function G.Refresh()
             t.result:SetText("Set your ante as the stake and deal.")
         end
         t.buttons.Deal:SetEnabled(not playing)
-        t.buttons.Call:SetEnabled(playing)
+        t.buttons.Raise:SetEnabled(playing)
         t.buttons.Fold:SetEnabled(playing)
     elseif game == SEVENS then
         local v = f.sevens
@@ -1380,7 +1468,7 @@ function G.Refresh()
         end
         s.pull:SetEnabled(not rolling)
     end
-    f.status:SetText(note and ("|cffffd100" .. note .. "|r") or "Chips are play chips: they never turn back into gold. The house is the guild.")
+    f.status:SetText(note and ("|cffffd100" .. note .. "|r") or tip or "Chips are play chips: they never turn back into gold. The house is the guild.")
 end
 
 -- Open or close the Casino. With a page name ("Chips", "Slots"...) it opens on that page.

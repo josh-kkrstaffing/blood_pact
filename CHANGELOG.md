@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- New: a How to play button on every game in the Casino. It swaps the table for plain step-by-step instructions and what each result pays, and Back to the game returns you to where you were
+- Hold'em: the button to play your hand on is now called Raise, and the table says what it costs. There is one raise, always twice the ante
+- Hold'em: when the dealer doesn't qualify, the window now says what that means: the dealer needs a pair of fours or better, and with less your ante is paid and your raise comes back
+- Hold'em: a pair is named by its rank ("a pair of twos"), so you can see why a dealer did or didn't qualify
+
 ## 2.4.0
 
 - New game: Seven of Clubs, the Finnish card game Ristiseiska, in the Casino's new Card Room. You play a match of 1, 3 or 5 rounds against two seats run by the house

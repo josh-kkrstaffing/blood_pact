@@ -706,6 +706,7 @@ test("cards: poker hands rank in order, and Hold'em pays by the table", function
     eq((K.Rank(c("As Ah Kd 7c 5s 3d 2c"))), (K.Rank(c("Ac Ad Kh 7h 5h 3s 2s"))))                                               -- suits don't
     assert(beats("Ks Kh 9d 9c As 2d 3c", "Ks Kh 8d 8c As Qd Jc"))
     eq(K.HandName(8, 14), "a royal flush"); eq(K.HandName(8, 9), "a straight flush"); eq(K.HandName(0, 13), "high card")
+    eq(K.HandName(1, 2), "a pair of twos"); eq(K.HandName(1, 14), "a pair of aces"); eq(K.HandName(2, 14), "two pair")
     eq(K.AntePays(8, 14), 100); eq(K.AntePays(8, 9), 20); eq(K.AntePays(7, 9), 10); eq(K.AntePays(6, 9), 3); eq(K.AntePays(5, 14), 2)
     eq(K.AntePays(4, 9), 1); eq(K.AntePays(0, 14), 1)
     assert(K.DealerQualifies(1, 4) and not K.DealerQualifies(1, 3) and not K.DealerQualifies(0, 14) and K.DealerQualifies(2, 3))
