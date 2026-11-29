@@ -31,6 +31,7 @@ W.C = {
     btn      = { 1, 1, 1, 0.07 },
     btnHover = { 1, 1, 1, 0.15 },
     accent   = { 0.80, 0.16, 0.16, 0.92 },
+    warn     = { 0.74, 0.56, 0.08, 0.92 },
     text     = { 0.93, 0.93, 0.94 },
     muted    = { 0.56, 0.56, 0.60 },
     gold     = { 0.96, 0.80, 0.42 },
@@ -212,10 +213,14 @@ function W.Button(parent, text, width, height, onClick, style)
             bg:SetColorTexture(1, 1, 1, hover and b:IsEnabled() and 0.05 or 0)
             return
         end
-        local c = style == "accent" and W.C.accent or (hover and b:IsEnabled() and W.C.btnHover or W.C.btn)
+        local solid = style == "accent" and W.C.accent or style == "gold" and W.C.warn
+        local c = solid or (hover and b:IsEnabled() and W.C.btnHover or W.C.btn)
         local a = (not b:IsEnabled() and style ~= "tab") and 0.5 or 1
-        bg:SetColorTexture(c[1] * (hover and style == "accent" and 1.15 or 1), c[2], c[3], (c[4] or 1) * a)
+        bg:SetColorTexture(math.min(1, c[1] * (hover and solid and 1.15 or 1)), c[2], c[3], (c[4] or 1) * a)
         border:SetColor(hover and b:IsEnabled() and W.C.accent or W.C.border)
+    end
+    function b:SetStyle(to)           -- "gold" marks a button that ends something; nil is the plain look
+        if style ~= to then style = to; paint(false) end
     end
     b:SetScript("OnEnter", function() paint(true) end)
     b:SetScript("OnLeave", function() paint(false) end)

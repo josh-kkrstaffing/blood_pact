@@ -604,6 +604,7 @@ test("casino: a shared table checks the dealer hand its host sends", function()
     assert(not G.DealerHandOK(hand(10, 7, 2)), "it may not draw past a hard 17")
     assert(not G.DealerHandOK(hand(14, 6)), "a soft 17 has to draw")
     assert(G.DealerHandOK(hand(14, 6, 10)) and G.DealerHandOK(hand(14, 13)) and not G.DealerHandOK(hand(10)) and not G.DealerHandOK(nil))
+    assert(G.OneDeck(hand(2, 3), hand(4)) and not G.OneDeck(hand(2, 3), hand(3)), "one deck has no card twice")
 end)
 
 test("minimap button: it sits on the edge of a round or a square minimap", function()

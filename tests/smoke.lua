@@ -2838,7 +2838,8 @@ run(gm, "table: seated", function()
     local t = G.Table()
     G.Refresh()
     check(t and not t.mine and t.host == member.guid and #t.order == 2 and not G.frame.blackjack.buttons.Deal:IsEnabled()
-        and G.frame.blackjack.seats:GetText():find("(host)", 1, true) ~= nil, "the guest is seated, sees who is at the table, and can't deal")
+        and G.frame.blackjack.others[1].label:GetText():find("(host)", 1, true) ~= nil and G.frame:GetHeight() > 500
+        and not G.frame.blackjack.rules:IsShown(), "the guest is seated, sees who is at the table, and can't deal")
     script(gm, 9, 1, 9, 2)                               -- the guest's cards: two tens
 end)
 check(clickText(member, "Deal"), "the host deals a round")
@@ -2858,6 +2859,10 @@ end)
 run(member, "table: the host sees it", function()
     local G = member.ns.Casino
     check(G.Table().players[gm.guid].text == "20" and G.Table().phase == "play" and G.Blackjack().phase == "play", "the host sees the guest has finished")
+    G.Refresh()
+    local sp = G.frame.blackjack.others[1]
+    check(#G.Table().players[gm.guid].cards == 2 and sp.cards[1]:IsShown() and sp.cards[2]:IsShown() and not sp.cards[3]:IsShown()
+        and sp.status:GetText() == "20", "and sees the guest's cards face up")
 end)
 check(clickText(member, "Stand"), "the host stands, and that is everyone")
 advance(2)
@@ -2871,7 +2876,7 @@ run(gm, "table: the guest is paid", function()
     local hand = G.Blackjack()
     check(hand.phase == "done" and hand.back == 200 and #hand.dealer == 2 and member.ns.Cards.Total(hand.dealer) == 17, "the guest is paid against the same dealer hand")
     G.Refresh()
-    check(G.frame.blackjack.seats:GetText():find("won 1s", 1, true) ~= nil, "and the table shows what each seat won")
+    check(G.frame.blackjack.others[1].status:GetText():find("won 1s", 1, true) ~= nil, "and the table shows what each seat won")
     script(gm, 9, 1, 5, 1)                               -- next round the guest gets 16 and then dithers
 end)
 run(member, "table: round two", function() script(member, 9, 1, 7, 1, 9, 1, 9, 2) end)      -- the dealer 18, the host 20
@@ -2900,6 +2905,70 @@ run(gm, "table: gone", function()
     check(member.ns.Casino.Table() == nil and #G.TablesOpen() == 0, "and the table is gone for everyone")
     G.rng = math.random
     G.frame:Hide()
+    member.ns.Casino.frame:Hide()
+end)
+
+-- A shared Hold'em table: one deck, one flop and one dealer for every seat.
+local function atHoldem(c)
+    local G = c.ns.Casino
+    G.Toggle("Hold'em")
+    if not G.frame:IsShown() then G.Toggle("Hold'em") end
+    return G
+end
+local heBefore = {}
+run(member, "poker table: the host sits down", function() heBefore.member = atHoldem(member).Available() end)
+check(clickText(member, "Open a table"), "open a Hold'em table")
+advance(2)
+run(gm, "poker table: a guildmate joins", function()
+    local G = atHoldem(gm)
+    heBefore.gm = G.Available()
+    check(#G.TablesOpen("Hold'em") == 1 and #G.TablesOpen("Blackjack") == 0 and G.frame.holdem.joinBtn:IsShown(), "the table is listed as a Hold'em table")
+    press(G.frame.holdem.joinBtn)
+end)
+advance(2)
+check(clickText(member, "Deal"), "the host deals Hold'em to the table")
+advance(2)
+run(gm, "poker table: the guest's cards", function()
+    local G = gm.ns.Casino
+    local mine, theirs = G.Holdem(), member.ns.Casino.Holdem()
+    check(mine and mine.table and mine.phase == "flop" and mine.dealer == nil and #mine.board == 3 and theirs.phase == "flop"
+        and G.OneDeck(mine.player, theirs.player, mine.board) and mine.board[1].r == theirs.board[1].r and mine.board[3].s == theirs.board[3].s,
+        "every seat has its own two cards from one deck, and the same flop")
+    G.Refresh()
+    check(not G.frame.holdem.others[1].cards[1]:IsShown() and G.frame.holdem.buttons.Raise:IsEnabled(), "other seats' cards stay hidden until the showdown")
+end)
+check(clickText(gm, "Raise"), "the guest raises")
+advance(2)
+run(gm, "poker table: waiting", function()
+    local G = gm.ns.Casino
+    check(G.Holdem().phase == "wait" and G.Available() == heBefore.gm - 300 and member.ns.Casino.Table().players[gm.guid].text == "raised", "and waits, with ante and raise held")
+end)
+check(clickText(member, "Fold"), "the host folds, and that is everyone")
+advance(2)
+run(gm, "poker table: showdown", function()
+    local G = gm.ns.Casino
+    local mine, theirs = G.Holdem(), member.ns.Casino.Holdem()
+    check(mine.phase == "done" and #mine.board == 5 and #mine.dealer == 2 and G.OneDeck(mine.player, theirs.player, mine.board, mine.dealer)
+        and G.Available() == heBefore.gm - 300 + mine.back, "the last two cards and the dealer's hand are turned over, and the guest is settled")
+    check(theirs.how == "fold" and #theirs.dealer == 2 and theirs.dealer[1].r == mine.dealer[1].r, "the host, who folded, still sees the dealer's hand")
+    G.Refresh()
+    check(G.frame.holdem.others[1].cards[2]:IsShown() and G.frame.holdem.others[1].status:GetText():find("folded: lost 1s", 1, true) ~= nil, "and everyone's cards are face up")
+end)
+run(member, "poker table: the host's fold", function()
+    check(member.ns.Casino.Available() == heBefore.member - 100, "and lost only the ante")
+end)
+advance(1)
+check(clickText(member, "Deal"), "a second Hold'em round")
+advance(61)
+run(gm, "poker table: too slow", function()
+    local mine = gm.ns.Casino.Holdem()
+    check(mine.phase == "done" and mine.how == "fold" and mine.slow and member.ns.Casino.Holdem().slow and member.ns.Casino.Table().phase == "idle", "a seat that doesn't act within a minute is folded")
+end)
+check(clickText(member, "Close the table"), "the host closes the Hold'em table")
+advance(2)
+run(gm, "poker table: gone", function()
+    check(gm.ns.Casino.Table() == nil and member.ns.Casino.Table() == nil, "and it is gone for everyone")
+    gm.ns.Casino.frame:Hide()
     member.ns.Casino.frame:Hide()
 end)
 

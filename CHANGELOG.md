@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0
+
+- New: shared Hold'em tables. Open a table on the Hold'em page and up to five guildmates sit at it. The host deals from one deck: everyone gets their own two cards and shares the same flop and the same dealer. Each seat raises or folds on its own ante
+- At a Hold'em table the other seats' cards are turned over at the showdown, with the dealer's. A seat that takes more than a minute is folded
+- Blackjack tables now show every other seat's cards, face up, in a row under the buttons, and they update as a seat hits
+- "Close the table" and "Leave the table" are now a yellow button
+- Fixed: when the dealer had blackjack, the other seats showed as "playing" beside their result
+- Everyone at a table needs this version
+
 ## 2.6.0
 
 - New: shared blackjack tables. Open a table on the Blackjack page and up to five guildmates can sit at it. The host deals, and everyone plays their own cards and their own stake against the same dealer hand, as at a real table

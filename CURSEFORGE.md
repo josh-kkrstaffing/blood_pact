@@ -53,6 +53,7 @@ Everything syncs between guild members inside the game. There is no website, no 
 - Roulette, on a spinning American wheel
 - Slots, with rolling reels and a 100-times jackpot for three Tigers
 - Blackjack, with doubling and splitting, dealt in real playing cards. Open a table and up to five guildmates play against the same dealer
+- Hold'em tables too: one deck, one flop and one dealer for up to five guildmates
 - Hold'em against the dealer
 - Seven of Clubs, the Finnish card game Ristiseiska, with the penalty Box. A game of skill against a house that counts cards
 

@@ -229,7 +229,7 @@ end
 ---------------------------------------------------------------------------
 local function draw() return { r = G.rng(13) + 1, s = G.rng(4) } end      -- each card dealt fresh
 local bj                  -- the hand in progress, or the last one finished
-local tableMineDone, tableSettled         -- set by the shared table, further down
+local tableMineDone, tableSettled, tableShow          -- set by the shared table, further down
 
 function G.Blackjack() return bj end
 
@@ -289,6 +289,7 @@ function G.BJHit()
     if not h then return nil, why end
     h.cards[#h.cards + 1] = draw()
     if (K.Total(h.cards)) >= 21 then h.done = true; bjNext() end
+    if bj.table and bj.phase == "play" then tableShow() end       -- the table sees every card as it lands
     return bj
 end
 
@@ -336,28 +337,31 @@ function G.BJSplit()
     bj.hands[2] = second
     for _, x in ipairs(bj.hands) do if (K.Total(x.cards)) == 21 then x.done = true end end
     bjNext()
+    if bj.table and bj.phase == "play" then tableShow() end
     return bj
 end
 
 ---------------------------------------------------------------------------
--- A shared blackjack table. One guildmate hosts; up to five sit at it. The
--- host's addon deals one dealer hand for the round and everybody plays their
--- own cards against it, each on their own addon with their own stake, as at a
--- real table. The dealer's hidden cards are sent only once every seat has
--- finished. Everything travels on the guild's addon channel, which is why a
--- table can't run inside an instance.
--- Messages are { t = "TB", k = kind, h = host's id, ... }:
+-- Shared tables. One guildmate hosts; up to five sit at it. The host's addon
+-- deals for the round and everybody plays their own cards against the same
+-- dealer, each on their own addon with their own stake, as at a real table.
+-- The dealer's hidden cards are sent only once every seat has finished.
+-- Everything travels on the guild's addon channel, which is why a table can't
+-- run inside an instance.
+-- Messages are { t = "TB" (blackjack) or "TH" (Hold'em), k = kind, h = host's id, ... }:
 --   o  the host's seat list, sent on every change and every few seconds
 --   x  the host closed the table        j / l  a guildmate asks to sit / leaves
---   d  a round is dealt: n = round, u = the dealer's first card (f = the whole
---      hand, only when the dealer has blackjack and the round ends at once)
---   f  a seat has finished its hand (s = a few words)   w  what a seat won or lost
---   r  the dealer's whole hand
+--   d  a round is dealt (n = round, and that game's cards)
+--   c  the cards a seat was dealt       f  a seat has finished (s = a few words, c = its cards)
+--   w  what a seat won or lost (v)      r  the dealer's hidden cards
 ---------------------------------------------------------------------------
 G.TABLE_SEATS, G.TABLE_WAIT, G.TABLE_VOID, G.TABLE_BEACON, G.TABLE_STALE = 5, 60, 150, 15, 45
-local seat                -- the table I sit at: { host, mine, round, phase, players = { [guid] = { text, done } }, order = { guid... } }
-local openTables = {}     -- tables I have heard of: [host guid] = { seen, n }
+local seat                -- the table I sit at: { game, host, mine, round, phase, players = { [guid] = { text, done, cards } }, order = { guid... } }
+local openTables = {}     -- tables I have heard of: [host guid] = { seen, n, game }
 local askedToJoin
+local TABLE_TYPE = { Blackjack = "TB", ["Hold'em"] = "TH" }
+local TABLE_GAME = { TB = "Blackjack", TH = "Hold'em" }
+local tables = {}         -- what differs by game: [game] = { deal(), reveal(), onDeal(msg), onReveal(msg), void(round) }
 
 function G.Table() return seat end
 
@@ -371,7 +375,7 @@ local function decode(text)
     for part in tostring(text or ""):gmatch("[^.]+") do
         local n = tonumber(part)
         local r, s = n and math.floor(n / 10), n and n % 10
-        if not (r and r >= 2 and r <= 14 and s >= 1 and s <= 4) or #out >= 12 then return nil end
+        if not (r and r >= 2 and r <= 14 and s >= 1 and s <= 4) or #out >= 22 then return nil end
         out[#out + 1] = { r = r, s = s }
     end
     return out
@@ -389,8 +393,21 @@ function G.DealerHandOK(cards)
     return true
 end
 
-local function say(msg)
-    msg.t = "TB"
+-- Are these cards all different, as cards from one deck have to be.
+function G.OneDeck(...)
+    local seen = {}
+    for _, list in ipairs({ ... }) do
+        for _, c in ipairs(list) do
+            local key = c.r * 10 + c.s
+            if seen[key] then return false end
+            seen[key] = true
+        end
+    end
+    return true
+end
+
+local function say(msg, game)
+    msg.t = TABLE_TYPE[game or seat.game]
     return ns.mock or ns.Sync.SendLive(msg)
 end
 local function me() return ns.MyGUID() end
@@ -405,28 +422,37 @@ local function setSeats(list)
 end
 local function sendSeats() say({ k = "o", h = seat.host, p = table.concat(seat.order, ",") }) end
 local function refresh() if G.Refresh then G.Refresh() end end
+local function withResult(text, net)
+    return ((text or ""):gsub(": .*$", "")) .. (net > 0 and (": won " .. Chips.Text(net)) or net == 0 and ": push" or (": lost " .. Chips.Text(-net)))
+end
 
--- The open tables I could join, newest first. -> { { host = guid, name, n } }
-function G.TablesOpen()
+-- The open tables of a game I could join, newest first. -> { { host = guid, name, n } }
+function G.TablesOpen(game)
     local out, now = {}, ns.Now()
     for host, t in pairs(openTables) do
-        if now - t.seen <= G.TABLE_STALE then out[#out + 1] = { host = host, name = nameOf(host), n = t.n, seen = t.seen } end
+        if now - t.seen <= G.TABLE_STALE and (not game or t.game == game) then
+            out[#out + 1] = { host = host, name = nameOf(host), n = t.n, seen = t.seen, game = t.game }
+        end
     end
     table.sort(out, function(a, b) if a.seen ~= b.seen then return a.seen > b.seen end return a.host < b.host end)
     return out
 end
 
-function G.TableOpen()
+local NO_CHANNEL = "A table needs the guild's addon channel, which isn't reachable from here."
+
+function G.TableOpen(game)
+    game = game or "Blackjack"
     if seat then return nil, "You are already at a table." end
-    if bj and bj.phase == "play" then return nil, "Finish this hand first." end
-    seat = { host = me(), mine = true, round = 0, phase = "idle", players = {}, order = {} }
+    if inPlay > 0 then return nil, "Finish this hand first." end
+    seat = { game = game, host = me(), mine = true, round = 0, phase = "idle", players = {}, order = {} }
     setSeats({ me() })
     if not say({ k = "o", h = seat.host, p = seat.host }) then
         seat = nil
-        return nil, "A table needs the guild's addon channel, which isn't reachable from here."
+        return nil, NO_CHANNEL
     end
+    local mine = seat
     local function beacon()                   -- keep telling the guild the table is open, so latecomers can join
-        if not (seat and seat.mine) then return end
+        if seat ~= mine then return end
         sendSeats()
         C_Timer.After(G.TABLE_BEACON, beacon)
     end
@@ -436,10 +462,11 @@ end
 
 function G.TableJoin(host)
     if seat then return nil, "You are already at a table." end
-    if bj and bj.phase == "play" then return nil, "Finish this hand first." end
-    if not openTables[host] then return nil, "That table has closed." end
+    if inPlay > 0 then return nil, "Finish this hand first." end
+    local open = openTables[host]
+    if not open then return nil, "That table has closed." end
     askedToJoin = host
-    if not say({ k = "j", h = host }) then return nil, "A table needs the guild's addon channel, which isn't reachable from here." end
+    if not say({ k = "j", h = host }, open.game) then return nil, NO_CHANNEL end
     return true
 end
 
@@ -452,16 +479,6 @@ function G.TableLeave()
     return true
 end
 
-local function summary()
-    local parts = {}
-    for i, h in ipairs(bj.hands) do
-        local total = (K.Total(h.cards))
-        parts[i] = total > 21 and "bust" or (K.IsNatural(h.cards) and not h.split) and "blackjack" or tostring(total)
-    end
-    return table.concat(parts, " and ")
-end
-
-local hostReveal
 local function allDone()
     for _, guid in ipairs(seat.order) do
         local p = seat.players[guid]
@@ -469,75 +486,28 @@ local function allDone()
     end
     return true
 end
-
--- My own hand at the table is played out: tell the table, and wait for the dealer.
-tableMineDone = function()
-    if not seat then return end
-    local p = seat.players[me()]
-    p.done, p.text = true, summary()
-    say({ k = "f", h = seat.host, n = seat.round, s = p.text })
-    if seat.mine and seat.phase == "play" and allDone() then hostReveal() end
-end
-
-tableSettled = function(net)
-    if not seat then return end
-    local p = seat.players[me()]
-    p.text = (p.text or "") .. (net > 0 and (": won " .. Chips.Text(net)) or net == 0 and ": push" or (": lost " .. Chips.Text(-net)))
-    say({ k = "w", h = seat.host, n = seat.round, v = net })
-end
-
--- The dealer's whole hand is on the table: every seat settles against it.
-local function tableReveal(cards)
-    seat.phase, seat.dealer = "idle", cards
-    if bj and bj.table and bj.round == seat.round and bj.phase ~= "done" then
-        for _, h in ipairs(bj.hands) do h.done = true end       -- a seat still deciding stands where it is
-        bj.at, bj.dealer, bj.revealed = #bj.hands + 1, cards, true
-        bjFinish()
-    end
-end
-
-hostReveal = function()
+local function hostReveal()
     if not (seat and seat.mine and seat.phase == "play") then return end
-    say({ k = "r", h = seat.host, n = seat.round, c = code(seat.full) })
-    tableReveal(seat.full)
+    tables[seat.game].reveal()
     refresh()
 end
 
--- A round begins at my table: deal my own two cards against the dealer's first card.
-local function tableDealt(round, up, full)
+-- A round begins at my table.
+local function roundStarts(round)
     seat.round, seat.phase, seat.dealer = round, "play", nil
     for _, guid in ipairs(seat.order) do
         local p = seat.players[guid]
-        p.inRound, p.done, p.text = true, false, "playing"
+        p.inRound, p.done, p.text, p.cards = true, false, "playing", nil
     end
-    local mine = seat.players[me()]
-    local f = G.frame
-    local stake = f and f:IsShown() and G.Stake(f.stake:GetText())
-    local ok = stake and canStake(stake)
-    if not ok then
-        mine.done, mine.text = true, stake and "sits out: not enough chips" or "sits out"
-        say({ k = "f", h = seat.host, n = round, s = mine.text })
-        if full then seat.phase = "idle" end
-        return
-    end
-    bj = { stake = stake, at = 1, phase = "play", table = true, round = round, revealed = full ~= nil,
-        hands = { { cards = { draw(), draw() }, bet = stake } }, dealer = full or { up } }
-    inPlay = stake
-    if full then seat.phase, seat.dealer = "idle", full end
-    if full or K.IsNatural(bj.hands[1].cards) then
-        bj.hands[1].done, bj.live, bj.at = true, false, 2
-        if full then mine.done, mine.text = true, summary() end
-        bjFinish()
-    end
-    if not full then
+    if seat.mine then
+        C_Timer.After(G.TABLE_WAIT, function()        -- nobody holds the table up for long
+            if seat and seat.mine and seat.round == round then hostReveal() end
+        end)
+    else
+        local at = seat
         C_Timer.After(G.TABLE_VOID, function()        -- the host went quiet: nobody loses a stake to that
-            if seat and not seat.mine and seat.round == round and seat.phase == "play" then
-                if bj and bj.table and bj.round == round and bj.phase ~= "done" then
-                    local staked = 0
-                    for _, h in ipairs(bj.hands) do staked = staked + h.bet end
-                    bj.phase, bj.staked, bj.back, bj.void = "done", staked, staked, true
-                    inPlay = 0
-                end
+            if seat == at and seat.round == round and seat.phase == "play" then
+                tables[seat.game].void(round)
                 seat = nil
                 refresh()
             end
@@ -545,28 +515,51 @@ local function tableDealt(round, up, full)
     end
 end
 
+-- The cards I was dealt, for the rest of the table to see.
+local function showMine(cards)
+    seat.players[me()].cards = cards
+    say({ k = "c", h = seat.host, n = seat.round, c = code(cards) })
+end
+
+-- My own hand at the table is played out: tell the table, and wait for the dealer.
+local function mineDone(text, cards)
+    if not seat then return end
+    local p = seat.players[me()]
+    p.done, p.text, p.cards = true, text, cards or p.cards
+    say({ k = "f", h = seat.host, n = seat.round, s = text, c = cards and code(cards) or nil })
+    if seat.mine and seat.phase == "play" and allDone() then hostReveal() end
+end
+
+-- My hand is settled: tell the table what it won or lost.
+local function mineSettled(net, text, cards)
+    if not seat then return end
+    local p = seat.players[me()]
+    p.done, p.cards = true, cards or p.cards
+    p.text = withResult(text or p.text, net)
+    say({ k = "w", h = seat.host, n = seat.round, v = net, s = text, c = cards and code(cards) or nil })
+    if seat.mine and seat.phase == "play" and allDone() then hostReveal() end
+end
+
+-- The stake I would play this round, if the Casino is open and I have the chips (times is 3 at Hold'em: ante and raise).
+local function tableStake(times)
+    local f = G.frame
+    local stake = f and f:IsShown() and G.Stake(f.stake:GetText())
+    if not stake then return nil, "sits out" end
+    if inPlay > 0 then return nil, "sits out: busy at another game" end
+    if not canStake(stake * times) then return nil, "sits out: not enough chips" end
+    return stake
+end
+
 -- The host deals a round to the whole table.
 function G.TableDeal()
     if not (seat and seat.mine) then return nil, "Only the table's host deals." end
     if seat.phase ~= "idle" then return nil, "This round isn't finished." end
-    local dealer = { draw(), draw() }
-    while K.DealerHits(dealer) do dealer[#dealer + 1] = draw() end
-    local round = seat.round + 1
-    seat.full = dealer
-    local natural = K.IsNatural(dealer)
-    say({ k = "d", h = seat.host, n = round, u = code({ dealer[1] }), f = natural and code(dealer) or nil })
-    tableDealt(round, dealer[1], natural and dealer or nil)
-    if not natural then
-        C_Timer.After(G.TABLE_WAIT, function()        -- nobody holds the table up for long
-            if seat and seat.mine and seat.round == round then hostReveal() end
-        end)
-        if allDone() then hostReveal() end
-    end
+    tables[seat.game].deal()
     return seat
 end
 
-ns.Sync.Handle("TB", function(msg, _, sguid)
-    local k, host = msg.k, msg.h
+local function tableMessage(msg, _, sguid)
+    local k, host, game = msg.k, msg.h, TABLE_GAME[msg.t]
     if sguid == me() or type(host) ~= "string" then return end
     if k == "o" and sguid == host then
         local list, listed = {}, false
@@ -574,18 +567,18 @@ ns.Sync.Handle("TB", function(msg, _, sguid)
             if #list < G.TABLE_SEATS then list[#list + 1] = guid end
             listed = listed or guid == me()
         end
-        openTables[host] = { seen = ns.Now(), n = #list }
+        openTables[host] = { seen = ns.Now(), n = #list, game = game }
         if seat and seat.host == host then
             if listed then setSeats(list) elseif seat.phase == "idle" then seat = nil end
         elseif not seat and askedToJoin == host and listed then
             askedToJoin = nil
-            seat = { host = host, mine = false, round = 0, phase = "idle", players = {}, order = {} }
+            seat = { game = game, host = host, mine = false, round = 0, phase = "idle", players = {}, order = {} }
             setSeats(list)
         end
     elseif k == "x" and sguid == host then
         openTables[host] = nil
         if seat and seat.host == host and seat.phase == "idle" then seat = nil end
-    elseif not (seat and seat.host == host) then
+    elseif not (seat and seat.host == host and seat.game == game) then
         return
     elseif k == "j" and seat.mine then
         if not seat.players[sguid] and #seat.order < G.TABLE_SEATS then
@@ -600,30 +593,111 @@ ns.Sync.Handle("TB", function(msg, _, sguid)
         sendSeats()
         if seat.phase == "play" and allDone() then hostReveal() end
     elseif k == "d" and sguid == host and not seat.mine and type(msg.n) == "number" and msg.n > seat.round and seat.phase == "idle" then
-        local up, full = decode(msg.u), msg.f and decode(msg.f)
-        if up and #up == 1 and (not msg.f or (full and K.IsNatural(full) and #full == 2)) then
-            tableDealt(msg.n, up[1], full)
-        end
+        tables[game].onDeal(msg)
     elseif k == "r" and sguid == host and not seat.mine and msg.n == seat.round and seat.phase == "play" then
-        local cards = decode(msg.c)
-        if cards and G.DealerHandOK(cards) then tableReveal(cards) end
-    elseif (k == "f" or k == "w") and msg.n == seat.round and seat.players[sguid] then
+        tables[game].onReveal(msg)
+    elseif (k == "c" or k == "f" or k == "w") and msg.n == seat.round and seat.players[sguid] then
         local p = seat.players[sguid]
-        if k == "f" then
-            p.done, p.text = true, U.Safe(tostring(msg.s or ""), 30)
+        local cards = msg.c and decode(msg.c)
+        if cards and game == "Blackjack" then p.cards = cards end       -- Hold'em hands are turned over at the showdown
+        if k ~= "c" then
+            p.done = true
+            if msg.s then p.text = U.Safe(tostring(msg.s), 30) end
+            if k == "w" and type(msg.v) == "number" then p.text = withResult(p.text, math.floor(msg.v)) end
             if seat.mine and seat.phase == "play" and allDone() then hostReveal() end
-        elseif type(msg.v) == "number" then
-            local net = math.floor(msg.v)
-            p.text = (p.text or ""):gsub(": .*$", "") .. (net > 0 and (": won " .. Chips.Text(net)) or net == 0 and ": push" or (": lost " .. Chips.Text(-net)))
         end
     end
     refresh()
-end)
+end
+ns.Sync.Handle("TB", tableMessage)
+ns.Sync.Handle("TH", tableMessage)
+
+---------------------------------------------------------------------------
+-- Blackjack at a shared table: the host deals one dealer hand for everyone.
+--   d carries u = the dealer's first card (f = the whole hand, only when the
+--   dealer has blackjack and the round ends at once); r carries c = the hand.
+---------------------------------------------------------------------------
+local function bjCards()
+    local all = {}
+    for _, h in ipairs(bj.hands) do for _, c in ipairs(h.cards) do all[#all + 1] = c end end
+    return all
+end
+local function bjSummary()
+    local parts = {}
+    for i, h in ipairs(bj.hands) do
+        local total = (K.Total(h.cards))
+        parts[i] = total > 21 and "bust" or (K.IsNatural(h.cards) and not h.split) and "blackjack" or tostring(total)
+    end
+    return table.concat(parts, " and ")
+end
+tableMineDone = function() mineDone(bjSummary(), bjCards()) end
+tableSettled = function(net) mineSettled(net, bjSummary(), bjCards()) end
+tableShow = function() if seat then showMine(bjCards()) end end
+
+-- The dealer's whole hand is on the table: every seat settles against it.
+local function bjReveal(cards)
+    seat.phase, seat.dealer = "idle", cards
+    if bj and bj.table and bj.round == seat.round and bj.phase ~= "done" then
+        for _, h in ipairs(bj.hands) do h.done = true end       -- a seat still deciding stands where it is
+        bj.at, bj.dealer, bj.revealed = #bj.hands + 1, cards, true
+        bjFinish()
+    end
+end
+
+-- A round begins: deal my own two cards against the dealer's first card.
+local function bjDealt(round, up, full)
+    roundStarts(round)
+    if full then seat.phase, seat.dealer = "idle", full end
+    local stake, why = tableStake(1)
+    if not stake then return mineDone(why) end
+    bj = { stake = stake, at = 1, phase = "play", table = true, round = round, revealed = full ~= nil,
+        hands = { { cards = { draw(), draw() }, bet = stake } }, dealer = full or { up } }
+    inPlay = stake
+    if full or K.IsNatural(bj.hands[1].cards) then
+        bj.hands[1].done, bj.live, bj.at = true, false, 2
+        bjFinish()
+    else
+        showMine(bjCards())
+    end
+end
+
+tables.Blackjack = {
+    deal = function()
+        local dealer = { draw(), draw() }
+        while K.DealerHits(dealer) do dealer[#dealer + 1] = draw() end
+        local round, natural = seat.round + 1, K.IsNatural(dealer)
+        seat.full = dealer
+        say({ k = "d", h = seat.host, n = round, u = code({ dealer[1] }), f = natural and code(dealer) or nil })
+        bjDealt(round, dealer[1], natural and dealer or nil)
+        if seat.phase == "play" and allDone() then hostReveal() end
+    end,
+    reveal = function()
+        say({ k = "r", h = seat.host, n = seat.round, c = code(seat.full) })
+        bjReveal(seat.full)
+    end,
+    onDeal = function(msg)
+        local up, full = decode(msg.u), msg.f and decode(msg.f)
+        if up and #up == 1 and (not msg.f or (full and K.IsNatural(full) and #full == 2)) then bjDealt(msg.n, up[1], full) end
+    end,
+    onReveal = function(msg)
+        local cards = decode(msg.c)
+        if cards and G.DealerHandOK(cards) then bjReveal(cards) end
+    end,
+    void = function(round)
+        if bj and bj.table and bj.round == round and bj.phase ~= "done" then
+            local staked = 0
+            for _, h in ipairs(bj.hands) do staked = staked + h.bet end
+            bj.phase, bj.staked, bj.back, bj.void = "done", staked, staked, true
+            inPlay = 0
+        end
+    end,
+}
 
 ---------------------------------------------------------------------------
 -- Hold'em against the house
 ---------------------------------------------------------------------------
 local he
+local heTable = {}        -- how a hand at a shared table reports to it: set further down
 
 function G.Holdem() return he end
 
@@ -639,7 +713,7 @@ end
 
 -- Ante up: two cards each and the flop. You need the chips to call as well.
 function G.HEDeal(ante)
-    if he and he.phase == "flop" then return nil, "Call or fold this hand first." end
+    if he and (he.phase == "flop" or he.phase == "wait") then return nil, "Raise or fold this hand first." end
     local ok, why = canStake((ante or 0) * 3)
     if not ok then return nil, (ante or 0) >= 1 and "You need three times the ante: the ante, and twice that to call." or why end
     local d = shuffled()
@@ -653,19 +727,102 @@ function G.HEFold()
     he.phase, he.how, he.staked, he.back = "done", "fold", he.ante, 0
     inPlay = 0
     settle("Hold'em", he.ante, 0)
+    if he.table then heTable.settled(-he.ante, "folded") end
     return he
 end
 
-function G.HECall()
-    if not (he and he.phase == "flop") then return nil, "Deal a hand first." end
-    he.board[4], he.board[5] = he.rest[1], he.rest[2]
+-- The hand goes to the showdown: the whole board is out and the dealer's cards are known.
+local function heShowdown()
     local back, how, pc, ph, dc, dh = K.HoldemBack(he.player, he.dealer, he.board, he.ante)
     he.phase, he.how, he.staked, he.back = "done", how, he.ante * 3, back
     he.mine, he.theirs = K.HandName(pc, ph), K.HandName(dc, dh)
     inPlay = 0
     settle("Hold'em", he.staked, back)
+    if he.table then heTable.settled(back - he.staked, he.mine) end
     return he
 end
+
+function G.HECall()
+    if not (he and he.phase == "flop") then return nil, "Deal a hand first." end
+    if he.table then                  -- at a shared table the last two cards and the dealer's hand come from the host
+        he.phase, he.called = "wait", true
+        inPlay = he.ante * 3
+        heTable.done("raised")
+        return he
+    end
+    he.board[4], he.board[5] = he.rest[1], he.rest[2]
+    return heShowdown()
+end
+
+---------------------------------------------------------------------------
+-- Hold'em at a shared table: the host shuffles one deck for everyone.
+--   d carries b = the flop and p = two cards for each seat, in seat order;
+--   r carries c = the dealer's two cards, then the turn and the river.
+-- A seat's own two cards are shown to the rest of the table at the showdown.
+---------------------------------------------------------------------------
+local function heReveal(cards)
+    seat.phase, seat.dealer = "idle", cards
+    for guid, hole in pairs(seat.holes or {}) do
+        if seat.players[guid] then seat.players[guid].cards = hole end
+    end
+    if not (he and he.table and he.round == seat.round) then return end
+    he.dealer = { cards[1], cards[2] }
+    he.board[4], he.board[5] = cards[3], cards[4]
+    if he.called and he.phase == "wait" then
+        heShowdown()
+    elseif he.phase == "flop" then    -- a seat still deciding folds
+        he.slow = true
+        G.HEFold()
+    end
+end
+
+local function heDealt(round, flop, holes)
+    roundStarts(round)
+    seat.flop, seat.holes = flop, {}
+    for i, guid in ipairs(seat.order) do seat.holes[guid] = { holes[2 * i - 1], holes[2 * i] } end
+    local stake, why = tableStake(3)
+    if not stake then return mineDone(why) end
+    he = { ante = stake, phase = "flop", table = true, round = round, player = seat.holes[me()],
+        board = { flop[1], flop[2], flop[3] } }
+    inPlay = stake
+end
+
+heTable.done = mineDone
+heTable.settled = mineSettled
+tables["Hold'em"] = {
+    deal = function()
+        local d = shuffled()
+        local round, holes = seat.round + 1, {}
+        for i = 1, #seat.order do holes[2 * i - 1], holes[2 * i] = d[6 + 2 * i], d[7 + 2 * i] end
+        seat.full = { d[1], d[2], d[6], d[7] }
+        local flop = { d[3], d[4], d[5] }
+        sendSeats()                   -- so every seat counts its cards against the same list
+        say({ k = "d", h = seat.host, n = round, b = code(flop), p = code(holes) })
+        heDealt(round, flop, holes)
+        if seat.phase == "play" and allDone() then hostReveal() end
+    end,
+    reveal = function()
+        say({ k = "r", h = seat.host, n = seat.round, c = code(seat.full) })
+        heReveal(seat.full)
+    end,
+    onDeal = function(msg)
+        local flop, holes = decode(msg.b), decode(msg.p)
+        if flop and holes and #flop == 3 and #holes == 2 * #seat.order and G.OneDeck(flop, holes) then heDealt(msg.n, flop, holes) end
+    end,
+    onReveal = function(msg)
+        local cards = decode(msg.c)
+        local dealt = {}
+        for _, hole in pairs(seat.holes or {}) do dealt[#dealt + 1] = hole[1]; dealt[#dealt + 1] = hole[2] end
+        if cards and #cards == 4 and G.OneDeck(cards, seat.flop or {}, dealt) then heReveal(cards) end
+    end,
+    void = function(round)
+        if he and he.table and he.round == round and he.phase ~= "done" then
+            local staked = he.called and he.ante * 3 or he.ante
+            he.phase, he.staked, he.back, he.void, he.how = "done", staked, staked, true, "void"
+            inPlay = 0
+        end
+    end,
+}
 
 ---------------------------------------------------------------------------
 -- Seven of Clubs against the house: a match of 1, 3 or 5 rounds at one stake.
@@ -835,7 +992,11 @@ ns.On("PLAYER_LOGOUT", function()
         local hand = G.Blackjack()
         local atBlackjack = hand ~= nil and hand.phase ~= "done"
         settle(atBlackjack and "Blackjack" or "Hold'em", inPlay, 0)
-        if atBlackjack then hand.phase, hand.staked, hand.back = "done", inPlay, 0 end
+        if atBlackjack then
+            hand.phase, hand.staked, hand.back = "done", inPlay, 0
+        elseif he and he.phase ~= "done" then
+            he.phase, he.how, he.staked, he.back = "done", "fold", inPlay, 0
+        end
         inPlay = 0
     end
     G.Commit()
@@ -878,7 +1039,7 @@ G.HOWTO["Blackjack"] = {
     "Beating the dealer pays 1 to 1. An ace with a ten-card on the deal is blackjack and pays 6 to 5. The same total is a push: your stake comes back. If the dealer goes over 21, every hand still in wins.",
     "The house's edge is 2.14% against perfect play, and more against guesswork.",
     "|cffffd100Playing as a table|r",
-    "Open a table and up to five guildmates can sit at it. The host clicks Deal, and everyone plays their own cards and their own stake against the same dealer hand, which is shown once every seat has finished. A seat that takes more than a minute stands where it is. A table can't run inside an instance.",
+    "Open a table and up to five guildmates can sit at it. The host clicks Deal, and everyone plays their own cards and their own stake against the same dealer hand, which is shown once every seat has finished. Everyone's cards are face up under the buttons. A seat that takes more than a minute stands where it is. A table can't run inside an instance.",
 }
 G.HOWTO["Hold'em"] = {
     "|cffffd100How to play Hold'em|r",
@@ -892,6 +1053,8 @@ G.HOWTO["Hold'em"] = {
     "Better hand than the dealer: the ante pays by the table and the raise pays 1 to 1. A tie returns everything. A worse hand loses both.",
     "Ante table: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1.",
     "Hands, best first: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, a pair, high card. House edge 2.16%.",
+    "|cffffd100Playing as a table|r",
+    "Open a table and up to five guildmates can sit at it. The host clicks Deal: everyone gets their own two cards from one deck and shares the same flop and the same dealer. Each seat raises or folds on its own ante. Then the last two cards and the dealer's hand are turned over, along with everyone's cards. A seat that takes more than a minute is folded. A table can't run inside an instance.",
 }
 G.HOWTO["Seven of Clubs"] = {
     "|cffffd100How to play Seven of Clubs|r",
@@ -1011,17 +1174,17 @@ local function fadeIn(c, wait)
 end
 
 -- A place on the table for a row of cards under a label.
-local function spot(t, x, y)
-    local sp = { cards = {}, x = x, y = y }
+local function spot(t, x, y, w, cw, ch)
+    local sp = { cards = {}, x = x, y = y, w = w or SPOT_W, cw = cw or CARD_W }
     sp.label = W.Text(t, "", "GameFontHighlightSmall")
     sp.label:SetPoint("TOPLEFT", x, y)
-    sp.label:SetWidth(SPOT_W)
+    sp.label:SetWidth(sp.w)
     sp.label:SetJustifyH("LEFT")
     sp.label:SetWordWrap(false)
     for i = 1, 11 do
         local c = t:CreateTexture(nil, "ARTWORK", nil, i - 5)
         c:SetTexture(G.ART .. "cards")
-        c:SetSize(CARD_W, CARD_H)
+        c:SetSize(sp.cw, ch or CARD_H)
         c:Hide()
         sp.cards[i] = c
     end
@@ -1036,7 +1199,7 @@ local function lay(sp, list, hand)
         for _, c in ipairs(sp.cards) do c.key = nil end
     end
     local n = #list
-    local gap = n > 1 and math.min(CARD_W + 4, (SPOT_W - CARD_W) / (n - 1)) or 0
+    local gap = n > 1 and math.min(sp.cw + 4, (sp.w - sp.cw) / (n - 1)) or 0
     local fresh = 0
     for i, c in ipairs(sp.cards) do
         local card = list[i]
@@ -1381,46 +1544,56 @@ local function build()
         t.buttons[label] = b
         return b
     end
+    -- A shared table on a card game's page: the button to open, close or leave one, the button to
+    -- join one, and a row under the buttons showing the other seats with their cards.
+    local OTHERS_Y = -258
+    local function tableControls(t, gameName, at, joinText)
+        t.tableBtn = W.Button(t, "Open a table", at.w, at.h, function()
+            local ok, why
+            if seat then ok, why = G.TableLeave() else ok, why = G.TableOpen(gameName) end
+            note = (not ok) and why or nil
+            G.Refresh()
+        end)
+        t.tableBtn:SetPoint("TOPLEFT", at.x, at.y)
+        t.joinBtn = W.Button(t, "Join", at.join, at.h, function()
+            local open = G.TablesOpen(gameName)[1]
+            local ok, why = false, "That table has closed."
+            if open then ok, why = G.TableJoin(open.host) end
+            note = (not ok) and why or "Asked for a seat..."
+            G.Refresh()
+        end)
+        t.joinBtn:SetPoint("TOPLEFT", at.x + at.w + 6, at.y)
+        t.joinText = joinText
+        t.tableHint = W.Text(t, "", "GameFontDisableSmall")
+        t.tableHint:SetPoint("TOPLEFT", at.hintX, at.hintY)
+        t.tableHint:SetWidth(536 - at.hintX)
+        t.tableHint:SetJustifyH("LEFT")
+        t.tableHint:SetWordWrap(false)
+        t.others = {}
+        for i = 1, G.TABLE_SEATS - 1 do
+            local sp = spot(t, (i - 1) * 135, OTHERS_Y, 128, 30, 42)
+            sp.status = W.Text(t, "", "GameFontDisableSmall")
+            sp.status:SetPoint("TOPLEFT", sp.x, OTHERS_Y - 60)
+            sp.status:SetWidth(128)
+            sp.status:SetJustifyH("LEFT")
+            sp.status:SetWordWrap(false)
+            t.others[i] = sp
+        end
+    end
     local TOP, LOW = -6, -86
     -- Blackjack: the dealer on top, your hand below, a split hand beside it.
     local b = table_("Blackjack pays 6 to 5. The dealer hits a soft 17. Double on any two cards, and after a split. Split a pair once; split aces get one card each. House edge 2.14% against perfect play.",
         { { 12, TOP }, { 12, LOW }, { 276, LOW } })
     f.blackjack = b
     action(b, 1, "Deal", function()
-        if seat then return G.TableDeal() end               -- at a shared table the host deals for everyone
+        if seat and seat.game == "Blackjack" then return G.TableDeal() end      -- at a shared table the host deals for everyone
         local st = stake()
         if not st then return nil, note end
         return G.BJDeal(st)
     end, "accent")
     b.rules:ClearAllPoints()
     b.rules:SetPoint("TOPLEFT", 0, -258)
-    b.tableBtn = W.Button(b, "Open a table", 120, 22, function()
-        local ok, why
-        if seat then ok, why = G.TableLeave() else ok, why = G.TableOpen() end
-        note = (not ok) and why or nil
-        G.Refresh()
-    end)
-    b.tableBtn:SetPoint("TOPLEFT", 0, -230)
-    b.joinBtn = W.Button(b, "Join", 190, 22, function()
-        local open = G.TablesOpen()[1]
-        local ok, why = false, "That table has closed."
-        if open then ok, why = G.TableJoin(open.host) end
-        note = (not ok) and why or "Asked for a seat..."
-        G.Refresh()
-    end)
-    b.joinBtn:SetPoint("TOPLEFT", 126, -230)
-    b.tableHint = W.Text(b, "", "GameFontDisableSmall")
-    b.tableHint:SetPoint("TOPLEFT", 126, -235)
-    b.tableHint:SetWidth(410)
-    b.tableHint:SetJustifyH("LEFT")
-    b.tableHint:SetWordWrap(false)
-    b.seats = W.Text(b, "", "GameFontHighlightSmall")       -- who is at the table, on the felt beside the dealer
-    b.seats:SetPoint("TOPLEFT", 276, -8)
-    b.seats:SetWidth(250)
-    b.seats:SetHeight(72)
-    b.seats:SetJustifyH("LEFT")
-    b.seats:SetJustifyV("TOP")
-    b.seats:SetWordWrap(true)
+    tableControls(b, "Blackjack", { x = 0, y = -230, w = 120, h = 22, join = 190, hintX = 126, hintY = -235 }, "Join %s's table (%d)")
     action(b, 2, "Hit", G.BJHit)
     action(b, 3, "Stand", G.BJStand)
     action(b, 4, "Double", G.BJDouble)
@@ -1429,7 +1602,13 @@ local function build()
     local h = table_("Your stake is the ante. See your cards and the flop, then raise twice the ante to play on, or fold. The dealer needs a pair of fours to qualify; if it doesn't, your ante is paid and your raise comes back. Ante pays: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1. The raise pays even money. House edge 2.16%.",
         { { 12, TOP }, { 276, TOP }, { 12, LOW } })
     f.holdem = h
-    action(h, 1, "Deal", function() local st = stake(); if not st then return nil, note end; return G.HEDeal(st) end, "accent")
+    action(h, 1, "Deal", function()
+        if seat and seat.game == "Hold'em" then return G.TableDeal() end
+        local st = stake()
+        if not st then return nil, note end
+        return G.HEDeal(st)
+    end, "accent")
+    tableControls(h, "Hold'em", { x = 312, y = -198, w = 110, h = 26, join = 108, hintX = 0, hintY = -238 }, "Join %s (%d)")
     action(h, 2, "Raise", G.HECall)
     action(h, 3, "Fold", G.HEFold)
 
@@ -1573,10 +1752,44 @@ local function build()
     return f
 end
 
+-- The shared-table part of a card game's page: its buttons, and the other seats with their cards.
+local function showTable(t, gameName, busy, pitch)
+    local here = seat ~= nil and seat.game == gameName
+    local open = (not seat) and G.TablesOpen(gameName)[1] or nil
+    t.tableBtn:SetText(here and (seat.mine and "Close the table" or "Leave the table") or "Open a table")
+    t.tableBtn:SetStyle(here and "gold" or nil)
+    t.tableBtn:SetEnabled((here and seat.phase == "idle") or (not seat and not busy))
+    t.joinBtn:SetShown(open ~= nil)
+    if open then t.joinBtn:SetText(t.joinText:format(open.name, open.n)) end
+    t.joinBtn:SetEnabled(not busy)
+    local hint = here and (seat.mine and "You host: Deal starts a round for everyone at the table." or ("At " .. nameOf(seat.host) .. "'s table: set your stake, and wait for the deal."))
+        or seat and ("You are at a " .. seat.game .. " table.") or pitch
+    t.tableHint:SetShown((open == nil or here) and (here or pitch ~= ""))
+    t.tableHint:SetText(hint)
+    t.rules:SetShown(not here)
+    local n = 0
+    for _, guid in ipairs(here and seat.order or {}) do
+        if guid ~= ns.MyGUID() and t.others[n + 1] then
+            n = n + 1
+            local sp, p = t.others[n], seat.players[guid]
+            sp.label:SetText(nameOf(guid) .. (guid == seat.host and " (host)" or ""))
+            sp.status:SetText(p.text or "")
+            lay(sp, p.cards or {}, p.cards)
+        end
+    end
+    for i = n + 1, #t.others do
+        local sp = t.others[i]
+        sp.label:SetText(i == 1 and here and "Nobody else has sat down yet." or "")
+        sp.status:SetText("")
+        lay(sp, {})
+    end
+end
+
 function G.Refresh()
     local f = G.frame
     if not (f and f:IsShown()) then return end
-    f:SetHeight(helping and 580 or (game == SEVENS and 708 or 484))
+    local atTable = seat ~= nil and seat.game == game
+    f:SetHeight(helping and 580 or (game == SEVENS and 708 or (atTable and 534 or 484)))
     -- While the wheel or the reels are moving, nothing on screen gives the result away.
     if not anim or anim.kind == "house" then
         local _, house = G.Nets(Red.State())
@@ -1630,23 +1843,7 @@ function G.Refresh()
         local waiting = hand ~= nil and hand.phase == "wait"
         local hidden = playing or waiting
         local dealer, first, second = t.spots[1], t.spots[2], t.spots[3]
-        -- The shared table: who sits at it, and the buttons to open, join or leave one.
-        local lines = {}
-        if seat then
-            for _, guid in ipairs(seat.order) do
-                lines[#lines + 1] = ("%s%s: %s"):format(guid == ns.MyGUID() and "You" or nameOf(guid), guid == seat.host and " (host)" or "", seat.players[guid].text or "")
-            end
-        end
-        t.seats:SetText(table.concat(lines, "\n"))
-        local open = (not seat) and G.TablesOpen()[1] or nil
-        t.tableBtn:SetText(seat and (seat.mine and "Close the table" or "Leave the table") or "Open a table")
-        t.tableBtn:SetEnabled(seat and seat.phase == "idle" or (not seat and not hidden))
-        t.joinBtn:SetShown(open ~= nil)
-        if open then t.joinBtn:SetText(("Join %s's table (%d)"):format(open.name, open.n)) end
-        t.joinBtn:SetEnabled(not hidden)
-        t.tableHint:SetShown(open == nil)
-        t.tableHint:SetText(seat and (seat.mine and "You host: Deal starts a round for everyone at the table." or ("At " .. nameOf(seat.host) .. "'s table: set your stake, and wait for the deal."))
-            or "Open a table and guildmates can play their hands against the same dealer.")
+        showTable(t, "Blackjack", hidden, "Open a table and guildmates can play their hands against the same dealer.")
         if hand then
             dealer.label:SetText(hidden and "Dealer" or ("Dealer  (" .. (K.Total(hand.dealer)) .. ")"))
             lay(dealer, hidden and { hand.dealer[1], "back" } or hand.dealer, hand)
@@ -1665,7 +1862,7 @@ function G.Refresh()
             for _, sp in ipairs(t.spots) do lay(sp, {}) end
             t.result:SetText("Set a stake and deal.")
         end
-        t.buttons.Deal:SetEnabled(not hidden and (not seat or (seat.mine and seat.phase == "idle")))
+        t.buttons.Deal:SetEnabled(not hidden and (not atTable or (seat.mine and seat.phase == "idle")))
         t.buttons.Hit:SetEnabled(playing)
         t.buttons.Stand:SetEnabled(playing)
         t.buttons.Double:SetEnabled(playing and G.BJCanDouble())
@@ -1673,10 +1870,12 @@ function G.Refresh()
     elseif game == "Hold'em" then
         local t, hand = f.holdem, G.Holdem()
         local playing = hand ~= nil and hand.phase == "flop"
+        local waiting = hand ~= nil and hand.phase == "wait"
         local dealer, board, you = t.spots[1], t.spots[2], t.spots[3]
+        showTable(t, "Hold'em", playing or waiting, "")
         if hand then
             dealer.label:SetText("Dealer" .. (hand.theirs and (": " .. hand.theirs) or ""))
-            lay(dealer, playing and { "back", "back" } or hand.dealer, hand)
+            lay(dealer, (playing or waiting or not hand.dealer) and { "back", "back" } or hand.dealer, hand)
             board.label:SetText("Board")
             lay(board, hand.board, hand)
             you.label:SetText("You" .. (hand.mine and (": " .. hand.mine) or "") .. "   ante " .. Chips.Text(hand.ante))
@@ -1685,6 +1884,9 @@ function G.Refresh()
                 tip = "Doesn't qualify: the dealer needs a pair of fours or better to play. With less, your ante is paid and your raise comes back."
             end
             t.result:SetText(playing and ("Raise " .. Chips.Text(hand.ante * 2) .. " to play your hand, or fold and lose the ante")
+                or waiting and "You raised. Waiting for the rest of the table..."
+                or hand.void and "The table's host went quiet. Your stake came back."
+                or hand.slow and ("|cffff6040Too slow: your hand was folded. The house takes " .. Chips.Text(hand.ante) .. "|r")
                 or hand.how == "fold" and ("|cffff6040You folded. The house takes " .. Chips.Text(hand.ante) .. "|r")
                 or ((hand.how == "nofit" and "The dealer doesn't qualify. " or "") .. outcome(hand.staked, hand.back)))
         else
@@ -1694,7 +1896,7 @@ function G.Refresh()
             for _, sp in ipairs(t.spots) do lay(sp, {}) end
             t.result:SetText("Set your ante as the stake and deal.")
         end
-        t.buttons.Deal:SetEnabled(not playing)
+        t.buttons.Deal:SetEnabled(not playing and not waiting and (not atTable or (seat.mine and seat.phase == "idle")))
         t.buttons.Raise:SetEnabled(playing)
         t.buttons.Fold:SetEnabled(playing)
     elseif game == SEVENS then
