@@ -250,7 +250,8 @@ function V.PlayOut(round)
             local c = hand[i]
             local s, p = c.s, c.r
             if p == 14 then p = 1 end
-            local l, ok = lo[s], false
+            local l = lo[s]
+            local ok
             if laid == 0 then ok = p == 7 and s == 4
             elseif not l then ok = p == 7
             elseif l == 7 then ok = p == 6
