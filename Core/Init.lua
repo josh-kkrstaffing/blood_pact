@@ -1,7 +1,7 @@
 -- Blind Tiger: addon bootstrap, event dispatch, saved data, guild roster cache.
 local ADDON, ns = ...
 ns.ADDON = ADDON
-ns.VERSION = "2.7.0"
+ns.VERSION = "2.7.1"
 
 local handlers = {}
 local frame = CreateFrame("Frame")
@@ -157,7 +157,7 @@ end
 -- by /tiger about, and once in chat the first time the addon runs.
 ns.ABOUT = {
     author = "Kitch",
-    discord = "https://discord.gg/hfCKk6kED",
+    discord = "https://discord.gg/mh7M8EuCvy",
 }
 -- Blind Tiger is a guild's own tool. Said in the About panel, on CurseForge and in the readme.
 ns.BRAND = "Blind Tiger"      -- an old word for a speakeasy

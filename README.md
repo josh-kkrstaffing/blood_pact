@@ -1,6 +1,6 @@
 # Blind Tiger
 
-Made by **Kitch** for WoW Forever. Want to follow the addon? Join us on Discord: https://discord.gg/hfCKk6kED
+Made by **Kitch** for WoW Forever. Want to follow the addon? Join us on Discord: https://discord.gg/mh7M8EuCvy
 
 **For guilds only.** Blind Tiger works inside one guild and shares only with its members. Its games use play chips among guildmates and are not for the public.
 

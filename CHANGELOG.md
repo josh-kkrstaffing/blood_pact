@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1
+
+- The Discord link on the About page, in `/tiger about` and in the addon list now points at the Blind Tiger server: https://discord.gg/mh7M8EuCvy
+
 ## 2.7.0
 
 - New: shared Hold'em tables. Open a table on the Hold'em page and up to five guildmates sit at it. The host deals from one deck: everyone gets their own two cards and shares the same flop and the same dealer. Each seat raises or folds on its own ante

@@ -3300,7 +3300,7 @@ end)
 
 -- About: who makes it and where to join.
 slash(member, "about")
-check(said(member, "Join us on Discord: https://discord.gg/hfCKk6kED"), "/tiger about gives the Discord link")
+check(said(member, "Join us on Discord: https://discord.gg/mh7M8EuCvy"), "/tiger about gives the Discord link")
 check(said(member, "Made by Kitch."), "/tiger about says who made it")
 run(member, "credit in the window", function()
     open(member)
@@ -3318,7 +3318,7 @@ end)
 run(member, "about panel", function()
     local seen = false
     for _, w in ipairs(member.widgets) do
-        if w._.text == "https://discord.gg/hfCKk6kED" and w:IsVisible() then seen = true end
+        if w._.text == "https://discord.gg/mh7M8EuCvy" and w:IsVisible() then seen = true end
     end
     check(seen, "the About panel shows the link to copy")
 end)
