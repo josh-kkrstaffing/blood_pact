@@ -54,6 +54,7 @@ Everything syncs between guild members inside the game. There is no website, no 
 - Slots, with rolling reels and a 100-times jackpot for three Tigers
 - Blackjack, with doubling and splitting, dealt in real playing cards
 - Hold'em against the dealer
+- Seven of Clubs, the Finnish card game Ristiseiska, with the penalty Box. A game of skill against a house that counts cards
 
 The games play in pictures, and all of the art is Blind Tiger's own.
 

@@ -2511,7 +2511,12 @@ check(clickText(gm, "Raids") and clickText(gm, "Pick a drink") and gm.ns.Drinks.
 run(gm, "close drink", function() gm.ns.Drinks.frame:Hide() end)
 check(clickText(gm, "Party") and gm.ns.Party.frame:IsShown(), "the Party button sits in the title bar")
 check(clickText(gm, "Casino") and gm.ns.Casino.frame:IsShown(), "the Casino button sits in the title bar, beside Party")
-check(clickText(gm, "Slots") and clickText(gm, "Blackjack") and clickText(gm, "Hold'em") and clickText(gm, "Roulette"), "the Casino holds the four games")
+check(clickText(gm, "Slots") and clickText(gm, "The Card Room") and clickText(gm, "Hold'em") and clickText(gm, "Seven of Clubs") and clickText(gm, "Blackjack")
+    and clickText(gm, "The Floor") and clickText(gm, "Roulette"), "the Casino has two rooms: the Floor for roulette and slots, the Card Room for the three card games")
+run(gm, "rooms", function()
+    local f = gm.ns.Casino.frame
+    check(f.tabs["Roulette"]:IsShown() and not f.tabs["Blackjack"]:IsShown() and not f.rooms["The Floor"]:IsEnabled(), "a room shows only its own games")
+end)
 check(clickText(gm, "Chips") and gm.ns.Chips.frame:IsVisible() and not gm.ns.Casino.frame.stake:IsShown(), "and the chips page, in the same window")
 run(gm, "chips page", function()
     local C, f = gm.ns.Chips, gm.ns.Chips.frame
@@ -2643,7 +2648,7 @@ run(member, "the reels roll", function()
     check(not G.Moving() and f.slots.reels[3].sym == "Lemon" and f.slots.result:GetText():find("You won 8s", 1, true) ~= nil, "three Lemons pay 9 for 1")
     script(member, 20, 20, 4)
 end)
-check(clickText(member, "Pull") and clickText(member, "Blackjack"), "leaving a game mid-roll")
+check(clickText(member, "Pull") and clickText(member, "The Card Room"), "leaving a game mid-roll")
 run(member, "cards on the table", function()
     local G = member.ns.Casino
     check(not G.Moving(), "changing tables ends the roll; the result already counted")
@@ -2667,6 +2672,123 @@ run(member, "the showdown", function()
     G.rng = math.random
     G.frame:Hide()
     G.ANIMATE = false
+end)
+
+-- Seven of Clubs: whole matches through the window, with the house on its rule of thumb so the test repeats exactly.
+local function press(w) w:GetScript("OnClick")(w, "LeftButton") end
+local sevensBefore
+run(member, "seven of clubs: the page", function()
+    local G, V = member.ns.Casino, member.ns.Sevens
+    V.THINK = 0
+    local seed = 5
+    G.rng = function(n) seed = (seed * 16807) % 2147483647; return seed % n + 1 end
+    G.Toggle("Seven of Clubs")
+    local f = G.frame
+    sevensBefore = G.Available()
+    check(f.sevens:IsShown() and f.tabs["Seven of Clubs"]:IsShown() and not f.tabs["Roulette"]:IsShown() and not f.rooms["The Card Room"]:IsEnabled(),
+        "Seven of Clubs sits in the Card Room")
+    check(f.sevens.msg:GetText() == "Set a stake, pick the rounds and deal." and not f.sevens.box:IsEnabled() and not f.sevens.giveUp:IsEnabled()
+        and f.sevens.rules:GetText():find("never looks at your hand", 1, true) ~= nil, "before a match: the rules, and how the house plays, are on the page")
+    press(f.sevens.roundButtons[5])
+end)
+check(clickText(member, "Deal"), "deal a match of five rounds")
+run(member, "seven of clubs: a match", function()
+    local G, V = member.ns.Casino, member.ns.Sevens
+    local v, m = G.frame.sevens, G.SevensMatch()
+    check(m ~= nil and m.rounds == 5 and m.n == 1 and m.phase == "play" and m.round.turn == 1, "the match is dealt, and the house has played up to your turn")
+    check(G.Available() == sevensBefore - 100 and member.ns.Char().sevens.stake == 100, "the stake is held while the match is on")
+    check(select(2, G.SevensStart(100, 1)) == "Finish this match first, or give it up.", "one match at a time")
+    check(v.terms:GetText():find("Round 1 of 5", 1, true) ~= nil and v.seats[2]:GetText():find("The Dealer", 1, true) ~= nil and not v.deal:IsEnabled(),
+        "the page shows the round and each seat's cards and points")
+    local guard, between, boxes, sawBox, laid, bad = 0, 0, 0, false, 0, nil
+    while m.phase ~= "done" and guard < 3000 do
+        guard = guard + 1
+        if m.phase == "between" then
+            between = between + 1
+            if v.deal:GetText() ~= "Next round" or not v.msg:GetText():find("went out", 1, true) then bad = "between rounds" end
+            clock = clock + 1                               -- a main button ignores a second click inside a second
+            press(v.deal)
+        else
+            if m.round.turn ~= 1 then bad = "it should be my turn" break end
+            local card
+            for _, b in ipairs(v.hand) do
+                if b:IsShown() and b.glow:IsShown() and not card then card = b end
+            end
+            if card then
+                if v.box:IsEnabled() and v.box:GetText() ~= "End turn" then bad = "the Box offered with a card to lay" end
+                laid = laid + 1
+                press(card)
+            else
+                if not v.box:IsEnabled() or v.box:GetText() ~= "Take the Box" then bad = "no card and no Box" break end
+                boxes = boxes + 1
+                press(v.box)
+            end
+        end
+        for i = 1, 3 do sawBox = sawBox or v.boxes[i]:IsShown() end
+    end
+    check(bad == nil, "every turn offered either cards to lay or the Box, never both" .. (bad and (": " .. bad) or ""))
+    check(m.phase == "done" and between == 4 and laid > 20 and sawBox, "five rounds were played out, with the Box on show when a seat held it")
+    local back = V.Back(m.totals, 100)
+    check(m.back == back and back >= 0 and back <= 200 and G.Available() == sevensBefore - 100 + back and member.ns.Char().sevens == nil,
+        "the match is settled by the points: the most pays the fewest, and the stake is no longer held")
+    local text = v.msg:GetText()
+    check((back > 100 and text:find("Fewest points", 1, true)) or (back == 100 and text:find("your stake comes back", 1, true))
+        or (back < 100 and text:find("Most points", 1, true)), "the result is spelled out")
+    check(v.deal:GetText() == "Deal" and v.deal:IsEnabled() and not v.giveUp:IsEnabled(), "and a new match can be dealt")
+    sevensBefore = G.Available()
+    press(v.roundButtons[1])
+end)
+advance(1)
+check(clickText(member, "Deal") and clickText(member, "Give up"), "deal again, then think about giving up")
+run(member, "seven of clubs: giving up", function()
+    local G = member.ns.Casino
+    local m = G.SevensMatch()
+    check(m.phase ~= "done" and G.frame.status:GetText():find("Click Give up again", 1, true) ~= nil, "giving up asks first")
+end)
+check(clickText(member, "Give up"), "give up for real")
+run(member, "seven of clubs: walking away", function()
+    local G = member.ns.Casino
+    local m = G.SevensMatch()
+    check(m.phase == "done" and m.gaveUp and m.back == 0 and G.Available() == sevensBefore - 100, "giving up loses the stake")
+    check(G.SevensStart(100, 2) == nil and G.SevensStart(100, 3) ~= nil and member.ns.Char().sevens.stake == 100, "a match is 1, 3 or 5 rounds")
+    G.SevensLeftBehind()                                   -- what logging in does when a match was left unfinished
+    check(G.SevensMatch() == nil and G.Available() == sevensBefore - 200 and G.sevensLeft == 100, "a match left by logging out is lost too")
+    G.Refresh()
+    check(G.frame.sevens.msg:GetText():find("left a match unfinished", 1, true) ~= nil, "and the page says so once")
+    -- With the moving pictures on, the house takes its turns one at a time.
+    G.ANIMATE = true
+    member.ns.Sevens.THINK = 3
+    local match = G.SevensStart(100, 1)
+    local round, guard = match.round, 0
+    while round.turn == 1 and not round.over and guard < 60 do
+        guard = guard + 1
+        local plays = member.ns.Sevens.Plays(round, 1)
+        if round.bonus then G.SevensEndTurn() elseif #plays > 0 then G.SevensLay(plays[1]) else G.SevensBox() end
+    end
+    G.Refresh()
+    check(round.turn ~= 1 and G.Moving() and G.frame.sevens.msg:GetText():find("is thinking", 1, true) ~= nil, "the house thinks before it moves")
+    local seat, before = round.turn, round.laid
+    G.Tick(0.2)
+    check(round.turn == seat and round.laid == before, "not at once")
+    G.Tick(0.6)
+    check(round.over or round.turn ~= seat or round.laid > before or round.box == seat, "then it lays a card or takes the Box")
+    local spins = 0
+    while match.phase == "play" and spins < 4000 do
+        spins = spins + 1
+        if round.turn == 1 then
+            local plays = member.ns.Sevens.Plays(round, 1)
+            if round.bonus then G.SevensEndTurn() elseif #plays > 0 then G.SevensLay(plays[1]) else G.SevensBox() end
+            G.Refresh()
+        else
+            G.Tick(0.25)
+        end
+    end
+    G.Tick(0.25)
+    check(match.phase == "done" and round.over and not G.Moving() and G.frame.sevens.deal:IsEnabled(), "and the match plays through to its end with the pictures moving")
+    G.ANIMATE = false
+    member.ns.Sevens.THINK = 48
+    G.rng = math.random
+    G.frame:Hide()
 end)
 GROUPS[gm.guid], GROUPS[officer.guid], GROUPS[member.guid], LEADERS[gm.guid], LEADERS[officer.guid], LEADERS[member.guid] =
     partyGroups[1], partyGroups[2], partyGroups[3], partyGroups[4], partyGroups[5], partyGroups[6]

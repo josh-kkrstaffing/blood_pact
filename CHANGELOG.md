@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.0
+
+- New game: Seven of Clubs, the Finnish card game Ristiseiska, in the Casino's new Card Room. You play a match of 1, 3 or 5 rounds against two seats run by the house
+- Finnish rules: a suit opens with its 7, then the 6, then the 8, then runs out to the ace and the king. You must lay a card if you can. An ace or a king earns one more card
+- The Box, as a Finnish table plays it: if you can't lay a card you take the Box, and you keep it until someone else can't play. When a hand empties, each card left in hand is a point and the Box is 15 more
+- After the last round the seat with the most points pays its stake to the seat with the fewest, and the seat in the middle is safe. The house keeps 20% of a win
+- The house plays to win. It counts cards and thinks each move through, working only from its own hand, the cards on the table and how many cards each seat holds. It never looks at your hand, and its two seats don't help each other
+- This is a game of skill, so the house's edge depends on how well you play. It was measured by playing test matches, not worked out from the rules: about 7% for a player as strong as the house, and about 20%, 31% and 40% (one, three and five rounds) for a careful player who doesn't count cards. A longer match favours the stronger player
+- The Casino is now two rooms and the cashier: the Floor (roulette, slots), the Card Room (blackjack, Hold'em, Seven of Clubs) and Chips
+- The Box makes the guild's feed after a match of three or five rounds: a win without once being stuck with it, or being stuck with it every round
+- Giving up a match, or logging out in the middle of one, costs its stake
+
 ## 2.3.0
 
 - New: a Casino button in the title bar, between Party and the glass button. It opens the Casino from any tab

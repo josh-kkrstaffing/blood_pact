@@ -11,7 +11,7 @@ local _, ns = ...
 local G = {}
 ns.Casino = G
 
-local U, Red, Chips, K = ns.U, ns.Reducer, ns.Chips, ns.Cards
+local U, Red, Chips, K, V = ns.U, ns.Reducer, ns.Chips, ns.Cards, ns.Sevens
 
 G.MAX_MULT = 100          -- the most any game returns on one stake (the slots jackpot)
 G.COMMIT_EVERY = 25       -- plays before a session is written to the log
@@ -154,10 +154,10 @@ end
 
 -- Chips I can stake right now: confirmed chips, plus or minus what I've played,
 -- less what is sitting on a table in a hand that isn't over.
-local inPlay = 0
+local inPlay, heldAtSevens = 0, 0
 function G.Available()
     local mine = Chips.Balances(Red.State())[ns.MyGUID()]
-    return math.max(0, (mine and mine.ok or 0) + (G.Unwritten()) - inPlay)
+    return math.max(0, (mine and mine.ok or 0) + (G.Unwritten()) - inPlay - heldAtSevens)
 end
 
 -- Write my finished plays to the guild's log, one entry per game.
@@ -379,6 +379,163 @@ function G.HECall()
     return he
 end
 
+---------------------------------------------------------------------------
+-- Seven of Clubs against the house: a match of 1, 3 or 5 rounds at one stake.
+-- The rules, the money and the house's way of playing are in Sevens.lua.
+---------------------------------------------------------------------------
+local SEVENS = "Seven of Clubs"
+local s7                  -- the match in progress, or the last one finished
+
+function G.SevensMatch() return s7 end
+
+local function think(n) return math.random(n) end       -- the house's thinking never draws on the deal
+
+local function sevensDeal()
+    s7.n = s7.n + 1
+    s7.round, s7.pts, s7.phase = V.Deal(shuffled(), G.rng(V.SEATS)), nil, "play"
+end
+
+-- A round just ended: add up the points, and settle the match after the last one.
+local function sevensScore()
+    s7.pts = V.Score(s7.round)
+    for i = 1, V.SEATS do s7.totals[i] = s7.totals[i] + s7.pts[i] end
+    if s7.round.box == 1 then s7.stuck = s7.stuck + 1 end
+    if s7.n < s7.rounds then
+        s7.phase = "between"
+        return
+    end
+    s7.phase, s7.staked, s7.back = "done", s7.stake, V.Back(s7.totals, s7.stake)
+    s7.standing = V.Standing(s7.totals, 1)
+    heldAtSevens = 0
+    ns.Char().sevens = nil
+    settle(SEVENS, s7.stake, s7.back)
+    -- The Box makes the floor's feed after a longer match: a clean win, or stuck every round.
+    local clean, every = s7.stuck == 0 and s7.standing > 0, s7.stuck == s7.rounds
+    if s7.rounds >= 3 and (clean or every) then
+        addFeed(clean and "You won at Seven of Clubs without being stuck with the Box."
+            or ("You were stuck with the Box in all %d rounds of Seven of Clubs."):format(s7.rounds))
+        if not ns.mock then ns.Sync.SendLive({ t = "CB", r = s7.rounds, c = clean and 1 or 0 }) end
+    end
+end
+
+-- Start a match. -> the match, or nil and why.
+function G.SevensStart(stake, rounds)
+    if s7 and s7.phase ~= "done" then return nil, "Finish this match first, or give it up." end
+    local offered = false
+    for _, r in ipairs(V.ROUNDS) do offered = offered or r == rounds end
+    if not offered then return nil, "Pick 1, 3 or 5 rounds." end
+    local ok, why = canStake(stake or 0)
+    if not ok then return nil, why end
+    s7 = { stake = stake, rounds = rounds, n = 0, totals = { 0, 0, 0 }, stuck = 0 }
+    heldAtSevens = stake
+    ns.Char().sevens = { stake = stake }          -- so a match that is walked away from still costs its stake
+    sevensDeal()
+    return s7
+end
+
+local function sevensTurn()
+    if not (s7 and s7.phase == "play") then return nil, "Deal a match first." end
+    if s7.round.turn ~= 1 then return nil, "Wait for the house to play." end
+    return s7.round
+end
+
+function G.SevensLay(card)
+    local round, why = sevensTurn()
+    if not round then return nil, why end
+    local ok, err = V.Lay(round, 1, card)
+    if not ok then return nil, err end
+    if round.over then sevensScore() end
+    return s7
+end
+
+function G.SevensBox()
+    local round, why = sevensTurn()
+    if not round then return nil, why end
+    local ok, err = V.TakeBox(round, 1)
+    if not ok then return nil, err end
+    return s7
+end
+
+function G.SevensEndTurn()
+    local round, why = sevensTurn()
+    if not round then return nil, why end
+    local ok, err = V.EndBonus(round, 1)
+    if not ok then return nil, err end
+    return s7
+end
+
+-- The house's moves. Its thinking comes in pieces (Sevens.lua) so the window
+-- can spread it over a few frames and the game never stutters.
+local function houseToMove() return s7 ~= nil and s7.phase == "play" and not s7.round.over and s7.round.turn ~= 1 end
+
+local function housePlan()
+    local round = s7.round
+    if #V.Plays(round, round.turn) == 0 then return { box = true } end
+    return { st = V.ThinkStart(round, round.turn, s7.totals, s7.n == s7.rounds) }
+end
+
+local function houseAct(plan)
+    local round = s7.round
+    local seat = round.turn
+    if plan.box then
+        V.TakeBox(round, seat)
+    else
+        local c = V.ThinkBest(plan.st)
+        if c then V.Lay(round, seat, c) else V.EndBonus(round, seat) end
+    end
+    if round.over then sevensScore() end
+end
+
+-- One whole move by the house, if it is the house's turn. -> did it move
+function G.SevensStep()
+    if not houseToMove() then return false end
+    local plan = housePlan()
+    if plan.st then V.ThinkMore(plan.st, V.THINK, think) end
+    houseAct(plan)
+    return true
+end
+
+function G.SevensNext()
+    if not (s7 and s7.phase == "between") then return nil, "There is no round to deal." end
+    sevensDeal()
+    return s7
+end
+
+-- Walk away from a match: the stake is lost.
+function G.SevensGiveUp()
+    if not (s7 and s7.phase ~= "done") then return nil, "There is no match to give up." end
+    s7.phase, s7.staked, s7.back, s7.gaveUp = "done", s7.stake, 0, true
+    heldAtSevens = 0
+    ns.Char().sevens = nil
+    settle(SEVENS, s7.stake, 0)
+    return s7
+end
+
+-- A match left unfinished by logging out or reloading is lost the same way.
+function G.SevensLeftBehind()
+    local c = ns.db and ns.Char()
+    if not c then return end
+    local left = c.sevens
+    c.sevens, s7, heldAtSevens = nil, nil, 0
+    if type(left) == "table" and type(left.stake) == "number" and left.stake >= 1 and left.stake <= 1e9 then
+        local t = tally()
+        local s = t[SEVENS] or { n = 0, bet = 0, net = 0 }
+        t[SEVENS] = s
+        s.n, s.bet, s.net = s.n + 1, s.bet + left.stake, s.net - left.stake
+        G.sevensLeft = left.stake
+    end
+end
+ns.On("PLAYER_LOGIN", G.SevensLeftBehind)
+
+-- A guildmate and the Box, for the floor's feed.
+ns.Sync.Handle("CB", function(msg, _, sguid)
+    if sguid == ns.MyGUID() or (msg.r ~= 3 and msg.r ~= 5) then return end
+    local who = U.Safe(ns.NameForGUID(sguid) or "A guildmate", 30)
+    addFeed(msg.c == 1 and (who .. " won at Seven of Clubs without being stuck with the Box.")
+        or ("%s was stuck with the Box in all %d rounds of Seven of Clubs."):format(who, msg.r))
+    if G.Refresh then G.Refresh() end
+end)
+
 -- A guildmate's big win, for the floor's feed.
 ns.Sync.Handle("CW", function(msg, _, sguid)
     if sguid == ns.MyGUID() or type(msg.g) ~= "string" or type(msg.w) ~= "number" then return end
@@ -441,6 +598,26 @@ end
 ---------------------------------------------------------------------------
 local W = ns.W
 local game = "Roulette"
+-- Two rooms and the cashier. The Floor's games are settled in one go; the Card
+-- Room's are played out a hand at a time.
+local ROOMS = {
+    { name = "The Floor", pages = { "Roulette", "Slots" } },
+    { name = "The Card Room", pages = { "Blackjack", "Hold'em", SEVENS } },
+    { name = "Chips", pages = { "Chips" } },
+}
+local lastIn = {}         -- the page last open in each room
+local function roomOf(page)
+    for _, room in ipairs(ROOMS) do
+        for _, p in ipairs(room.pages) do if p == page then return room end end
+    end
+end
+local sevensRounds = 3
+local GIVE_UP = "Giving up loses your stake. Click Give up again to do it."
+local HOUSE_PACE = 0.7    -- seconds between the house's moves at Seven of Clubs
+local HOUSE_CHUNK = 4     -- deals the house thinks through per frame while it waits
+local RANK_WORDS = { [11] = "jack", [12] = "queen", [13] = "king", [14] = "ace" }
+local SUIT_WORDS = { "spades", "hearts", "diamonds", "clubs" }
+local function cardWords(card) return (RANK_WORDS[card.r] or tostring(card.r)) .. " of " .. SUIT_WORDS[card.s] end
 local bets, lastSpin, lastPull, note = {}, nil, nil, nil
 local COLOR = { red = "|cffff4040", black = "|cffd0d0d0", green = "|cff40d060" }
 
@@ -552,6 +729,7 @@ end
 
 local function stopMoving()
     if not anim then return end
+    if anim.kind == "house" then anim = nil return end      -- the house picks up where it was when you come back
     local f = G.frame
     if anim.kind == "wheel" then
         placeWheel(f.roulette, anim.pocket, 1)
@@ -581,7 +759,23 @@ function G.Tick(dt)
     end
     if not anim then return end
     anim.t = anim.t + dt
-    if anim.kind == "wheel" then
+    if anim.kind == "house" then
+        if not houseToMove() then
+            anim = nil
+            G.Refresh()
+            return
+        end
+        anim.plan = anim.plan or housePlan()
+        local st = anim.plan.st
+        if st and st.pick == nil and st.done < V.THINK then
+            V.ThinkMore(st, math.min(HOUSE_CHUNK, V.THINK - st.done), think)      -- a little thinking each frame
+        elseif anim.t >= HOUSE_PACE then
+            houseAct(anim.plan)
+            anim.t, anim.plan = 0, nil
+            if not houseToMove() then anim = nil end
+            G.Refresh()
+        end
+    elseif anim.kind == "wheel" then
         if anim.t >= WHEEL_TIME then
             stopMoving()
             G.Refresh()
@@ -608,7 +802,7 @@ end
 
 local function build()
     local f = CreateFrame("Frame", "BlindTigerFloor", UIParent)
-    f:SetSize(560, 480)
+    f:SetSize(560, 484)
     f:SetFrameStrata("DIALOG")
     f:SetToplevel(true)
     f:SetMovable(true)
@@ -616,7 +810,7 @@ local function build()
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:SetClampedToScreen(true)
-    f:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
+    f:SetPoint("TOP", UIParent, "TOP", 0, -40)      -- hung from the top: the Seven of Clubs page is taller and grows down
     f:EnableMouse(true)
     W.Glass(f, true)
     W.Title(f, "The Blind Tiger Casino")
@@ -628,24 +822,33 @@ local function build()
     f.chips:SetWordWrap(false)
     W.Line(f, -32)
 
-    f.tabs = {}
-    for i, name in ipairs({ "Roulette", "Slots", "Blackjack", "Hold'em", "Chips" }) do
-        local b = W.Button(f, name, 100, 22, function()
-            stopMoving()
-            game, note = name, nil
-            if name == "Chips" then Chips.Opened() end
-            G.Refresh()
-        end)
-        b:SetPoint("TOPLEFT", 12 + (i - 1) * 106, -40)
-        f.tabs[name] = b
+    f.rooms, f.tabs = {}, {}
+    local function open(page)
+        stopMoving()
+        game, note = page, nil
+        lastIn[roomOf(page).name] = page
+        if page == "Chips" then Chips.Opened() end
+        G.Refresh()
+    end
+    for i, room in ipairs(ROOMS) do
+        local b = W.Button(f, room.name, 150, 22, function() open(lastIn[room.name] or room.pages[1]) end)
+        b:SetPoint("TOPLEFT", 12 + (i - 1) * 156, -40)
+        f.rooms[room.name] = b
+        if #room.pages > 1 then
+            for k, page in ipairs(room.pages) do
+                local t = W.Button(f, page, 120, 22, function() open(page) end)
+                t:SetPoint("TOPLEFT", 12 + (k - 1) * 126, -68)
+                f.tabs[page] = t
+            end
+        end
     end
     f.stakeLabel = W.Text(f, "Stake", "GameFontHighlightSmall")
-    f.stakeLabel:SetPoint("TOPLEFT", 12, -76)
+    f.stakeLabel:SetPoint("TOPLEFT", 12, -100)
     f.stake = W.Edit(f, 80, 12)
-    f.stake:SetPoint("TOPLEFT", 52, -72)
+    f.stake:SetPoint("TOPLEFT", 52, -96)
     f.stake:SetText("1s")
     f.stakeHint = W.Text(f, "like 5s, 1g or 1g 50s", "GameFontDisableSmall")
-    f.stakeHint:SetPoint("TOPLEFT", 140, -76)
+    f.stakeHint:SetPoint("TOPLEFT", 140, -100)
 
     local function stake()
         local s, why = G.Stake(f.stake:GetText())
@@ -655,7 +858,7 @@ local function build()
 
     -- Roulette: the bets on the left, the wheel on the right.
     local r = CreateFrame("Frame", nil, f)
-    r:SetPoint("TOPLEFT", 12, -100)
+    r:SetPoint("TOPLEFT", 12, -124)
     r:SetSize(536, 290)
     f.roulette = r
     felt(r, 220)
@@ -723,7 +926,7 @@ local function build()
 
     -- Slots: three reels on the felt, the pay table in pictures below.
     local s = CreateFrame("Frame", nil, f)
-    s:SetPoint("TOPLEFT", 12, -100)
+    s:SetPoint("TOPLEFT", 12, -124)
     s:SetSize(536, 290)
     f.slots = s
     felt(s, 152)
@@ -777,7 +980,7 @@ local function build()
     -- a result line, the buttons, the rules.
     local function table_(rules, places)
         local t = CreateFrame("Frame", nil, f)
-        t:SetPoint("TOPLEFT", 12, -100)
+        t:SetPoint("TOPLEFT", 12, -124)
         t:SetSize(536, 290)
         felt(t, 166)
         t.spots = {}
@@ -823,18 +1026,136 @@ local function build()
     action(h, 2, "Call", G.HECall)
     action(h, 3, "Fold", G.HEFold)
 
+    -- Seven of Clubs: the four suits on the felt, the house's seats above, your hand below.
+    local v = CreateFrame("Frame", nil, f)
+    v:SetPoint("TOPLEFT", 12, -124)
+    v:SetSize(536, 500)
+    f.sevens = v
+    W.Text(v, "Rounds", "GameFontHighlightSmall"):SetPoint("TOPLEFT", 0, -5)
+    v.roundButtons = {}
+    for i, n in ipairs(V.ROUNDS) do
+        local b = W.Button(v, tostring(n), 34, 22, function() sevensRounds = n; G.Refresh() end)
+        b:SetPoint("TOPLEFT", 52 + (i - 1) * 38, 0)
+        v.roundButtons[n] = b
+    end
+    v.terms = W.Text(v, "", "GameFontHighlightSmall")
+    v.terms:SetPoint("TOPLEFT", 172, -5)
+    v.terms:SetWidth(364)
+    v.terms:SetJustifyH("LEFT")
+    v.terms:SetWordWrap(false)
+    -- Each seat: the Box (shown when it holds it), then its cards and points. Your own line sits over your hand.
+    v.seats, v.boxes = {}, {}
+    for i, at in ipairs({ { 0, -292 }, { 0, -26 }, { 270, -26 } }) do
+        local box = v:CreateTexture(nil, "ARTWORK")
+        box:SetTexture(G.ART .. "box")
+        box:SetSize(20, 20)
+        box:SetPoint("TOPLEFT", at[1], at[2] + 4)
+        box:Hide()
+        local t = W.Text(v, "", "GameFontHighlight")
+        t:SetPoint("TOPLEFT", at[1] + 24, at[2])
+        t:SetWidth(242)
+        t:SetJustifyH("LEFT")
+        t:SetWordWrap(false)
+        v.seats[i], v.boxes[i] = t, box
+    end
+    local cloth = v:CreateTexture(nil, "BACKGROUND")
+    cloth:SetTexture(G.ART .. "felt")
+    cloth:SetPoint("TOPLEFT", 0, -46)
+    cloth:SetSize(536, 236)
+    -- The table: a row a suit (clubs on top), ace to king, the seven in the middle.
+    -- Every place shows its card faintly until the card is laid there.
+    v.cells = {}
+    for s = 1, 4 do
+        v.cells[s] = {}
+        for p = 1, 13 do
+            local c = v:CreateTexture(nil, "ARTWORK")
+            c:SetTexture(G.ART .. "cards")
+            c:SetTexCoord(G.CardCoords({ r = p == 1 and 14 or p, s = s }))
+            c:SetSize(38, 54)
+            c:SetPoint("TOPLEFT", 8 + (p - 1) * 40, -52 - (4 - s) * 56)
+            v.cells[s][p] = c
+        end
+    end
+    v.lastMark = v:CreateTexture(nil, "BORDER")         -- a gold edge round the card laid last
+    v.lastMark:SetColorTexture(1, 0.82, 0.2, 0.95)
+    v.lastMark:SetSize(42, 58)
+    v.lastMark:Hide()
+    v.hand = {}
+    for i = 1, 18 do
+        local b = CreateFrame("Button", nil, v)
+        b:SetSize(38, 54)
+        b:SetFrameLevel(v:GetFrameLevel() + i)          -- later cards overlap earlier ones
+        b.glow = b:CreateTexture(nil, "BACKGROUND")
+        b.glow:SetColorTexture(1, 0.82, 0.2, 1)
+        b.glow:SetPoint("TOPLEFT", -2, 2)
+        b.glow:SetPoint("BOTTOMRIGHT", 2, -2)
+        b.art = b:CreateTexture(nil, "ARTWORK")
+        b.art:SetTexture(G.ART .. "cards")
+        b.art:SetAllPoints()
+        b:SetScript("OnClick", function()
+            local ok, why = G.SevensLay(b.card)
+            note = (not ok) and why or nil
+            G.Refresh()
+        end)
+        b:Hide()
+        v.hand[i] = b
+    end
+    v.msg = W.Text(v, "", "GameFontNormalLarge")
+    v.msg:SetPoint("TOPLEFT", 0, -382)
+    v.msg:SetWidth(536)
+    v.msg:SetJustifyH("LEFT")
+    v.msg:SetWordWrap(false)
+    v.deal = W.Button(v, "Deal", 120, 26, function()
+        local ok, why
+        if s7 and s7.phase == "between" then
+            ok, why = G.SevensNext()
+        else
+            local st = stake()
+            if st then ok, why = G.SevensStart(st, sevensRounds) else why = note end
+        end
+        note = (not ok) and why or nil
+        G.Refresh()
+    end, "accent")
+    v.deal:SetPoint("TOPLEFT", 0, -408)
+    v.box = W.Button(v, "Take the Box", 120, 26, function()
+        local ok, why
+        if s7 and s7.phase == "play" and s7.round.bonus then ok, why = G.SevensEndTurn() else ok, why = G.SevensBox() end
+        note = (not ok) and why or nil
+        G.Refresh()
+    end)
+    v.box:SetPoint("TOPLEFT", 126, -408)
+    v.giveUp = W.Button(v, "Give up", 90, 26, function()
+        if not v.sure then
+            v.sure, note = true, GIVE_UP
+        else
+            local ok, why = G.SevensGiveUp()
+            v.sure, note = nil, (not ok) and why or nil
+        end
+        G.Refresh()
+    end)
+    v.giveUp:SetPoint("TOPLEFT", 252, -408)
+    v.rules = W.Text(v, ("Finnish rules. A suit opens with its 7, then the 6, then the 8, then runs out to the ace and the king. An ace or a king earns one more card. "
+        .. "No card to lay? Take the Box, and keep it until someone else can't play. When a hand empties, each card left is a point and the Box is %d. "
+        .. "After the last round the most points pays a stake to the fewest and the middle seat is safe; the house keeps %d%% of a win. "
+        .. "The house counts cards and plays to win. It never looks at your hand, and its two seats don't help each other."):format(V.BOX_POINTS, V.CUT_PCT), "GameFontDisableSmall")
+    v.rules:SetPoint("TOPLEFT", 0, -442)
+    v.rules:SetWidth(536)
+    v.rules:SetJustifyH("LEFT")
+    v.rules:SetWordWrap(true)
+
     -- Chips: your count, donating at the guild bank, and the leaderboard.
     f.chipsPage = Chips.BuildPanel(f)
-    f.chipsPage:SetPoint("TOPLEFT", 12, -72)
+    f.chipsPage:SetPoint("TOPLEFT", 12, -68)
 
     f.status = W.Text(f, "", "GameFontHighlightSmall")
-    f.status:SetPoint("TOPLEFT", 12, -398)
+    f.status:SetPoint("BOTTOMLEFT", 12, 46)
     f.status:SetWidth(536)
     f.status:SetJustifyH("LEFT")
     f.status:SetWordWrap(false)
     f.feed = W.Text(f, "", "GameFontDisableSmall")
-    f.feed:SetPoint("TOPLEFT", 12, -418)
+    f.feed:SetPoint("BOTTOMLEFT", 12, 8)
     f.feed:SetWidth(536)
+    f.feed:SetHeight(30)
     f.feed:SetJustifyH("LEFT")
     f.feed:SetJustifyV("TOP")
     f.feed:SetWordWrap(true)
@@ -848,15 +1169,24 @@ end
 function G.Refresh()
     local f = G.frame
     if not (f and f:IsShown()) then return end
+    f:SetHeight(game == SEVENS and 708 or 484)
     -- While the wheel or the reels are moving, nothing on screen gives the result away.
-    if not anim then
+    if not anim or anim.kind == "house" then
         local _, house = G.Nets(Red.State())
         f.chips:SetText(("Your chips: |cffffd100%s|r    The house is %s %s"):format(G.ChipIcons(G.Available()),
             house >= 0 and "up" or "down", Chips.Text(math.abs(house))))
         local lines = G.Feed()
         f.feed:SetText(#lines > 0 and ("On the floor: " .. table.concat(lines, "  ")) or "Big wins by guildmates show here.")
     end
-    for name, b in pairs(f.tabs) do b:SetEnabled(name ~= game) end
+    local here = roomOf(game)
+    for name, b in pairs(f.rooms) do b:SetEnabled(name ~= here.name) end
+    for name, b in pairs(f.tabs) do
+        local inRoom = false
+        for _, p in ipairs(here.pages) do inRoom = inRoom or p == name end
+        b:SetShown(inRoom)
+        b:SetEnabled(name ~= game)
+    end
+    f.sevens:SetShown(game == SEVENS)
     f.roulette:SetShown(game == "Roulette")
     f.slots:SetShown(game == "Slots")
     f.blackjack:SetShown(game == "Blackjack")
@@ -926,6 +1256,90 @@ function G.Refresh()
         t.buttons.Deal:SetEnabled(not playing)
         t.buttons.Call:SetEnabled(playing)
         t.buttons.Fold:SetEnabled(playing)
+    elseif game == SEVENS then
+        local v = f.sevens
+        if not G.ANIMATE then while G.SevensStep() do end end      -- without the moving pictures the house plays at once
+        local m = s7
+        local round = m and m.round
+        local playing = m ~= nil and m.phase == "play"
+        local live = m ~= nil and m.phase ~= "done"
+        local mine = playing and round.turn == 1
+        if playing and not mine and G.ANIMATE and not anim then anim = { kind = "house", t = 0 } end
+        if note ~= GIVE_UP then v.sure = nil end
+        for n, b in pairs(v.roundButtons) do b:SetEnabled(not live and n ~= sevensRounds) end
+        v.terms:SetText(live and ("Round %d of %d at %s. The most points pays the fewest."):format(m.n, m.rounds, Chips.Text(m.stake))
+            or ("A match of %d round%s. The most points pays a stake to the fewest."):format(sevensRounds, sevensRounds == 1 and "" or "s"))
+        for i = 1, V.SEATS do
+            local name = i == 1 and "Your hand" or V.NAMES[i]
+            if round then
+                local n, pts = #round.hands[i], m.totals[i]
+                name = ("%s   %d card%s   %d point%s"):format(name, n, n == 1 and "" or "s", pts, pts == 1 and "" or "s")
+            end
+            v.seats[i]:SetText(name)
+            v.boxes[i]:SetShown(round ~= nil and round.box == i)
+        end
+        for s = 1, 4 do
+            local lo, hi = round and round.lo[s], round and round.hi[s]
+            for p = 1, 13 do
+                v.cells[s][p]:SetAlpha((lo and p >= lo and p <= hi) and 1 or (p == 7 and 0.34 or 0.14))
+            end
+        end
+        local last = round and round.last and round.last.card
+        if last then
+            v.lastMark:ClearAllPoints()
+            v.lastMark:SetPoint("CENTER", v.cells[last.s][V.Pos(last)], "CENTER", 0, 0)
+        end
+        v.lastMark:SetShown(last ~= nil)
+        local hand = round and round.hands[1] or {}
+        local gap = #hand > 1 and math.min(40, (536 - 38) / (#hand - 1)) or 0
+        local can = 0
+        for i, b in ipairs(v.hand) do
+            local card = hand[i]
+            if card then
+                local ok = mine and V.CanLay(round, card)
+                if ok then can = can + 1 end
+                b.card = card
+                b.art:SetTexCoord(G.CardCoords(card))
+                b.glow:SetShown(ok)
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", (i - 1) * gap, ok and -310 or -320)       -- cards you can lay stand up from the rest
+                b:SetEnabled(ok)
+                b:Show()
+            else
+                b.card = nil
+                b:Hide()
+            end
+        end
+        local msg
+        if not m then
+            msg = G.sevensLeft and ("You left a match unfinished, so its stake of " .. Chips.Text(G.sevensLeft) .. " was lost.")
+                or "Set a stake, pick the rounds and deal."
+            G.sevensLeft = nil
+        elseif m.phase == "done" then
+            local won = m.back - m.staked
+            msg = m.gaveUp and ("|cffff6040You gave up. The house takes " .. Chips.Text(m.staked) .. "|r")
+                or won > 0 and ("|cff40ff40Fewest points. You won " .. Chips.Text(won) .. "|r")
+                or won == 0 and "Neither the most points nor the fewest: your stake comes back"
+                or ("|cffff6040Most points. The house takes " .. Chips.Text(-won) .. "|r")
+        elseif m.phase == "between" then
+            msg = ("Round %d: %s went out. %s"):format(m.n, round.out == 1 and "you" or V.NAMES[round.out],
+                round.box and ((round.box == 1 and "You were" or V.NAMES[round.box] .. " was") .. " stuck with the Box.") or "Nobody held the Box.")
+        elseif mine then
+            msg = round.bonus and "An ace or a king earns one more card. Lay one, or end your turn."
+                or can > 0 and "Your turn. Lay one of the raised cards."
+                or "You have no card to lay. Take the Box."
+        else
+            local was = round.last
+            msg = (was and (V.NAMES[was.seat] .. (was.box and " took the Box. " or (" laid the " .. cardWords(was.card) .. ". "))) or "")
+                .. V.NAMES[round.turn] .. " is thinking..."
+        end
+        v.msg:SetText(msg)
+        v.deal:SetText(m and m.phase == "between" and "Next round" or "Deal")
+        v.deal:SetEnabled(not playing)
+        local extra = mine and round.bonus
+        v.box:SetText(extra and "End turn" or "Take the Box")
+        v.box:SetEnabled(mine and (extra or can == 0))
+        v.giveUp:SetEnabled(live)
     elseif game == "Roulette" then
         local r = f.roulette
         local spinning = anim ~= nil
@@ -973,7 +1387,10 @@ end
 function G.Toggle(page)
     local f = G.frame or build()
     if f:IsShown() and (page == nil or page == game) then f:Hide() return end
-    if page and f.tabs[page] then game = page end
+    if page and roomOf(page) then
+        game = page
+        lastIn[roomOf(page).name] = page
+    end
     note = nil
     f:Show()
     Chips.Opened()        -- at the guild bank, opening the Casino reads the money log

@@ -46,6 +46,7 @@ ns.Sync = { Handle = function() end }
 load("Modules/Drinks.lua")
 load("Modules/Chips.lua")
 load("Modules/Cards.lua")
+load("Modules/Sevens.lua")
 load("Modules/Casino.lua")
 load("Modules/Party.lua")
 load("Modules/MiniButton.lua")
@@ -448,6 +449,150 @@ test("casino: stakes, the roulette wheel and its house edge", function()
         eq(total, 36)                                    -- 38 chips in, 36 back: the house keeps 2 in 38, 5.26%
         assert(G.BetLabel(bet) ~= nil)
     end
+end)
+
+test("seven of clubs: the Finnish rules, the Box and the money", function()
+    local V = ns.Sevens
+    local SUIT, RANK = { s = 1, h = 2, d = 3, c = 4 }, { A = 14, K = 13, Q = 12, J = 11 }
+    local made = {}
+    local function C(code)                                  -- "7c" -> the one seven of clubs
+        if not made[code] then made[code] = { r = RANK[code:sub(1, -2)] or tonumber(code:sub(1, -2)), s = SUIT[code:sub(-1)] } end
+        return made[code]
+    end
+    local function hand(text)
+        local h = {}
+        for code in text:gmatch("%S+") do h[#h + 1] = C(code) end
+        V.Sort(h)
+        return h
+    end
+    local function table_(a, b, c, turn) return { hands = { hand(a), hand(b), hand(c) }, lo = {}, hi = {}, laid = 0, turn = turn or 1 } end
+
+    -- The deal: the whole deck, 18 cards to the seat dealt first, and the seven of clubs leads.
+    local deck = {}
+    for s = 1, 4 do for r = 2, 14 do deck[#deck + 1] = { r = r, s = s } end end
+    local round = V.Deal(deck, 2)
+    eq(#round.hands[2], 18); eq(#round.hands[1], 17); eq(#round.hands[3], 17)
+    local leader = round.hands[round.turn]
+    local has = false
+    for _, c in ipairs(leader) do has = has or (c.r == 7 and c.s == 4) end
+    assert(has, "the seat with the seven of clubs leads")
+    eq(V.Pos(C("Ac")), 1); eq(V.Pos(C("Kc")), 13)
+
+    -- The opening order: the 7 of clubs, then 7s or the 6, the 8 only after the 6, the 5 only after the 8.
+    local r = table_("7c 6c 5c Ad", "8c 9c 7h 4c", "7d Kc Qc 2c")
+    assert(not V.CanLay(r, C("7h")) and V.CanLay(r, C("7c")), "nothing before the seven of clubs")
+    eq(select(2, V.Lay(r, 2, C("7h"))), "It isn't that seat's turn.")
+    eq(select(2, V.Lay(r, 1, C("8c"))), "That card isn't in the hand.")
+    eq(select(2, V.Lay(r, 1, C("6c"))), "That card can't be laid yet.")
+    assert(V.Lay(r, 1, C("7c")))
+    eq(r.turn, 2)
+    assert(V.CanLay(r, C("7h")) and V.CanLay(r, C("6c")) and not V.CanLay(r, C("8c")), "after the seven: another seven or the six, not the eight")
+    eq(select(2, V.TakeBox(r, 2)), "You have a card you can lay, so you must lay one.")
+    assert(V.Lay(r, 2, C("7h")))
+    assert(V.Lay(r, 3, C("7d")))
+    assert(V.Lay(r, 1, C("6c")))
+    assert(V.CanLay(r, C("8c")) and not V.CanLay(r, C("5c")), "after the six: the eight, and the five has to wait for it")
+    assert(V.Lay(r, 2, C("8c")))
+    assert(V.CanLay(r, C("5c")) and V.CanLay(r, C("9c")) and not V.CanLay(r, C("4c")) and not V.CanLay(r, C("Qc")), "then outward, one place at a time")
+
+    -- The Box: seat 3 can't play, takes it, and keeps it until someone else can't.
+    eq(#V.Plays(r, 3), 0)
+    assert(V.TakeBox(r, 3))
+    eq(r.box, 3); eq(r.turn, 1)
+    assert(V.Lay(r, 1, C("5c")))
+    assert(V.Lay(r, 2, C("9c")))                           -- seat 2 chose the nine over the four
+    eq(#V.Plays(r, 3), 0)
+    assert(V.TakeBox(r, 3))                                 -- it already holds the Box and keeps it
+    eq(r.box, 3)
+    eq(#V.Plays(r, 1), 0)                                  -- seat 1 holds only the ace of diamonds now
+    assert(V.TakeBox(r, 1))
+    eq(r.box, 1)                                            -- the Box moves on to the next seat that can't play
+
+    -- An ace or a king earns one more card, which you may pass up; with nothing to lay the turn just moves on.
+    r = table_("Kc 3d 9h", "Ac 5h 5d", "2s 3s 4s")
+    r.lo[4], r.hi[4], r.lo[3], r.hi[3], r.laid = 2, 12, 4, 8, 16
+    assert(V.Lay(r, 1, C("Kc")))
+    assert(r.bonus and r.turn == 1, "a king keeps the turn when there is a card to lay")
+    eq(select(2, V.TakeBox(r, 1)), "You have laid a card this turn.")
+    assert(V.EndBonus(r, 1))
+    eq(r.turn, 2)
+    assert(V.Lay(r, 2, C("Ac")))
+    eq(r.turn, 3)                                           -- seat 2 has nothing more to lay: no extra card, and no Box either
+    eq(r.box, nil)
+
+    -- The round ends on the last card. A point a card, 15 for the Box, even for the seat that went out.
+    r = table_("9c", "2h 3h", "4s", 1)
+    r.lo[4], r.hi[4], r.laid, r.box = 6, 8, 3, 1
+    assert(V.Lay(r, 1, C("9c")))
+    assert(r.over and r.out == 1)
+    local pts = V.Score(r)
+    eq(pts[1], 15); eq(pts[2], 2); eq(pts[3], 1)
+    eq(select(2, V.Lay(r, 2, C("2h"))), "The round is over.")
+
+    -- The money: the most points pays the fewest, the middle is safe, level seats share.
+    eq(V.Standing({ 3, 9, 20 }, 1), 1); eq(V.Standing({ 9, 3, 20 }, 1), 0); eq(V.Standing({ 20, 9, 3 }, 1), -1)
+    eq(V.Standing({ 3, 3, 20 }, 1), 0.5); eq(V.Standing({ 20, 20, 3 }, 1), -0.5); eq(V.Standing({ 7, 7, 7 }, 1), 0)
+    eq(V.Standing({ 3, 9, 9 }, 1), 1); eq(V.Standing({ 9, 3, 3 }, 1), -1)
+    local cut = V.CUT_PCT
+    assert(cut >= 1 and cut <= 30, "the house keeps a share of a win")
+    eq(V.Back({ 3, 9, 20 }, 1000), 2000 - cut * 10)        -- a win: your stake and the loser's, less the cut
+    eq(V.Back({ 3, 3, 20 }, 1000), 1500 - cut * 5)
+    eq(V.Back({ 9, 3, 20 }, 1000), 1000); eq(V.Back({ 7, 7, 7 }, 1000), 1000)
+    eq(V.Back({ 20, 20, 3 }, 1000), 500); eq(V.Back({ 20, 9, 3 }, 1000), 0)
+    assert(V.Back({ 3, 9, 20 }, 1) <= 2 and V.Back({ 20, 20, 3 }, 1) == 0, "small stakes round toward the house")
+
+    -- The rule of thumb: the card with the most of your own behind it, then the one nearest an end.
+    r = table_("5c 4c 3c 9c Kd", "2h", "2s")
+    r.lo[4], r.hi[4], r.lo[3], r.hi[3], r.laid = 6, 8, 2, 12, 14
+    eq(V.Waiting(r.hands[1], C("5c")), 2); eq(V.Waiting(r.hands[1], C("9c")), 0); eq(V.Waiting(r.hands[1], C("Kd")), 0)
+    eq(V.SimplePick(r, 1), C("5c"))
+    r.hands[1] = hand("9c Kd")
+    eq(V.SimplePick(r, 1), C("Kd"))
+end)
+
+test("seven of clubs: whole rounds, and a house that doesn't peek", function()
+    local V = ns.Sevens
+    local seed = 99
+    local function rng(n) seed = (seed * 16807) % 2147483647; return seed % n + 1 end
+    local function deal()
+        local d = {}
+        for s = 1, 4 do for r = 2, 14 do d[#d + 1] = { r = r, s = s } end end
+        for i = #d, 2, -1 do local j = rng(i); d[i], d[j] = d[j], d[i] end
+        return V.Deal(d, rng(3))
+    end
+    for _ = 1, 200 do
+        local round = deal()
+        for _ = 1, rng(45) - 1 do if not round.over then V.SimpleStep(round, round.turn) end end
+        if not round.over then
+            -- The quick play-out the house thinks with matches the rules, step for step.
+            local a, b = V.Copy(round), V.Copy(round)
+            local pa, pb = V.PlayOut(a), V.PlayOutBySteps(b)
+            assert(pa[1] == pb[1] and pa[2] == pb[2] and pa[3] == pb[3] and a.box == b.box and a.out == b.out and a.laid == b.laid, "the quick play-out follows the rules")
+            assert(#a.hands[a.out] == 0 and a.laid + #a.hands[1] + #a.hands[2] + #a.hands[3] == 52, "every round ends with one hand empty and no card lost")
+            -- The house's choice is always a legal one.
+            local seat = round.turn
+            if #V.Plays(round, seat) > 0 then
+                local c = V.Think(round, seat, { 0, 0, 0 }, true, rng, 3)
+                assert((c == false and round.bonus) or (c and V.CanLay(round, c)), "the house lays a card it is allowed to lay")
+                -- It doesn't peek: swap cards between the two hands it can't see and, given the same
+                -- random deals to think with, it chooses exactly the same.
+                local other = V.Copy(round)
+                local x, y = seat % 3 + 1, (seat + 1) % 3 + 1
+                if #other.hands[x] > 0 and #other.hands[y] > 0 then
+                    other.hands[x][1], other.hands[y][1] = other.hands[y][1], other.hands[x][1]
+                    V.Sort(other.hands[x]); V.Sort(other.hands[y])
+                    local function fixed(start)
+                        local z = start
+                        return function(n) z = (z * 16807) % 2147483647; return z % n + 1 end
+                    end
+                    local pool1, pool2 = V.Think(round, seat, { 4, 9, 2 }, false, fixed(7), 2), V.Think(other, seat, { 4, 9, 2 }, false, fixed(7), 2)
+                    assert(pool1 == pool2 or (#V.Plays(round, seat) == 1), "the house's choice doesn't depend on who holds which unseen card")
+                end
+            end
+        end
+    end
+    local fresh = deal()
+    eq(V.Think(fresh, fresh.turn, { 0, 0, 0 }, true, rng, 0), V.SimplePick(fresh, fresh.turn))     -- with no thinking it falls back on the rule of thumb
 end)
 
 test("minimap button: it sits on the edge of a round or a square minimap", function()

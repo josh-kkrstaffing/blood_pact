@@ -299,6 +299,18 @@ def mini(mark):
     save(img.resize((64, 64), Image.LANCZOS), "mini")
 
 
+def box():
+    """The penalty Box at Seven of Clubs: a card box with a club on its lid."""
+    n = 64 * S
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([6 * S, 12 * S, 58 * S, 56 * S], radius=6 * S, fill=INK, outline=GOLD, width=4 * S)
+    d.line([(6 * S, 26 * S), (58 * S, 26 * S)], fill=GOLD, width=3 * S)
+    d.rounded_rectangle([26 * S, 22 * S, 38 * S, 31 * S], radius=2 * S, fill=GOLD_HI)
+    centred(d, (32 * S, 42 * S), "\u2663", font(SYMBOLS, 22 * S), GOLD_HI)
+    save(img.resize((64, 64), Image.LANCZOS), "box")
+
+
 def main():
     mark = Image.open(os.path.join(OUT, "mark.tga")).convert("RGBA")
     cards(mark)
@@ -308,6 +320,7 @@ def main():
     felt()
     chip()
     mini(mark)
+    box()
 
 
 if __name__ == "__main__":
