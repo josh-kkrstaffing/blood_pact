@@ -8,6 +8,8 @@
 
 Everything syncs between guild members inside the game. There is no website, no account, no companion app and no outside server.
 
+**Questions, bugs or ideas?** Join the Blind Tiger Discord: https://discord.gg/mh7M8EuCvy
+
 ## Run the guild
 
 **Recruit.** Three shared recruiting messages, a finder for players without a guild, and one-click whispers. When someone replies "inv", their name is ready to copy for the invite.
