@@ -2809,6 +2809,114 @@ run(member, "seven of clubs: walking away", function()
     G.rng = math.random
     G.frame:Hide()
 end)
+
+-- A shared blackjack table: the host deals one dealer hand and every seat plays its own cards against it.
+local function atBlackjack(c)
+    local G = c.ns.Casino
+    G.Toggle("Blackjack")
+    if not G.frame:IsShown() then G.Toggle("Blackjack") end
+    return G
+end
+run(member, "table: the host sits down", function() atBlackjack(member) end)
+check(clickText(member, "Open a table"), "open a table")
+advance(2)
+run(gm, "table: a guildmate joins", function()
+    local G = atBlackjack(gm)
+    local open = G.TablesOpen()
+    check(#open == 1 and open[1].host == member.guid and G.frame.blackjack.joinBtn:IsShown() and G.Available() >= 100, "a guildmate sees the open table")
+    press(G.frame.blackjack.joinBtn)
+end)
+advance(2)
+run(member, "table: two seats", function()
+    local G = member.ns.Casino
+    local t = G.Table()
+    check(t and t.mine and #t.order == 2 and t.players[gm.guid] ~= nil, "the host seats the guildmate")
+    script(member, 9, 1, 6, 1, 9, 1, 8, 1)               -- the dealer: 10 and 7. The host's own cards: 10 and 9
+end)
+run(gm, "table: seated", function()
+    local G = gm.ns.Casino
+    local t = G.Table()
+    G.Refresh()
+    check(t and not t.mine and t.host == member.guid and #t.order == 2 and not G.frame.blackjack.buttons.Deal:IsEnabled()
+        and G.frame.blackjack.seats:GetText():find("(host)", 1, true) ~= nil, "the guest is seated, sees who is at the table, and can't deal")
+    script(gm, 9, 1, 9, 2)                               -- the guest's cards: two tens
+end)
+check(clickText(member, "Deal"), "the host deals a round")
+advance(2)
+run(gm, "table: the guest's hand", function()
+    local G = gm.ns.Casino
+    local hand = G.Blackjack()
+    check(hand and hand.table and hand.phase == "play" and #hand.dealer == 1 and hand.dealer[1].r == 10 and member.ns.Cards.Total(hand.hands[1].cards) == 20,
+        "each seat gets its own cards and sees only the dealer's first card")
+end)
+check(clickText(gm, "Stand"), "the guest stands")
+advance(2)
+run(gm, "table: waiting", function()
+    local G = gm.ns.Casino
+    check(G.Blackjack().phase == "wait" and G.frame.blackjack.result:GetText():find("Waiting", 1, true) ~= nil and G.Available() >= 0, "then waits for the rest of the table")
+end)
+run(member, "table: the host sees it", function()
+    local G = member.ns.Casino
+    check(G.Table().players[gm.guid].text == "20" and G.Table().phase == "play" and G.Blackjack().phase == "play", "the host sees the guest has finished")
+end)
+check(clickText(member, "Stand"), "the host stands, and that is everyone")
+advance(2)
+run(member, "table: the host is paid", function()
+    local G = member.ns.Casino
+    local hand = G.Blackjack()
+    check(hand.phase == "done" and hand.back == 200 and #hand.dealer == 2 and G.Table().phase == "idle", "the dealer's hand is turned over and the host is paid")
+end)
+run(gm, "table: the guest is paid", function()
+    local G = gm.ns.Casino
+    local hand = G.Blackjack()
+    check(hand.phase == "done" and hand.back == 200 and #hand.dealer == 2 and member.ns.Cards.Total(hand.dealer) == 17, "the guest is paid against the same dealer hand")
+    G.Refresh()
+    check(G.frame.blackjack.seats:GetText():find("won 1s", 1, true) ~= nil, "and the table shows what each seat won")
+    script(gm, 9, 1, 5, 1)                               -- next round the guest gets 16 and then dithers
+end)
+run(member, "table: round two", function() script(member, 9, 1, 7, 1, 9, 1, 9, 2) end)      -- the dealer 18, the host 20
+advance(1)
+check(clickText(member, "Deal") and clickText(member, "Stand"), "a second round, and the host stands")
+advance(5)
+run(member, "table: held up", function()
+    check(member.ns.Casino.Blackjack().phase == "wait" and gm.ns.Casino.Blackjack().phase == "play", "the table waits for a seat that hasn't finished")
+end)
+advance(61)
+run(gm, "table: time's up", function()
+    local hand = gm.ns.Casino.Blackjack()
+    check(hand.phase == "done" and hand.back == 0 and #hand.hands[1].cards == 2, "but not for long: after a minute a slow seat stands where it is")
+end)
+run(member, "table: paid again", function()
+    check(member.ns.Casino.Blackjack().back == 200 and member.ns.Casino.Table().round == 2, "and the round is settled for everyone")
+    member.ns.Casino.rng = math.random
+end)
+check(clickText(gm, "Leave the table"), "the guest leaves")
+advance(2)
+run(member, "table: one seat", function() check(#member.ns.Casino.Table().order == 1 and gm.ns.Casino.Table() == nil, "the host sees the seat empty") end)
+check(clickText(member, "Close the table"), "the host closes the table")
+advance(2)
+run(gm, "table: gone", function()
+    local G = gm.ns.Casino
+    check(member.ns.Casino.Table() == nil and #G.TablesOpen() == 0, "and the table is gone for everyone")
+    G.rng = math.random
+    G.frame:Hide()
+    member.ns.Casino.frame:Hide()
+end)
+
+-- Walking away from a hand by logging out costs its stake.
+local awayBefore
+run(member, "walk away: deal", function()
+    local G = member.ns.Casino
+    script(member, 9, 1, 9, 1, 8, 1, 6, 1)               -- you 10 and 9, the dealer 10 and 7: nobody has blackjack
+    awayBefore = G.Available()
+    check(G.BJDeal(100) ~= nil and G.Blackjack().phase == "play" and G.Available() == awayBefore - 100, "a hand is in play")
+    G.rng = math.random
+end)
+fire(member, "PLAYER_LOGOUT")
+run(member, "walk away: charged", function()
+    local G = member.ns.Casino
+    check(G.Blackjack().phase == "done" and G.Blackjack().back == 0 and G.Available() == awayBefore - 100, "logging out mid-hand loses the stake")
+end)
 GROUPS[gm.guid], GROUPS[officer.guid], GROUPS[member.guid], LEADERS[gm.guid], LEADERS[officer.guid], LEADERS[member.guid] =
     partyGroups[1], partyGroups[2], partyGroups[3], partyGroups[4], partyGroups[5], partyGroups[6]
 

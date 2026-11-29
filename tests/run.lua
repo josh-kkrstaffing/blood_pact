@@ -595,6 +595,17 @@ test("seven of clubs: whole rounds, and a house that doesn't peek", function()
     eq(V.Think(fresh, fresh.turn, { 0, 0, 0 }, true, rng, 0), V.SimplePick(fresh, fresh.turn))     -- with no thinking it falls back on the rule of thumb
 end)
 
+test("casino: a shared table checks the dealer hand its host sends", function()
+    local G = ns.Casino
+    local function hand(...) local t = {} for i, r in ipairs({ ... }) do t[i] = { r = r, s = 1 } end return t end
+    assert(G.DealerHandOK(hand(10, 7)), "17 stands")
+    assert(not G.DealerHandOK(hand(10, 6)), "16 has to draw")
+    assert(G.DealerHandOK(hand(10, 6, 5)), "drawn to 21")
+    assert(not G.DealerHandOK(hand(10, 7, 2)), "it may not draw past a hard 17")
+    assert(not G.DealerHandOK(hand(14, 6)), "a soft 17 has to draw")
+    assert(G.DealerHandOK(hand(14, 6, 10)) and G.DealerHandOK(hand(14, 13)) and not G.DealerHandOK(hand(10)) and not G.DealerHandOK(nil))
+end)
+
 test("minimap button: it sits on the edge of a round or a square minimap", function()
     local B = ns.MiniButton
     local function near(a, b) assert(math.abs(a - b) < 1e-6, a .. " is not " .. b) end

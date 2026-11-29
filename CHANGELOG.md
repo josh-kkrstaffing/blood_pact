@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0
+
+- New: shared blackjack tables. Open a table on the Blackjack page and up to five guildmates can sit at it. The host deals, and everyone plays their own cards and their own stake against the same dealer hand, as at a real table
+- The dealer's hidden cards are shown only once every seat has finished. The table lists each seat's hand and what it won or lost
+- A seat that takes more than a minute stands where it is, so nobody holds the table up. If a host goes quiet mid-round, the guests' stakes come back
+- Every seat's addon checks that the dealer's hand followed the house's rule: it drew while it had to and stopped when it had to
+- Tables run on the guild's addon channel, so they can't run inside an instance
+- A blackjack or Hold'em hand you walk away from by logging out or reloading now costs its stake, as a Seven of Clubs match already did
+
 ## 2.5.0
 
 - New: a How to play button on every game in the Casino. It swaps the table for plain step-by-step instructions and what each result pays, and Back to the game returns you to where you were
