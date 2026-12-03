@@ -412,6 +412,13 @@ test("chips: amounts, the money log match, and balances", function()
     -- Days later the log still backs an old claim an Officer never saw.
     eq(table.concat(C.Verify({ buy("a", "Binky", 500, 50 * 3600) }, { dep("Binky", 500, 50) }, now), ","), "a")
 
+    -- A deposit made with the bank's own button: claimed once, and only while it is recent.
+    eq(#C.Unclaimed({}, { dep("Binky", 10000, 3) }, now), 1)
+    eq(#C.Unclaimed({ buy("a", "Binky", 10000, 3 * 3600 + 1800) }, { dep("Binky", 10000, 3) }, now), 0)
+    eq(#C.Unclaimed({ buy("a", "Binky", 10000, 3 * 3600 + 1800) }, { dep("Binky", 10000, 3), dep("Binky", 10000, 0) }, now), 1)
+    eq(#C.Unclaimed({}, { dep("Binky", 10000, 8 * 24) }, now), 0)
+    assert(ns.Log.KINDS.CHIP_BUY[2]({ amt = 1, ago = 5400 }) and not ns.Log.KINDS.CHIP_BUY[2]({ amt = 1, ago = -1 }) and not ns.Log.KINDS.CHIP_BUY[2]({ amt = 1, ago = 30 * 86400 }))
+
     local st = { chipBuys = { a = { id = "a", who = "g1", amt = 10000, t = 1, ok = true }, b = { id = "b", who = "g1", amt = 250, t = 2, ok = false },
         c = { id = "c", who = "g2", amt = 30000, t = 3, ok = true }, d = { id = "d", who = "g3", amt = 5, t = 4, ok = false } } }
     local bal = C.Balances(st)

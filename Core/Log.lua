@@ -125,7 +125,8 @@ L.KINDS = {
     end },
     -- Guild chips: a raider's claim that they donated to the guild bank, and an
     -- Officer's confirmation after seeing the deposit in the bank's money log.
-    CHIP_BUY = { "signup", function(d) return isInt(d.amt, 1, 1e10) end },
+    -- ago: the deposit was made that many seconds before this claim (one found later in the bank's money log).
+    CHIP_BUY = { "signup", function(d) return isInt(d.amt, 1, 1e10) and (d.ago == nil or isInt(d.ago, 0, 8 * 86400)) end },
     CHIP_OK = { "award", function(d) return str(d.buy, 1, 80) end },
     -- Chips the ADMIN assigns to a guild member outright, with no donation behind them.
     CHIP_GRANT = { "devtools", function(d) return isGUID(d.to) and isInt(d.amt, 1, 1e10) end },

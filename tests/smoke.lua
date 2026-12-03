@@ -2254,8 +2254,8 @@ local function atBank(c, open)
     BANKOPEN[c.guid] = open
     fire(c, open and "GUILDBANKFRAME_OPENED" or "GUILDBANKFRAME_CLOSED")
 end
--- Two days ago the member put a gold in the bank the ordinary way. That earns no chips.
-BANKLOG[1] = { kind = "deposit", name = member.name, amount = 10000, at = clock - 2 * 86400 }
+-- Nine days ago the member put a gold in the bank the ordinary way. That is too long ago to claim chips for.
+BANKLOG[1] = { kind = "deposit", name = member.name, amount = 10000, at = clock - 9 * 86400 }
 BANKLOG[2] = { kind = "withdrawal", name = gm.name, amount = 10000, at = clock - 86400 }
 run(member, "chips need the bank", function()
     local C = member.ns.Chips
@@ -3343,6 +3343,36 @@ advance(5)
 member.online = false
 advance(1200)
 run(gm, "idle", function() check(gm.ns.Comm.QueueLength() == 0, "nothing is left queued for an offline player") end)
+
+-- Gold put in with the bank's own Deposit button earns chips too, once the donor's addon reads the money log.
+local plainBefore
+run(officer, "plain deposit: before", function()
+    local b = officer.ns.Chips.Balances(officer.ns.Reducer.State())[officer.guid] or { ok = 0, pending = 0 }
+    plainBefore = b.ok + b.pending
+    BANKLOG[#BANKLOG + 1] = { kind = "deposit", name = officer.name, amount = 30000, at = clock - 3 * 3600 }
+    atBank(officer, true)
+end)
+advance(3)
+run(officer, "plain deposit: claimed", function()
+    local C = officer.ns.Chips
+    local b = C.Balances(officer.ns.Reducer.State())[officer.guid]
+    check(b.ok + b.pending == plainBefore + 30000 and b.pending >= 30000, "a deposit made the ordinary way is claimed from the money log, as pending chips")
+    assert(C.ReadLog())
+end)
+advance(3)
+run(officer, "plain deposit: once", function()
+    local b = officer.ns.Chips.Balances(officer.ns.Reducer.State())[officer.guid]
+    check(b.ok + b.pending == plainBefore + 30000, "and reading the log again doesn't claim it twice")
+    atBank(officer, false)
+end)
+advance(4 * 3600)
+run(gm, "plain deposit: confirmed", function() atBank(gm, true) end)
+advance(3)
+run(officer, "plain deposit: real chips", function()
+    local b = officer.ns.Chips.Balances(officer.ns.Reducer.State())[officer.guid]
+    check(b.pending == 0 and b.ok >= 30000, "another Officer's addon confirms it hours later")
+end)
+run(gm, "plain deposit: done", function() atBank(gm, false) end)
 
 ---------------------------------------------------------------------------
 local unknown = {}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.2
+
+- Gold put into the guild bank with the bank's own Deposit button now earns chips. Open the guild bank, or press "Read the bank log" on the Chips page there, and your addon claims any deposit of yours from the last week that has no chips yet
+- Those chips start as pending like any other donation, and become real when another Officer's addon sees the deposit in the money log
+- Before this, only the "Donate for chips" button earned chips, so reading the log did nothing for an ordinary deposit
+
 ## 2.7.1
 
 - The Discord link on the About page, in `/tiger about` and in the addon list now points at the Blind Tiger server: https://discord.gg/mh7M8EuCvy

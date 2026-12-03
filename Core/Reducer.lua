@@ -187,7 +187,7 @@ function Red.Build(g)
             list[d.item] = { on = d.on, mins = d.mins, n = d.n }
         elseif k == "CHIP_BUY" then
             local okBy = st.chipOks[e.id]
-            st.chipBuys[e.id] = { id = e.id, who = e.a, amt = d.amt, t = e.t, ok = okBy ~= nil and okBy ~= e.a }
+            st.chipBuys[e.id] = { id = e.id, who = e.a, amt = d.amt, t = e.t - (d.ago or 0), ok = okBy ~= nil and okBy ~= e.a }
         elseif k == "CHIP_GRANT" then
             st.chipGrants[d.to] = (st.chipGrants[d.to] or 0) + d.amt
             st.chipGrantLog[#st.chipGrantLog + 1] = { to = d.to, amt = d.amt, t = e.t, by = e.a }

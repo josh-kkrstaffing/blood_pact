@@ -5,7 +5,8 @@
 -- wins or loses gold against another player.
 --
 -- The addon cannot move gold. The donor presses the button at the guild bank,
--- which is their own deposit. Their chips start as pending. They become real
+-- which is their own deposit, or uses the bank's own Deposit button: the addon
+-- finds either in the bank's money log. Their chips start as pending. They become real
 -- when an Officer's addon sees the matching deposit in the bank's money log,
 -- which happens on its own whenever an Officer opens the guild bank. A donor
 -- can't confirm their own chips.
@@ -21,13 +22,14 @@ local U, RBAC, Red = ns.U, ns.RBAC, ns.Reducer
 C.MAX = 1e10            -- copper; the size check for one donation
 C.SLACK = 2 * 3600      -- the money log only says "an hour ago", and clocks differ
 C.WAIT = 12             -- seconds to wait for a deposit to show in the money log
+C.RECENT = 7 * 86400    -- a deposit made with the bank's own button is picked up for this long
 C.HOWTO = {
     "1. Go to the guild bank and open it.",
     "2. Type how much to donate and press \"Donate for chips\". That is your own deposit into the guild bank: the gold goes to the guild.",
     "3. You get chips one for one: 1 gold is 1 gold chip, 1 silver is 1 silver chip, 1 copper is 1 copper chip.",
     "4. Your chips show as pending until an Officer's addon sees your deposit in the bank's money log. That happens by itself the next time an Officer opens the guild bank.",
     "Chips are one-way. They can't be turned back into gold, traded for gold, or cashed out. They are for the guild's games and the leaderboard.",
-    "Only donations made with this button earn chips. Gold put in the bank the usual way is a plain donation.",
+    "Gold you put in with the bank's own Deposit button earns chips too. Open the guild bank, or press \"Read the bank log\" there, within a week of the deposit and your addon claims it for you.",
 }
 
 ---------------------------------------------------------------------------
@@ -99,6 +101,26 @@ function C.Verify(buys, deposits, now)
                 break
             end
         end
+    end
+    return out
+end
+
+-- Which of my deposits in the money log has no claim of mine behind it yet?
+-- mine = my claims { name, amt, t }, deposits = { { name, amount, age } }.
+-- Only deposits from the last week count: older ages in the log are too rough to match twice.
+function C.Unclaimed(mine, deposits, now)
+    local order = {}
+    for _, b in ipairs(mine) do order[#order + 1] = b end
+    table.sort(order, function(a, b) return a.t < b.t end)
+    local used = {}
+    for _, b in ipairs(order) do
+        for i, d in ipairs(deposits) do
+            if not used[i] and C.Fits(b, d, now) then used[i] = true; break end
+        end
+    end
+    local out = {}
+    for i, d in ipairs(deposits) do
+        if not used[i] and d.age < C.RECENT and d.amount >= 1 and d.amount <= C.MAX then out[#out + 1] = d end
     end
     return out
 end
@@ -200,6 +222,22 @@ local function onLog()
                     or ("Your gold is in the guild bank, but the chips weren't recorded: " .. tostring(why))
                 all = claims(Red.State())
             end
+        end
+    end
+    if not waiting then
+        -- Gold I put in with the bank's own Deposit button: claim chips for each deposit not claimed yet.
+        local myName, me = U.ShortName(UnitName("player") or ""), ns.MyGUID()
+        local mine, deps = {}, {}
+        for _, b in ipairs(all) do if b.who == me then mine[#mine + 1] = { name = myName, amt = b.amt, t = b.t } end end
+        for _, d in ipairs(deposits) do if d.name == myName then deps[#deps + 1] = d end end
+        local found = 0
+        for _, d in ipairs(C.Unclaimed(mine, deps, now)) do
+            -- The log only says how many hours ago: date the claim to the middle of that hour.
+            if ns.Log.New("CHIP_BUY", { amt = d.amount, ago = d.age + 1800 }) then found = found + d.amount end
+        end
+        if found > 0 then
+            lastNote = "Found your deposit in the bank's money log: " .. C.Text(found) .. " in chips, pending until another Officer's addon sees it."
+            all = claims(Red.State())
         end
     end
     if RBAC.ICan("award") then
