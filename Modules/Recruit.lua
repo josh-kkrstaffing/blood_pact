@@ -1,4 +1,4 @@
--- Blind Tiger: Recruit tab (Team Captain and above).
+-- Blind Tiger: Recruit tab (Veteran, the fourth rank, and above).
 -- Never whispers or invites by itself: every search and every whisper is one
 -- click by the recruiter, to one player. WoW Forever forbids addon and macro
 -- guild invites, and /who needs a click per search, so:
@@ -294,7 +294,7 @@ ns.UI.AddTab("recruit", "Recruit", "recruit", function(p)
     h2:SetPoint("TOPLEFT", 0, 0)
     -- One /who per click. zone = nil searches where I am standing.
     local function search(zone)
-        -- The tab is hidden below Team Captain; this holds even if it is somehow open.
+        -- The tab is hidden below Veteran; this holds even if it is somehow open.
         if not ns.RBAC.ICan("recruit") then ns.UI.Say("Your guild rank can't recruit.") return end
         if GetTime() - lastScan < R.WAIT then
             ns.UI.Say("The game allows one search every few seconds. Try again in a moment.")

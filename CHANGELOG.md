@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.3
+
+- The Recruit tab is now open to the fourth guild rank and above (it was the third and above). Editing the three shared recruiting messages is still for the second rank and above
+
 ## 2.7.2
 
 - Gold put into the guild bank with the bank's own Deposit button now earns chips. Open the guild bank, or press "Read the bank log" on the Chips page there, and your addon claims any deposit of yours from the last week that has no chips yet

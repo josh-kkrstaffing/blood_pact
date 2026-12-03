@@ -2152,12 +2152,12 @@ test("advert: the Trade chat line, its links and the channel", function()
     eq(table.concat(list, ","), "5,7,8")
 end)
 
-test("recruit: Team Captain and above only", function()
+test("recruit: Veteran (the fourth rank) and above only", function()
     local RBAC = ns.RBAC
-    for _, guid in ipairs({ "Player-1-GM", "Player-1-OFFICER1", "Player-1-CAPT" }) do
+    for _, guid in ipairs({ "Player-1-GM", "Player-1-OFFICER1", "Player-1-CAPT", "Player-1-VET" }) do
         eq(RBAC.Can(guid, "recruit"), true, guid)
     end
-    for _, guid in ipairs({ "Player-1-VET", "Player-1-MEM1", "Player-1-INIT", "Player-9-STRANGER" }) do
+    for _, guid in ipairs({ "Player-1-MEM1", "Player-1-INIT", "Player-9-STRANGER" }) do
         eq(RBAC.Can(guid, "recruit"), false, guid)
     end
     eq(RBAC.Can("Player-1-CAPT", "recruitEdit"), false)        -- editing the shared messages is Officer and above

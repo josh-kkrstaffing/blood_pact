@@ -15,7 +15,7 @@ Guild management for **World of Warcraft: Forever**: DKP and loot, raid sign-ups
 - **Loot.** Fixed-price charging by tier (best-in-slot, major, minor, off spec). The raid list is sorted by DKP so the highest balance wins ties. Balances can't go below zero.
 - **Decay.** The Guild Master runs a percentage decay on every positive balance.
 - **Undo.** Officers can void their own last award or charge. Nothing is ever deleted; corrections are recorded.
-- **Recruit tab** (Team Captain and above). Three shared recruiting messages (Social, Raiding, Crafting) and a /who scan that lists players without a guild: your own zone, one of your faction's starting zones, or every zone for a level range up to 60. Each click is one search; a level band with too many players for one search is split into smaller ones automatically. Click a name to whisper that player the picked message, one whisper per click; right-click opens a whisper to type your own. Nothing is searched or whispered without a click. When someone replies "inv", their name is listed exactly as the game spells it; a click puts `/ginvite` and the name in a copy box, and you copy it and paste it into chat yourself, so special letters never have to be typed. (The game blocks an invite whose chat line an addon wrote.)
+- **Recruit tab** (Veteran, the fourth rank, and above). Three shared recruiting messages (Social, Raiding, Crafting) and a /who scan that lists players without a guild: your own zone, one of your faction's starting zones, or every zone for a level range up to 60. Each click is one search; a level band with too many players for one search is split into smaller ones automatically. Click a name to whisper that player the picked message, one whisper per click; right-click opens a whisper to type your own. Nothing is searched or whispered without a click. When someone replies "inv", their name is listed exactly as the game spells it; a click puts `/ginvite` and the name in a copy box, and you copy it and paste it into chat yourself, so special letters never have to be typed. (The game blocks an invite whose chat line an addon wrote.)
 
 ## Roster
 
@@ -89,8 +89,9 @@ The defaults follow a published example setup (Raidium, "How to Build a Fair DKP
 | --- | --- | --- |
 | Guild Master | Rank 1 (top) | Everything below, plus settings and decay |
 | Officer | Rank 2 | Award, charge, undo, link alts, edit recruiting messages |
-| Team Captain | Rank 3 | Use the Recruit tab, schedule raids and select sign-ups, read and work tickets |
-| Veteran, Member, Initiate | Ranks 4-6 | View standings, sign up for raids, send tickets and see their own |
+| Team Captain | Rank 3 | Schedule raids and select sign-ups, read and work tickets |
+| Veteran | Rank 4 | Use the Recruit tab |
+| Member, Initiate | Ranks 5-6 | View standings, sign up for raids, send tickets and see their own |
 
 Every client checks every record against the guild roster before accepting it, so editing your own copy of the addon can't grant you anything in anyone else's game. The addon's developer has a support role, listed in `Core/RBAC.lua`.
 
