@@ -1,7 +1,7 @@
 -- Blind Tiger: addon bootstrap, event dispatch, saved data, guild roster cache.
 local ADDON, ns = ...
 ns.ADDON = ADDON
-ns.VERSION = "2.7.3"
+ns.VERSION = "2.8.0"
 
 local handlers = {}
 local frame = CreateFrame("Frame")

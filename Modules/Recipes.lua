@@ -266,6 +266,7 @@ function R.Scan(quiet)
         return
     end
     local sent = R.Publish(prof, ids)
+    if ns.Professions then ns.Professions.Publish(true) end       -- the skill level goes out with the recipes, not up to minutes later
     if sent > 0 then
         ns.Print(("Shared %d %s recipes with the guild."):format(sent, prof))
     elseif not quiet then

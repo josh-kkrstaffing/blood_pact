@@ -36,11 +36,13 @@ P.NO_RECIPES = { Herbalism = true, Skinning = true, Fishing = true }
 -- The steps a crafter follows to put their recipes in Blind Tiger.
 P.HOWTO = {
     "1. Open your character's Professions (the Professions button, or Character > Professions).",
-    "2. Click the link bubble on a profession to open its recipe window.",
-    "3. Blind Tiger records the recipes and shares them with the guild. Do it once for each profession.",
+    "2. Open each profession once, so the window that lists its recipes is on screen. That's all.",
+    "3. Don't link the profession in chat. Links aren't read.",
+    "Guildmates who are online see your recipes within a minute. Everyone else sees them within 15 minutes of logging in.",
     "New recipes are added the next time you open that window.",
 }
-P.HOWTO_SHORT = "To share your recipes: open Character > Professions, click the link bubble on each profession. Blind Tiger syncs them."
+P.HOWTO_SHORT = "To share your recipes: open Character > Professions and open each profession's recipe window once. Don't link it in chat. Online guildmates see it within a minute, everyone else within 15 minutes of logging in."
+P.SHARE_EVERY = 600     -- seconds between shares of a changed skill level while leveling; opening a profession window shares at once
 local PRIMARY = {}
 for _, name in pairs(P.SKILL_IDS) do
     if not P.SECONDARY[name] then PRIMARY[name] = true end
@@ -269,7 +271,7 @@ function P.Publish(force)
     if not next(mine) and not c.profs then return false end       -- nothing to say yet
     local now = ns.Now()
     if c.profs and P.Same(c.profs, mine) then return false end
-    if c.profs and not force and now - (c.profsAt or 0) < 3600 then return false end
+    if c.profs and not force and now - (c.profsAt or 0) < P.SHARE_EVERY then return false end
     if ns.Log.New("PROF", mine) then
         c.profs, c.profsAt = mine, now
         return true
@@ -1019,11 +1021,11 @@ end, function(p)
             if P.NO_RECIPES[chosen] then
                 p.empty:SetText(chosen .. " has no recipes to list.")
             elseif viewing == ns.MyGUID() then
-                p.empty:SetText("To share your " .. chosen .. " recipes: open Character > Professions and click the link bubble on "
-                    .. chosen .. ". Blind Tiger records them and shares them with the guild.")
+                p.empty:SetText("To share your " .. chosen .. " recipes: open Character > Professions and open " .. chosen
+                    .. ", so its recipe list is on screen. Blind Tiger records them and shares them with the guild. Linking it in chat does nothing.")
             else
                 p.empty:SetText(name .. " hasn't shared " .. chosen .. " recipes yet. They're recorded the first time "
-                    .. name .. " opens the " .. chosen .. " window with Blind Tiger 0.10 or newer.")
+                    .. name .. " opens the " .. chosen .. " window with Blind Tiger installed. A link in chat isn't read.")
             end
             p.count:SetText("")
         else

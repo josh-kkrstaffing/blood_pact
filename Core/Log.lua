@@ -36,6 +36,12 @@ L.ROSTER_EVENTS = { join = true, leave = true, kick = true, promote = true, demo
 local function str(s, lo, hi) return type(s) == "string" and #s >= lo and #s <= hi end
 
 -- kind -> { action required, payload validator }
+-- Records a member writes about themselves, where nobody gains by forging one: their professions and
+-- the recipes they know. These count as soon as they arrive, from whoever relays them, so a crafter's
+-- list shows without waiting for the crafter or an Officer to be online. Everything else (DKP, loot,
+-- chips, ranks) still counts only when it comes from its author or an Officer vouches for it.
+L.OPEN = { PROF = true, RECIPES = true }
+
 L.KINDS = {
     AWARD = { "award", function(d)
         if type(d.to) ~= "table" or #d.to < 1 or #d.to > 60 then return false end
@@ -369,7 +375,7 @@ function L.Count(g)
     local n, pending = 0, 0
     for _, e in pairs(g.log) do
         n = n + 1
-        if not e.ok then pending = pending + 1 end
+        if not e.ok and not L.OPEN[e.k] then pending = pending + 1 end
     end
     return n, pending
 end

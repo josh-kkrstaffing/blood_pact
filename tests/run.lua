@@ -204,6 +204,24 @@ test("provisional events don't count until confirmed", function()
     eq(Red.Build(g).pools["Player-1-MEM1"].bal, 500)
 end)
 
+test("a member's own professions and recipes show before anyone vouches for them", function()
+    local g = newStore()
+    local p = author(g, "Player-1-MEM1", "PROF", { Tailoring = { 150, 225 } })
+    eq(Log.Insert(g, p, false), "new")                       -- relayed by another member, the crafter and Officers offline
+    local st = Red.Build(g)
+    assert(st.profs["Player-1-MEM1"] ~= nil, "the profession shows at once")
+    local r = author(g, "Player-1-MEM1", "RECIPES", { p = "Tailoring", ids = ns.U.PackIDs({ 2385, 2387 }) })
+    eq(Log.Insert(g, r, false), "new")
+    eq(ns.Recipes.Count(Red.Build(g), "Player-1-MEM1", "Tailoring"), 2)
+    local _, held = Log.Count(g)
+    eq(held, 0)                                              -- and they aren't counted as held back
+    -- DKP relayed the same way still waits for an Officer.
+    local a = author(g, "Player-1-OFFICER1", "AWARD", { to = { "Player-1-MEM1" }, amt = 500, r = "manual" })
+    eq(Log.Insert(g, a, false), "new")
+    eq(Red.Build(g).pools["Player-1-MEM1"], nil)
+    eq(select(2, Log.Count(g)), 1)
+end)
+
 test("conflicting event with a reused id is kept out", function()
     local g = newStore()
     local e1 = author(g, "Player-1-OFFICER1", "AWARD", { to = { "Player-1-MEM1" }, amt = 1, r = "boss" })

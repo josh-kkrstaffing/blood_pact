@@ -43,7 +43,7 @@ function Red.Invalidate() dirty = true end
 function Red.Build(g)
     local list, voided = {}, {}
     for _, e in pairs(g.log) do
-        if e.ok and not e.u and not e.bad then list[#list + 1] = e end
+        if (e.ok or ns.Log.OPEN[e.k]) and not e.u and not e.bad then list[#list + 1] = e end
     end
     table.sort(list, before)
 

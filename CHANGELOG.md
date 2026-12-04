@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.8.0
+
+- Professions and recipes now show as soon as they reach your addon, from whichever guildmate passes them on. Before, a list that arrived second-hand stayed hidden until the crafter or an Officer was online to vouch for it, which could take hours. DKP, loot, chips and everything else still need the author or an Officer
+- Opening a profession window now shares your skill level at once, along with the recipes. While leveling, a changed skill level is shared at most every 10 minutes (it was once an hour)
+- New sharing instructions on the Professions tab: open each of your profession windows once, and don't link the profession in chat, because links aren't read. They also say how long it takes: within a minute for guildmates who are online, within 15 minutes of logging in for everyone else
+- The "provisional" count in the title bar no longer includes professions and recipes
+
 ## 2.7.3
 
 - The Recruit tab is now open to the fourth guild rank and above (it was the third and above). Editing the three shared recruiting messages is still for the second rank and above
