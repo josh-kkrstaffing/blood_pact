@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.10.0
+
+- New game: Baccarat, in The Card Room. Set a stake and click Bet Player, Bet Banker or Bet Tie. Two hands are dealt by the game's fixed rules and the one closer to 9 wins. There is nothing to decide after the bet
+- Player pays 1 to 1 less the house's 5% cut of the win, Banker pays 1 to 1 less a 10% cut, and Tie pays 8 to 1. A tie returns Player and Banker bets
+- The house's edge, worked out exactly by going through every hand: 3.46% on Player, 3.36% on Banker, 14.12% on Tie. A casino's usual cuts would give about 1.2% and 1.1%
+- How to play has a Baccarat page
+
 ## 2.9.0
 
 - The Casino window can be made bigger or smaller with the + and - buttons beside the X, from 80% up to twice its size. The size is saved, and the window stops growing when it would run off the screen

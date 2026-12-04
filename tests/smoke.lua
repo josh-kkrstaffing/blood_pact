@@ -2811,6 +2811,43 @@ run(member, "seven of clubs: walking away", function()
     G.frame:Hide()
 end)
 
+-- Baccarat: one click bets and deals, and the cards play themselves out.
+local bacBefore
+run(member, "baccarat: open", function()
+    local G = member.ns.Casino
+    G.Toggle("Baccarat")
+    if not G.frame:IsShown() then G.Toggle("Baccarat") end
+    check(G.frame.baccarat:IsVisible() and G.frame.tabs["Baccarat"]:IsShown() and G.frame.baccarat.buttons["Bet Tie"] ~= nil, "Baccarat is a page in The Card Room")
+    bacBefore = G.Available()
+    script(member, 8, 1, 12, 1, 9, 1, 6, 1)              -- Player 9 and 10, Banker king and 7
+end)
+check(clickText(member, "Bet Player"), "bet on the Player hand")
+run(member, "baccarat: a win", function()
+    local G = member.ns.Casino
+    local hand = G.Baccarat()
+    check(hand and hand.winner == "Player" and #hand.player == 2 and #hand.banker == 2 and hand.back == 195 and G.Available() == bacBefore + 95,
+        "a Player win pays 1 to 1 less the house's 5% cut")
+    check(G.frame.baccarat.result:GetText():find("Player wins", 1, true) ~= nil and G.frame.baccarat.spots[1].label:GetText() == "Player  (9)", "and the table shows both hands and who won")
+    script(member, 8, 1, 12, 1, 9, 1, 6, 1)
+end)
+advance(1)
+check(clickText(member, "Bet Banker"), "bet on the Banker hand")
+run(member, "baccarat: a loss", function()
+    local G = member.ns.Casino
+    check(G.Baccarat().back == 0 and G.Available() == bacBefore + 95 - 100, "a losing bet is the house's")
+    script(member, 1, 1, 1, 2, 4, 1, 4, 2)               -- both hands 2 and 5: a 7 each, nobody draws
+end)
+advance(1)
+check(clickText(member, "Bet Tie"), "bet on a tie")
+run(member, "baccarat: a tie", function()
+    local G = member.ns.Casino
+    check(G.Baccarat().winner == "Tie" and G.Baccarat().back == 900 and G.Available() == bacBefore - 5 + 800, "a Tie bet pays 8 to 1")
+    G.rng = math.random
+    press(G.frame.how)
+    check(G.frame.help:GetText():find("How to play Baccarat", 1, true) ~= nil and not G.frame.baccarat:IsVisible(), "How to play explains baccarat")
+    press(G.frame.how)
+end)
+
 -- A shared blackjack table: the host deals one dealer hand and every seat plays its own cards against it.
 local function atBlackjack(c)
     local G = c.ns.Casino

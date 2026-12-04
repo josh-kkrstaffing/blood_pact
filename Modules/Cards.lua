@@ -199,3 +199,101 @@ function K.HoldemBack(player, dealer, board, ante)
     if ps == ds then return ante + call, "tie", pc, ph, dc, dh end
     return 0, "lose", pc, ph, dc, dh
 end
+
+---------------------------------------------------------------------------
+-- Baccarat (punto banco). Two hands are dealt, Player and Banker, by fixed
+-- rules: nobody makes a choice after the bet. An ace counts 1, a ten or a
+-- picture card counts 0, and only the last digit of a hand's total matters.
+-- The casino's usual game takes 5% of a Banker win and nothing from a Player
+-- win. This house takes more: 5% of a Player win and 10% of a Banker win.
+-- Measured exactly by K.BacOdds (every hand, each card dealt fresh):
+--   Player wins 44.6147%, Banker wins 45.8428%, tie 9.5426%
+--   house edge: Player bet 3.459%, Banker bet 3.356%, Tie bet (8 to 1) 14.117%
+--   (the casino's usual cuts would give 1.228% and 1.064%)
+-- Run tools/baccarat_odds.lua to print these again.
+---------------------------------------------------------------------------
+K.BAC_CUT = { Player = 5, Banker = 10 }      -- the house's cut of a win, in percent
+K.BAC_TIE_PAYS = 8                           -- a Tie bet pays 8 to 1
+
+function K.BacValue(card)
+    if card.r == 14 then return 1 end
+    return card.r >= 10 and 0 or card.r
+end
+function K.BacTotal(cards)
+    local t = 0
+    for _, c in ipairs(cards) do t = t + K.BacValue(c) end
+    return t % 10
+end
+-- The Player hand takes a third card on 0 to 5.
+function K.BacPlayerDraws(total) return total <= 5 end
+-- The Banker hand: third = the value of the Player's third card, or nil if the Player stood.
+function K.BacBankerDraws(total, third)
+    if third == nil then return total <= 5 end
+    if total <= 2 then return true end
+    if total == 3 then return third ~= 8 end
+    if total == 4 then return third >= 2 and third <= 7 end
+    if total == 5 then return third >= 4 and third <= 7 end
+    if total == 6 then return third == 6 or third == 7 end
+    return false
+end
+-- Deal a whole hand. draw() gives a card. -> player's cards, banker's cards
+function K.BacDeal(draw)
+    local p, b = { draw() }, { draw() }
+    p[2], b[2] = draw(), draw()
+    local pt, bt = K.BacTotal(p), K.BacTotal(b)
+    if pt >= 8 or bt >= 8 then return p, b end          -- a natural 8 or 9: both hands stand
+    local third
+    if K.BacPlayerDraws(pt) then
+        p[3] = draw()
+        third = K.BacValue(p[3])
+    end
+    if K.BacBankerDraws(bt, third) then b[#b + 1] = draw() end
+    return p, b
+end
+function K.BacWinner(p, b)
+    local pt, bt = K.BacTotal(p), K.BacTotal(b)
+    return pt > bt and "Player" or bt > pt and "Banker" or "Tie"
+end
+-- What comes back on a stake. bet = "Player", "Banker" or "Tie".
+function K.BacBack(bet, stake, winner)
+    if bet == "Tie" then return winner == "Tie" and stake * (K.BAC_TIE_PAYS + 1) or 0 end
+    if winner == "Tie" then return stake end            -- a tie returns Player and Banker bets
+    if winner ~= bet then return 0 end
+    return stake + math.floor(stake * (100 - K.BAC_CUT[bet]) / 100)
+end
+-- The exact chances, by going through every hand. -> { Player, Banker, Tie } and the house edge on each bet.
+function K.BacOdds()
+    local chance = { [0] = 4 / 13 }
+    for v = 1, 9 do chance[v] = 1 / 13 end
+    local won = { Player = 0, Banker = 0, Tie = 0 }
+    local function done(pt, bt, p)
+        local k = pt > bt and "Player" or bt > pt and "Banker" or "Tie"
+        won[k] = won[k] + p
+    end
+    for a = 0, 9 do for b = 0, 9 do for c = 0, 9 do for d = 0, 9 do
+        local p = chance[a] * chance[b] * chance[c] * chance[d]
+        local pt, bt = (a + b) % 10, (c + d) % 10
+        if pt >= 8 or bt >= 8 then
+            done(pt, bt, p)
+        elseif K.BacPlayerDraws(pt) then
+            for e = 0, 9 do
+                local pe, pt2 = p * chance[e], (pt + e) % 10
+                if K.BacBankerDraws(bt, e) then
+                    for f = 0, 9 do done(pt2, (bt + f) % 10, pe * chance[f]) end
+                else
+                    done(pt2, bt, pe)
+                end
+            end
+        elseif K.BacBankerDraws(bt, nil) then
+            for f = 0, 9 do done(pt, (bt + f) % 10, p * chance[f]) end
+        else
+            done(pt, bt, p)
+        end
+    end end end end
+    local edge = {
+        Player = won.Banker - won.Player * (100 - K.BAC_CUT.Player) / 100,
+        Banker = won.Player - won.Banker * (100 - K.BAC_CUT.Banker) / 100,
+        Tie = (1 - won.Tie) - won.Tie * K.BAC_TIE_PAYS,
+    }
+    return won, edge
+end

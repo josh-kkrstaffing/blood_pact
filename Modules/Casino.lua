@@ -342,6 +342,24 @@ function G.BJSplit()
 end
 
 ---------------------------------------------------------------------------
+-- Baccarat: bet on the Player hand, the Banker hand or a tie, and the cards
+-- are dealt out by the game's fixed rules. The rules and the odds are in Cards.lua.
+---------------------------------------------------------------------------
+local bac
+function G.Baccarat() return bac end
+
+function G.BacDeal(bet, stake)
+    if bet ~= "Player" and bet ~= "Banker" and bet ~= "Tie" then return nil, "Bet on Player, Banker or Tie." end
+    local ok, why = canStake(stake or 0)
+    if not ok then return nil, why end
+    local p, b = K.BacDeal(draw)
+    local winner = K.BacWinner(p, b)
+    bac = { bet = bet, stake = stake, player = p, banker = b, winner = winner, staked = stake, back = K.BacBack(bet, stake, winner) }
+    settle("Baccarat", stake, bac.back)
+    return bac
+end
+
+---------------------------------------------------------------------------
 -- Shared tables. One guildmate hosts; up to five sit at it. The host's addon
 -- deals for the round and everybody plays their own cards against the same
 -- dealer, each on their own addon with their own stake, as at a real table.
@@ -1045,6 +1063,16 @@ G.HOWTO["Blackjack"] = {
     "|cffffd100Playing as a table|r",
     "Open a table and up to five guildmates can sit at it. The host clicks Deal, and everyone plays their own cards and their own stake against the same dealer hand, which is shown once every seat has finished. Everyone's cards are face up under the buttons. A seat that takes more than a minute stands where it is. A table can't run inside an instance.",
 }
+G.HOWTO["Baccarat"] = {
+    "|cffffd100How to play Baccarat|r",
+    "Two hands are dealt, called Player and Banker. You don't play either one: you bet on which will finish closer to 9, or on a tie. After the bet there is nothing more to decide.",
+    "An ace counts 1, cards 2 to 9 count their number, and a ten, jack, queen or king counts 0. Only the last digit of a hand's total matters, so 7 and 8 make 5.",
+    "1. Type a stake and click Bet Player, Bet Banker or Bet Tie.",
+    "2. Each hand gets two cards. If either has 8 or 9, both stand. Otherwise the Player hand takes a third card on 0 to 5, and the Banker hand draws by a fixed rule that depends on the Player's third card.",
+    "|cffffd100What pays|r",
+    "A winning Player bet pays 1 to 1, less the house's 5% cut of the win. A winning Banker bet pays 1 to 1, less a 10% cut. A Tie bet pays 8 to 1. If the hands tie, Player and Banker bets come back.",
+    "The house's edge is 3.46% on Player, 3.36% on Banker and 14.12% on Tie.",
+}
 G.HOWTO["Hold'em"] = {
     "|cffffd100How to play Hold'em|r",
     "One poker hand, you against the dealer.",
@@ -1130,7 +1158,7 @@ local game = "Roulette"
 -- Room's are played out a hand at a time.
 local ROOMS = {
     { name = "The Floor", pages = { "Roulette", "Slots" } },
-    { name = "The Card Room", pages = { "Blackjack", "Hold'em", SEVENS } },
+    { name = "The Card Room", pages = { "Blackjack", "Baccarat", "Hold'em", SEVENS } },
     { name = "Chips", pages = { "Chips" } },
 }
 local lastIn = {}         -- the page last open in each room
@@ -1625,6 +1653,17 @@ local function build()
     local b = table_("Blackjack pays 6 to 5. The dealer hits a soft 17. Double on any two cards, and after a split. Split a pair once; split aces get one card each. House edge 2.14% against perfect play.",
         { { 12, TOP }, { 12, LOW }, { 276, LOW } })
     f.blackjack = b
+    -- Baccarat: the Player hand on the left, the Banker hand on the right. One click bets and deals.
+    local bc = table_("An ace counts 1, tens and pictures count 0, and only the last digit of a total matters. Closest to 9 wins. Player pays 1 to 1 less a 5% cut, Banker pays 1 to 1 less a 10% cut, Tie pays 8 to 1. A tie returns Player and Banker bets. House edge: Player 3.46%, Banker 3.36%, Tie 14.12%.",
+        { { 12, -40 }, { 276, -40 } })
+    f.baccarat = bc
+    for i, bet in ipairs({ "Player", "Banker", "Tie" }) do
+        action(bc, i, "Bet " .. bet, function()
+            local st = stake()
+            if not st then return nil, note end
+            return G.BacDeal(bet, st)
+        end, i == 1 and "accent" or nil)
+    end
     action(b, 1, "Deal", function()
         if seat and seat.game == "Blackjack" then return G.TableDeal() end      -- at a shared table the host deals for everyone
         local st = stake()
@@ -1855,7 +1894,7 @@ function G.Refresh()
     f.help:SetShown(helping)
     if helping then
         -- The instructions take the game's place until Back to the game is clicked.
-        f.roulette:Hide(); f.slots:Hide(); f.blackjack:Hide(); f.holdem:Hide(); f.sevens:Hide(); f.chipsPage:Hide()
+        f.roulette:Hide(); f.slots:Hide(); f.blackjack:Hide(); f.baccarat:Hide(); f.holdem:Hide(); f.sevens:Hide(); f.chipsPage:Hide()
         f.help:SetText(table.concat(G.HOWTO[game] or {}, "\n\n"))
         f.status:Hide()
         return
@@ -1864,6 +1903,7 @@ function G.Refresh()
     f.roulette:SetShown(game == "Roulette")
     f.slots:SetShown(game == "Slots")
     f.blackjack:SetShown(game == "Blackjack")
+    f.baccarat:SetShown(game == "Baccarat")
     f.holdem:SetShown(game == "Hold'em")
     local chipsTab = game == "Chips"
     f.chipsPage:SetShown(chipsTab)
@@ -1880,7 +1920,23 @@ function G.Refresh()
         return won > 0 and ("|cff40ff40You won " .. Chips.Text(won) .. "|r") or won == 0 and "A push: your chips come back"
             or ("|cffff6040The house takes " .. Chips.Text(-won) .. "|r")
     end
-    if game == "Blackjack" then
+    if game == "Baccarat" then
+        local t, hand = f.baccarat, G.Baccarat()
+        local player, banker = t.spots[1], t.spots[2]
+        if hand then
+            player.label:SetText("Player  (" .. K.BacTotal(hand.player) .. ")")
+            banker.label:SetText("Banker  (" .. K.BacTotal(hand.banker) .. ")")
+            lay(player, hand.player, hand)
+            lay(banker, hand.banker, hand)
+            t.result:SetText((hand.winner == "Tie" and "A tie" or (hand.winner .. " wins")) .. ". You bet " .. hand.bet .. ": " .. outcome(hand.staked, hand.back))
+        else
+            player.label:SetText("Player")
+            banker.label:SetText("Banker")
+            lay(player, {})
+            lay(banker, {})
+            t.result:SetText("Set a stake, then bet on Player, Banker or Tie")
+        end
+    elseif game == "Blackjack" then
         local t, hand = f.blackjack, G.Blackjack()
         local playing = hand ~= nil and hand.phase == "play"
         local waiting = hand ~= nil and hand.phase == "wait"

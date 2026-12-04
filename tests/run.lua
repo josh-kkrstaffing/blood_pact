@@ -204,6 +204,38 @@ test("provisional events don't count until confirmed", function()
     eq(Red.Build(g).pools["Player-1-MEM1"].bal, 500)
 end)
 
+test("baccarat: the drawing rules, the payouts and the exact odds", function()
+    local K = ns.Cards
+    local function c(r) return { r = r, s = 1 } end
+    eq(K.BacValue(c(14)), 1); eq(K.BacValue(c(13)), 0); eq(K.BacValue(c(10)), 0); eq(K.BacValue(c(9)), 9)
+    eq(K.BacTotal({ c(7), c(8) }), 5); eq(K.BacTotal({ c(13), c(10) }), 0); eq(K.BacTotal({ c(14), c(8) }), 9)
+    assert(K.BacPlayerDraws(5) and not K.BacPlayerDraws(6))
+    assert(K.BacBankerDraws(5, nil) and not K.BacBankerDraws(6, nil))            -- the Player stood
+    assert(K.BacBankerDraws(3, 7) and not K.BacBankerDraws(3, 8))
+    assert(K.BacBankerDraws(4, 2) and not K.BacBankerDraws(4, 1) and not K.BacBankerDraws(4, 8))
+    assert(K.BacBankerDraws(5, 4) and not K.BacBankerDraws(5, 3))
+    assert(K.BacBankerDraws(6, 6) and K.BacBankerDraws(6, 7) and not K.BacBankerDraws(6, 5) and not K.BacBankerDraws(7, 6))
+    local function deal(...)
+        local list, i = { ... }, 0
+        return K.BacDeal(function() i = i + 1; return c(list[i]) end)
+    end
+    local p, b = deal(9, 13, 10, 7)                          -- Player 9 and 10, Banker king and 7: a natural 9, nobody draws
+    eq(#p, 2); eq(#b, 2); eq(K.BacWinner(p, b), "Player")
+    p, b = deal(2, 3, 3, 13, 4, 9)                           -- Player 5 draws a 4; Banker on 3 draws against a 4
+    eq(#p, 3); eq(#b, 3); eq(K.BacTotal(p), 9); eq(K.BacTotal(b), 2)
+    p, b = deal(6, 2, 13, 3, 99)                             -- Player stands on 6; Banker on 5 draws
+    eq(#p, 2); eq(#b, 3)
+    eq(K.BacBack("Player", 100, "Player"), 195); eq(K.BacBack("Banker", 100, "Banker"), 190)
+    eq(K.BacBack("Player", 100, "Banker"), 0); eq(K.BacBack("Player", 100, "Tie"), 100); eq(K.BacBack("Banker", 100, "Tie"), 100)
+    eq(K.BacBack("Tie", 100, "Tie"), 900); eq(K.BacBack("Tie", 100, "Player"), 0)
+    eq(K.BacBack("Player", 1, "Player"), 1)                  -- the cut is rounded in the house's favour
+    local won, edge = K.BacOdds()
+    assert(math.abs(won.Player + won.Banker + won.Tie - 1) < 1e-9)
+    assert(math.abs(won.Player - 0.446147) < 1e-6 and math.abs(won.Banker - 0.458428) < 1e-6 and math.abs(won.Tie - 0.095426) < 1e-6)
+    assert(math.abs(edge.Player - 0.03459) < 1e-5 and math.abs(edge.Banker - 0.03356) < 1e-5 and math.abs(edge.Tie - 0.14117) < 1e-5,
+        "the edges printed in the game are the measured ones")
+end)
+
 test("casino: the window size is kept on screen", function()
     local G = ns.Casino
     eq(G.FitScale(1, 484, 1080), 1)
