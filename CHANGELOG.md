@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0
+
+- The Casino window can be made bigger or smaller with the + and - buttons beside the X, from 80% up to twice its size. The size is saved, and the window stops growing when it would run off the screen
+- Hold'em: the button is now Call. It is the same bet as before, twice your ante
+- Hold'em tables: every other seat's two cards are now face up under the buttons from the deal, as at a blackjack table
+
 ## 2.8.0
 
 - Professions and recipes now show as soon as they reach your addon, from whichever guildmate passes them on. Before, a list that arrived second-hand stayed hidden until the crafter or an Officer was online to vouch for it, which could take hours. DKP, loot, chips and everything else still need the author or an Officer

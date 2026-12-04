@@ -540,7 +540,7 @@ local function mineSettled(net, text, cards)
     if seat.mine and seat.phase == "play" and allDone() then hostReveal() end
 end
 
--- The stake I would play this round, if the Casino is open and I have the chips (times is 3 at Hold'em: ante and raise).
+-- The stake I would play this round, if the Casino is open and I have the chips (times is 3 at Hold'em: ante and call).
 local function tableStake(times)
     local f = G.frame
     local stake = f and f:IsShown() and G.Stake(f.stake:GetText())
@@ -599,7 +599,8 @@ local function tableMessage(msg, _, sguid)
     elseif (k == "c" or k == "f" or k == "w") and msg.n == seat.round and seat.players[sguid] then
         local p = seat.players[sguid]
         local cards = msg.c and decode(msg.c)
-        if cards and game == "Blackjack" then p.cards = cards end       -- Hold'em hands are turned over at the showdown
+        if cards and game == "Blackjack" then p.cards = cards end       -- Hold'em hands came with the deal
+        if k == "f" and tostring(msg.s or ""):sub(1, 8) == "sits out" then p.cards = nil end
         if k ~= "c" then
             p.done = true
             if msg.s then p.text = U.Safe(tostring(msg.s), 30) end
@@ -713,7 +714,7 @@ end
 
 -- Ante up: two cards each and the flop. You need the chips to call as well.
 function G.HEDeal(ante)
-    if he and (he.phase == "flop" or he.phase == "wait") then return nil, "Raise or fold this hand first." end
+    if he and (he.phase == "flop" or he.phase == "wait") then return nil, "Call or fold this hand first." end
     local ok, why = canStake((ante or 0) * 3)
     if not ok then return nil, (ante or 0) >= 1 and "You need three times the ante: the ante, and twice that to call." or why end
     local d = shuffled()
@@ -747,7 +748,7 @@ function G.HECall()
     if he.table then                  -- at a shared table the last two cards and the dealer's hand come from the host
         he.phase, he.called = "wait", true
         inPlay = he.ante * 3
-        heTable.done("raised")
+        heTable.done("called")
         return he
     end
     he.board[4], he.board[5] = he.rest[1], he.rest[2]
@@ -758,7 +759,7 @@ end
 -- Hold'em at a shared table: the host shuffles one deck for everyone.
 --   d carries b = the flop and p = two cards for each seat, in seat order;
 --   r carries c = the dealer's two cards, then the turn and the river.
--- A seat's own two cards are shown to the rest of the table at the showdown.
+-- Every seat's two cards are shown to the rest of the table from the deal.
 ---------------------------------------------------------------------------
 local function heReveal(cards)
     seat.phase, seat.dealer = "idle", cards
@@ -779,7 +780,10 @@ end
 local function heDealt(round, flop, holes)
     roundStarts(round)
     seat.flop, seat.holes = flop, {}
-    for i, guid in ipairs(seat.order) do seat.holes[guid] = { holes[2 * i - 1], holes[2 * i] } end
+    for i, guid in ipairs(seat.order) do
+        seat.holes[guid] = { holes[2 * i - 1], holes[2 * i] }
+        seat.players[guid].cards = seat.holes[guid]          -- every seat's two cards are face up for the table
+    end
     local stake, why = tableStake(3)
     if not stake then return mineDone(why) end
     he = { ante = stake, phase = "flop", table = true, round = round, player = seat.holes[me()],
@@ -1045,16 +1049,16 @@ G.HOWTO["Hold'em"] = {
     "|cffffd100How to play Hold'em|r",
     "One poker hand, you against the dealer.",
     "1. Type your ante as the stake and click Deal. You get two cards, and three shared cards (the flop) are dealt face up.",
-    "2. Raise or Fold. Raise costs twice your ante and plays the hand out. Fold gives up the ante. There is one raise and it is always that size.",
+    "2. Call or Fold. Call costs twice your ante and plays the hand out. Fold gives up the ante. You play against the house, not each other, so there is one bet and it is always that size: nothing to raise.",
     "3. Two more shared cards are dealt. Each side makes its best five-card poker hand from its own two cards and the five shared ones.",
     "|cffffd100\"The dealer doesn't qualify\"|r",
-    "The dealer needs a pair of fours or better to play. With less, the dealer's hand doesn't count: your ante is paid and your raise simply comes back, whatever you hold.",
+    "The dealer needs a pair of fours or better to play. With less, the dealer's hand doesn't count: your ante is paid and your call simply comes back, whatever you hold.",
     "|cffffd100What pays when the dealer qualifies|r",
-    "Better hand than the dealer: the ante pays by the table and the raise pays 1 to 1. A tie returns everything. A worse hand loses both.",
+    "Better hand than the dealer: the ante pays by the table and the call pays 1 to 1. A tie returns everything. A worse hand loses both.",
     "Ante table: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1.",
     "Hands, best first: royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, a pair, high card. House edge 2.16%.",
     "|cffffd100Playing as a table|r",
-    "Open a table and up to five guildmates can sit at it. The host clicks Deal: everyone gets their own two cards from one deck and shares the same flop and the same dealer. Each seat raises or folds on its own ante. Then the last two cards and the dealer's hand are turned over, along with everyone's cards. A seat that takes more than a minute is folded. A table can't run inside an instance.",
+    "Open a table and up to five guildmates can sit at it. The host clicks Deal: everyone gets their own two cards from one deck and shares the same flop and the same dealer. Each seat calls or folds on its own ante, and everyone's two cards are face up under the buttons. Then the last two cards and the dealer's hand are turned over. A seat that takes more than a minute is folded. A table can't run inside an instance.",
 }
 G.HOWTO["Seven of Clubs"] = {
     "|cffffd100How to play Seven of Clubs|r",
@@ -1325,6 +1329,28 @@ function G.Tick(dt)
     end
 end
 
+-- How big the Casino window is drawn: 1 is the normal size. Saved for the account.
+G.SCALE_MIN, G.SCALE_MAX, G.SCALE_STEP = 0.8, 2, 0.1
+function G.Scale() return ns.db and tonumber(ns.db.casinoScale) or 1 end
+-- The size actually used: the chosen one, but never so big that the window runs off the bottom of the screen.
+function G.FitScale(want, height, screen)
+    local fits = (screen and height and height > 0) and (screen - 60) / height or want
+    return math.max(G.SCALE_MIN, math.min(want, G.SCALE_MAX, math.max(fits, G.SCALE_MIN)))
+end
+local function applyScale()
+    local f = G.frame
+    if not (f and f.SetScale) then return end
+    local screen = UIParent and UIParent.GetHeight and UIParent:GetHeight()
+    f:SetScale(G.FitScale(G.Scale(), f:GetHeight(), tonumber(screen)))
+end
+function G.Resize(by)
+    if not ns.db then return end
+    local to = math.floor((G.Scale() + by) * 10 + 0.5) / 10
+    ns.db.casinoScale = math.max(G.SCALE_MIN, math.min(G.SCALE_MAX, to))
+    applyScale()
+    return ns.db.casinoScale
+end
+
 local function build()
     local f = CreateFrame("Frame", "BlindTigerFloor", UIParent)
     f:SetSize(560, 484)
@@ -1340,9 +1366,23 @@ local function build()
     W.Glass(f, true)
     W.Title(f, "The Blind Tiger Casino")
     W.Button(f, "X", 22, 20, function() f:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+    -- Make the whole window bigger or smaller.
+    f.bigger = W.Button(f, "+", 20, 20, function() G.Resize(G.SCALE_STEP); G.Refresh() end)
+    f.bigger:SetPoint("TOPRIGHT", -32, -6)
+    f.smaller = W.Button(f, "-", 20, 20, function() G.Resize(-G.SCALE_STEP); G.Refresh() end)
+    f.smaller:SetPoint("TOPRIGHT", -54, -6)
+    for b, tipText in pairs({ [f.bigger] = "Make the Casino bigger", [f.smaller] = "Make the Casino smaller" }) do
+        b:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+            GameTooltip:AddLine(tipText)
+            GameTooltip:AddLine(("Now at %d%%. It stops growing when it would run off the screen."):format(math.floor(G.Scale() * 100 + 0.5)), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:HookScript("OnLeave", GameTooltip_Hide)
+    end
     f.chips = W.Text(f, "", "GameFontHighlightSmall")
-    f.chips:SetPoint("TOPRIGHT", -36, -11)
-    f.chips:SetWidth(330)
+    f.chips:SetPoint("TOPRIGHT", -80, -11)
+    f.chips:SetWidth(300)
     f.chips:SetJustifyH("RIGHT")
     f.chips:SetWordWrap(false)
     W.Line(f, -32)
@@ -1599,7 +1639,7 @@ local function build()
     action(b, 4, "Double", G.BJDouble)
     action(b, 5, "Split", G.BJSplit)
     -- Hold'em: the dealer and the board on top, your cards below.
-    local h = table_("Your stake is the ante. See your cards and the flop, then raise twice the ante to play on, or fold. The dealer needs a pair of fours to qualify; if it doesn't, your ante is paid and your raise comes back. Ante pays: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1. The raise pays even money. House edge 2.16%.",
+    local h = table_("Your stake is the ante. See your cards and the flop, then call for twice the ante to play on, or fold. The dealer needs a pair of fours to qualify; if it doesn't, your ante is paid and your call comes back. Ante pays: royal flush 100, straight flush 20, four of a kind 10, full house 3, flush 2, anything else 1. The call pays even money. House edge 2.16%.",
         { { 12, TOP }, { 276, TOP }, { 12, LOW } })
     f.holdem = h
     action(h, 1, "Deal", function()
@@ -1609,7 +1649,7 @@ local function build()
         return G.HEDeal(st)
     end, "accent")
     tableControls(h, "Hold'em", { x = 312, y = -198, w = 110, h = 26, join = 108, hintX = 0, hintY = -238 }, "Join %s (%d)")
-    action(h, 2, "Raise", G.HECall)
+    action(h, 2, "Call", G.HECall)
     action(h, 3, "Fold", G.HEFold)
 
     -- Seven of Clubs: the four suits on the felt, the house's seats above, your hand below.
@@ -1790,6 +1830,9 @@ function G.Refresh()
     if not (f and f:IsShown()) then return end
     local atTable = seat ~= nil and seat.game == game
     f:SetHeight(helping and 580 or (game == SEVENS and 708 or (atTable and 534 or 484)))
+    applyScale()
+    f.bigger:SetEnabled(G.Scale() < G.SCALE_MAX)
+    f.smaller:SetEnabled(G.Scale() > G.SCALE_MIN)
     -- While the wheel or the reels are moving, nothing on screen gives the result away.
     if not anim or anim.kind == "house" then
         local _, house = G.Nets(Red.State())
@@ -1881,10 +1924,10 @@ function G.Refresh()
             you.label:SetText("You" .. (hand.mine and (": " .. hand.mine) or "") .. "   ante " .. Chips.Text(hand.ante))
             lay(you, hand.player, hand)
             if hand.how == "nofit" then
-                tip = "Doesn't qualify: the dealer needs a pair of fours or better to play. With less, your ante is paid and your raise comes back."
+                tip = "Doesn't qualify: the dealer needs a pair of fours or better to play. With less, your ante is paid and your call comes back."
             end
-            t.result:SetText(playing and ("Raise " .. Chips.Text(hand.ante * 2) .. " to play your hand, or fold and lose the ante")
-                or waiting and "You raised. Waiting for the rest of the table..."
+            t.result:SetText(playing and ("Call " .. Chips.Text(hand.ante * 2) .. " to play your hand, or fold and lose the ante")
+                or waiting and "You called. Waiting for the rest of the table..."
                 or hand.void and "The table's host went quiet. Your stake came back."
                 or hand.slow and ("|cffff6040Too slow: your hand was folded. The house takes " .. Chips.Text(hand.ante) .. "|r")
                 or hand.how == "fold" and ("|cffff6040You folded. The house takes " .. Chips.Text(hand.ante) .. "|r")
@@ -1897,7 +1940,7 @@ function G.Refresh()
             t.result:SetText("Set your ante as the stake and deal.")
         end
         t.buttons.Deal:SetEnabled(not playing and not waiting and (not atTable or (seat.mine and seat.phase == "idle")))
-        t.buttons.Raise:SetEnabled(playing)
+        t.buttons.Call:SetEnabled(playing)
         t.buttons.Fold:SetEnabled(playing)
     elseif game == SEVENS then
         local v = f.sevens

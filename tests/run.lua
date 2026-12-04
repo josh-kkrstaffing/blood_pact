@@ -204,6 +204,17 @@ test("provisional events don't count until confirmed", function()
     eq(Red.Build(g).pools["Player-1-MEM1"].bal, 500)
 end)
 
+test("casino: the window size is kept on screen", function()
+    local G = ns.Casino
+    eq(G.FitScale(1, 484, 1080), 1)
+    eq(G.FitScale(2, 484, 1080), 2)
+    eq(G.FitScale(2, 708, 768), 1)                           -- the tall Seven of Clubs page on a small screen
+    eq(G.FitScale(1.5, 708, 1080), (1080 - 60) / 708)
+    eq(G.FitScale(5, 100, 5000), 2)
+    eq(G.FitScale(0.1, 484, 1080), 0.8)
+    eq(G.FitScale(1.3, 484, nil), 1.3)
+end)
+
 test("a member's own professions and recipes show before anyone vouches for them", function()
     local g = newStore()
     local p = author(g, "Player-1-MEM1", "PROF", { Tailoring = { 150, 225 } })

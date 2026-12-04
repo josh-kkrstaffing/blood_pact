@@ -2819,6 +2819,16 @@ local function atBlackjack(c)
     return G
 end
 run(member, "table: the host sits down", function() atBlackjack(member) end)
+run(member, "casino size", function()
+    local G = member.ns.Casino
+    check(G.Scale() == 1 and G.frame.bigger:IsEnabled() and G.frame.smaller:IsEnabled(), "the Casino opens at its normal size, with buttons to resize it")
+    press(G.frame.bigger); press(G.frame.bigger)
+    check(math.abs(G.Scale() - 1.2) < 1e-9 and member.ns.db.casinoScale == G.Scale(), "+ makes the window bigger and the size is saved")
+    for _ = 1, 12 do press(G.frame.bigger) end
+    check(G.Scale() == 2 and not G.frame.bigger:IsEnabled(), "up to twice the size")
+    for _ = 1, 10 do press(G.frame.smaller) end
+    check(G.Scale() == 1, "and - brings it back")
+end)
 check(clickText(member, "Open a table"), "open a table")
 advance(2)
 run(gm, "table: a guildmate joins", function()
@@ -2936,13 +2946,14 @@ run(gm, "poker table: the guest's cards", function()
         and G.OneDeck(mine.player, theirs.player, mine.board) and mine.board[1].r == theirs.board[1].r and mine.board[3].s == theirs.board[3].s,
         "every seat has its own two cards from one deck, and the same flop")
     G.Refresh()
-    check(not G.frame.holdem.others[1].cards[1]:IsShown() and G.frame.holdem.buttons.Raise:IsEnabled(), "other seats' cards stay hidden until the showdown")
+    check(G.frame.holdem.others[1].cards[1]:IsShown() and G.frame.holdem.others[1].cards[2]:IsShown() and G.frame.holdem.buttons.Call:IsEnabled()
+        and G.frame.holdem.buttons.Raise == nil, "every other seat's two cards are face up, and the choice is Call or Fold")
 end)
-check(clickText(gm, "Raise"), "the guest raises")
+check(clickText(gm, "Call"), "the guest calls")
 advance(2)
 run(gm, "poker table: waiting", function()
     local G = gm.ns.Casino
-    check(G.Holdem().phase == "wait" and G.Available() == heBefore.gm - 300 and member.ns.Casino.Table().players[gm.guid].text == "raised", "and waits, with ante and raise held")
+    check(G.Holdem().phase == "wait" and G.Available() == heBefore.gm - 300 and member.ns.Casino.Table().players[gm.guid].text == "called", "and waits, with ante and raise held")
 end)
 check(clickText(member, "Fold"), "the host folds, and that is everyone")
 advance(2)
