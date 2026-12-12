@@ -2110,6 +2110,28 @@ test("recruit: every zone by level range, split until the game's list fits", fun
     eq(Rc.SweepLabel({ lo = 10, hi = 14 }), "levels 10-14"); eq(Rc.SweepLabel({ lo = 60, hi = 60 }), "level 60")
     eq(Rc.SweepLabel({ lo = 60, hi = 60, class = "Mage" }), "level 60 Mages")
 
+    -- Deeper: a class that is still cut short goes race by race, then a race goes zone by zone.
+    local known = Rc.NewKnown()
+    Rc.Learn(known, { { name = "A", level = 60, area = "Orgrimmar", race = "Orc" }, { name = "B", level = 60, area = "Durotar", race = "Skyborne" },
+        { name = "C", level = 60, area = "Orgrimmar", race = "Orc" }, { name = "D", level = 12, area = "The Barrens", race = "Troll" } })
+    local know = Rc.Know(known, "Horde", 60)
+    eq(table.concat(know.races, ","), "Orc,Troll,Tauren,Undead,Skyborne")                      -- the faction's races, plus one only seen in an answer
+    eq(table.concat(know.areas, ","), "Durotar,Orgrimmar")                                     -- the zones seen at that level
+    local races = Rc.SweepSplit({ lo = 60, hi = 60, class = "Mage" }, know)
+    eq(#races, 5); eq(races[5].race, "Skyborne"); eq(races[1].class, "Mage")
+    local zones = Rc.SweepSplit(races[1], know)
+    eq(#zones, 2); eq(zones[1].zone, "Durotar"); eq(zones[1].race, "Orc")
+    eq(Rc.SweepSplit(zones[1], know), nil)                                                     -- one zone: as far as it goes
+    eq(Rc.SweepSplit(races[1], Rc.Know(known, "Horde", 33)), nil)                              -- no zone seen at that level
+    eq(Rc.SweepQuery(zones[1]), 'c-"Mage" r-"Orc" z-"Durotar" 60-60')
+    eq(Rc.SweepLabel(races[5]), "level 60 Skyborne Mages"); eq(Rc.SweepLabel(zones[2]), "level 60 Orc Mages in Orgrimmar")
+    local deep = { from = 60, to = 60, queue = { { lo = 60, hi = 60, class = "Mage" } }, done = 0 }
+    eq(Rc.SweepAdvance(deep, true, know), "split"); eq(#deep.queue, 5)
+    eq(Rc.SweepAdvance(deep, true, know), "split"); eq(#deep.queue, 6); eq(deep.queue[1].zone, "Durotar")
+    eq(Rc.SweepAdvance(deep, true, know), "short"); eq(#deep.queue, 5)
+    -- The next-level button.
+    eq(Rc.NextLevel(12, 12), 13); eq(Rc.NextLevel(59, 59), 60); eq(Rc.NextLevel(60, 60), nil); eq(Rc.NextLevel(10, 60), 10)
+
     local sweep = { from = 58, to = 60, queue = Rc.SweepPlan(58, 60), done = 0 }
     eq(Rc.SweepAdvance(sweep, true), "split"); eq(#sweep.queue, 2); eq(sweep.queue[1].hi, 59)   -- cut short: halves go first
     eq(Rc.SweepAdvance(sweep, false), "ok"); eq(#sweep.queue, 1); eq(sweep.queue[1].lo, 60)

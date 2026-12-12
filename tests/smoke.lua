@@ -638,6 +638,13 @@ local WHO_DATA = {
     ['58-59'] = { { fullName = "Nearly There-Normal", level = 59, classStr = "Priest", area = "Winterspring", fullGuildName = "" } },
     ['60-60'] = { total = 70, { fullName = "Top Dog-Normal", level = 60, classStr = "Warrior", area = "Orgrimmar", fullGuildName = "" } },
     ['c-"Mage" 60-60'] = { { fullName = "Lone Mage-Normal", level = 60, classStr = "Mage", area = "Silithus", fullGuildName = "" } },
+    -- Level 13 is busy all the way down: by class, then by race, then by zone.
+    ['13-13'] = { total = 200, { fullName = "Busy Orc-Normal", level = 13, classStr = "Hunter", raceStr = "Orc", area = "The Barrens", fullGuildName = "Other Guild" },
+        { fullName = "Sky Kid-Normal", level = 13, classStr = "Hunter", raceStr = "Skyborne", area = "Zephras Isle", fullGuildName = "Other Guild" } },
+    ['c-"Hunter" 13-13'] = { total = 90, { fullName = "Hunter A-Normal", level = 13, classStr = "Hunter", raceStr = "Orc", area = "The Barrens", fullGuildName = "" } },
+    ['c-"Hunter" r-"Orc" 13-13'] = { total = 55, { fullName = "Hunter B-Normal", level = 13, classStr = "Hunter", raceStr = "Orc", area = "Durotar", fullGuildName = "" } },
+    ['c-"Hunter" r-"Skyborne" 13-13'] = { { fullName = "Hunter C-Normal", level = 13, classStr = "Hunter", raceStr = "Skyborne", area = "Zephras Isle", fullGuildName = "" } },
+    ['c-"Hunter" r-"Orc" z-"Durotar" 13-13'] = { { fullName = "Hunter D-Normal", level = 13, classStr = "Hunter", raceStr = "Orc", area = "Durotar", fullGuildName = "" } },
     ['z-"Mulgore" 1-4'] = { { fullName = "Moo Two-Normal", level = 1, classStr = "Druid", area = "Mulgore", fullGuildName = "" } },
 }
 local whoAsked, whoNow = {}, {}
@@ -1654,7 +1661,41 @@ run(gm, "sweep done", function()
     check(table.concat(names, ",") == "Lone Mage,Top Dog,Nearly There", "everyone unguilded in the range is listed once, highest level first")
     check(rp.found:GetText() == "Done. 3 unguilded found in every zone, levels 58-60.", "the result says when the range is finished")
     check(rp.sweepBtn:GetText() == "Scan these levels", "and the button is ready for a new range")
+    rp.lvFrom:SetText("12"); rp.lvTo:SetText("12")
+    rp.sweepLabel()
+    check(rp.nextLv:GetText() == "Level 13 >", "a button offers the next level up")
+end)
+-- One click moves up a level and searches it; a busy level is peeled by class, then race, then zone.
+advance(6)
+clickText(gm, "Level 13 >")
+check(whoAsked[#whoAsked] == "Binky Bee:13-13", "one click searches the next level up")
+advance(6)
+run(gm, "next level", function()
+    check(rp.lvFrom:GetText() == "13" and rp.lvTo:GetText() == "13" and rp.nextLv:GetText() == "Level 14 >", "and the level boxes move with it")
+end)
+local deepAsked, deepClicks = {}, 0
+while deepClicks < 40 do
+    local before = #whoAsked
+    run(gm, "peel", function() rp.sweepBtn:GetScript("OnClick")(rp.sweepBtn, "LeftButton") end)
+    if #whoAsked == before then break end
+    deepClicks = deepClicks + 1
+    deepAsked[whoAsked[#whoAsked]:gsub("^Binky Bee:", "")] = true
+    advance(6)
+    if #gm.ns.Recruit.Sweep().queue == 0 then break end
+end
+run(gm, "peeled", function()
+    local names = {}
+    for i, c in ipairs(rp.list.items) do names[i] = c.name:gsub("%-Normal", "") end
+    table.sort(names)
+    check(deepAsked['c-"Hunter" 13-13'] and deepAsked['c-"Hunter" r-"Orc" 13-13'] and deepAsked['c-"Hunter" r-"Skyborne" 13-13'],
+        "a class the game cuts short is searched race by race, including a race only seen in an answer")
+    check(deepAsked['c-"Hunter" r-"Orc" z-"Durotar" 13-13'] and deepAsked['c-"Hunter" r-"Orc" z-"The Barrens" 13-13'],
+        "and a race that is still cut short is searched zone by zone")
+    check(table.concat(names, ",") == "Hunter A,Hunter B,Hunter C,Hunter D", "each layer turns up players the one above it missed")
+    check(rp.found:GetText() == "Done. 4 unguilded found in every zone, levels 13-13.", "until the level is finished")
     rp.lvFrom:SetText("10"); rp.lvTo:SetText("60")
+    rp.sweepLabel()
+    check(rp.nextLv:GetText() == "Level 10 >", "with a range typed, the next-level button starts at its bottom level")
 end)
 advance(6)
 clickText(gm, "Mulgore")

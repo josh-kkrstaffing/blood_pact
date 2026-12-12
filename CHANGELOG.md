@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.11.0
+
+- Recruit: a new button beside "Scan these levels" searches the next level up in one click. From level 12 it reads "Level 13 >", sets both level boxes to 13 and searches every zone, and so on up to 60. With a range typed, it starts at the bottom level of the range
+- Recruit: busy levels are now searched two layers deeper. The game lists about 50 players per search, so a level that was cut short was already split by class. A class that is still cut short is now split by race, and a race that is still cut short is split by zone, so players the earlier searches missed turn up
+- The races used are your faction's classic races plus any race seen in a search answer; the zones are the ones seen at that level. The game has no list of either to ask for
+
 ## 2.10.0
 
 - New game: Baccarat, in The Card Room. Set a stake and click Bet Player, Bet Banker or Bet Tie. Two hands are dealt by the game's fixed rules and the one closer to 9 wins. There is nothing to decide after the bet

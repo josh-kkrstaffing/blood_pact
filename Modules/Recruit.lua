@@ -41,10 +41,15 @@ R.WAIT = 5      -- seconds between searches; the game ignores faster ones
 -- click, from the top down:
 --   1. the range is cut into bands of a few levels;
 --   2. a band whose answer was cut short is split in half, down to one level;
---   3. a single level that is still cut short is searched class by class.
+--   3. a single level that is still cut short is searched class by class;
+--   4. a class that is still cut short is searched race by race;
+--   5. a race that is still cut short is searched zone by zone.
 -- A band that came back whole is finished and never searched again.
+-- The races and zones for steps 4 and 5 are the faction's classic races plus
+-- whatever the answers so far have shown, since the game has no list to ask for.
 R.MAX_LEVEL = 60
 R.SWEEP_BAND = 5
+R.known = nil           -- set below: the races and zones the answers have shown this session
 R.CLASSES = { "Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Shaman", "Mage", "Warlock", "Druid" }
 
 -- The level boxes as typed -> from, to (1..60, in order), or nil and what to fix.
@@ -69,10 +74,59 @@ function R.SweepPlan(from, to)
     return queue
 end
 
+R.RACES = { Horde = { "Orc", "Troll", "Tauren", "Undead" }, Alliance = { "Human", "Dwarf", "Gnome", "Night Elf" } }
+
+-- What the answers so far have shown: the races seen, and the zones seen at each level.
+function R.NewKnown() return { races = {}, hasRace = {}, areas = {}, hasArea = {} } end
+function R.Learn(known, results)
+    for _, r in ipairs(results) do
+        if type(r.race) == "string" and r.race ~= "" and not known.hasRace[r.race] then
+            known.hasRace[r.race] = true
+            known.races[#known.races + 1] = r.race
+        end
+        local level = tonumber(r.level)
+        if level and type(r.area) == "string" and r.area ~= "" then
+            known.areas[level] = known.areas[level] or {}
+            local key = level .. ":" .. r.area
+            if not known.hasArea[key] then
+                known.hasArea[key] = true
+                table.insert(known.areas[level], r.area)
+            end
+        end
+    end
+end
+-- The races and zones to split a search of one level by. -> { races = {...}, areas = {...} }
+function R.Know(known, faction, level)
+    local races, has = {}, {}
+    for _, list in ipairs({ R.RACES[faction] or {}, known.races }) do
+        for _, race in ipairs(list) do
+            if not has[race] then has[race] = true; races[#races + 1] = race end
+        end
+    end
+    local areas = {}
+    for i, area in ipairs(known.areas[level] or {}) do areas[i] = area end
+    table.sort(areas)
+    return { races = races, areas = areas }
+end
+
+R.known = R.NewKnown()
+
 -- A search whose answer was cut short, as smaller searches; nil when it
--- can't be made any smaller (one level of one class).
-function R.SweepSplit(step)
-    if step.class then return nil end
+-- can't be made any smaller. know = R.Know(...): without it the last split is by class.
+function R.SweepSplit(step, know)
+    if step.zone then return nil end
+    if step.race then
+        if not know or #know.areas == 0 then return nil end
+        local out = {}
+        for i, zone in ipairs(know.areas) do out[i] = { lo = step.lo, hi = step.hi, class = step.class, race = step.race, zone = zone } end
+        return out
+    end
+    if step.class then
+        if not know or #know.races == 0 then return nil end
+        local out = {}
+        for i, race in ipairs(know.races) do out[i] = { lo = step.lo, hi = step.hi, class = step.class, race = race } end
+        return out
+    end
     if step.lo < step.hi then
         local mid = math.floor((step.lo + step.hi) / 2)
         return { { lo = step.lo, hi = mid }, { lo = mid + 1, hi = step.hi } }
@@ -84,23 +138,32 @@ end
 
 -- The /who text for one search of every zone.
 function R.SweepQuery(step)
-    return (step.class and ('c-"' .. step.class .. '" ') or "") .. step.lo .. "-" .. step.hi
+    return (step.class and ('c-"' .. step.class .. '" ') or "") .. (step.race and ('r-"' .. step.race .. '" ') or "")
+        .. (step.zone and ('z-"' .. step.zone .. '" ') or "") .. step.lo .. "-" .. step.hi
 end
 
 function R.SweepLabel(step)
     local levels = step.lo == step.hi and ("level " .. step.lo) or ("levels " .. step.lo .. "-" .. step.hi)
-    return step.class and (levels .. " " .. step.class .. "s") or levels
+    if not step.class then return levels end
+    return levels .. " " .. (step.race and (step.race .. " ") or "") .. step.class .. "s" .. (step.zone and (" in " .. step.zone) or "")
+end
+
+-- The level the "next level" button searches: one above a single level, or the bottom of a range.
+function R.NextLevel(from, to)
+    if from ~= to then return from end
+    if to >= R.MAX_LEVEL then return nil end
+    return to + 1
 end
 
 -- Take in the answer to the search at the head of the queue.
 --   sweep = { from, to, queue, done }   cut = the game listed fewer than it found
 -- -> "split" (it will be searched in smaller pieces), "short" (cut short and
 --    can't be made smaller) or "ok"
-function R.SweepAdvance(sweep, cut)
+function R.SweepAdvance(sweep, cut, know)
     local step = table.remove(sweep.queue, 1)
     sweep.done = sweep.done + 1
     if not cut or not step then return "ok" end
-    local parts = R.SweepSplit(step)
+    local parts = R.SweepSplit(step, know)
     if not parts then return "short" end
     for i = #parts, 1, -1 do table.insert(sweep.queue, 1, parts[i]) end
     return "split"
@@ -384,8 +447,30 @@ ns.UI.AddTab("recruit", "Recruit", "recruit", function(p)
     p.lvTo:SetText(tostring(R.MAX_LEVEL))
     p.sweepBtn = W.Button(s2, "Scan these levels", 210, 20, sweepNext)
     p.sweepBtn:SetPoint("TOPLEFT", 226, -76)
-    p.sweepNote = W.Text(s2, "One search per click. Busy levels are split up automatically.", "GameFontDisableSmall")
-    p.sweepNote:SetPoint("LEFT", p.sweepBtn, "RIGHT", 10, 0)
+    -- One click moves on to the next level up and searches it.
+    p.nextLv = W.Button(s2, "Next level", 100, 20, function()
+        local from, to = R.LevelRange(p.lvFrom:GetText(), p.lvTo:GetText())
+        if not from then ns.UI.Say(to) return end
+        local level = R.NextLevel(from, to)
+        if not level then ns.UI.Say("Level " .. R.MAX_LEVEL .. " is the top.") return end
+        if GetTime() - lastScan < R.WAIT then
+            ns.UI.Say("The game allows one search every few seconds. Try again in a moment.")
+            return
+        end
+        p.lvFrom:SetText(tostring(level))
+        p.lvTo:SetText(tostring(level))
+        sweepNext()
+    end)
+    p.nextLv:SetPoint("LEFT", p.sweepBtn, "RIGHT", 4, 0)
+    p.nextLv:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:AddLine("Search the next level up")
+        GameTooltip:AddLine("Sets both level boxes one level higher and searches every zone for it. Keep clicking to walk up to " .. R.MAX_LEVEL .. ".", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    p.nextLv:HookScript("OnLeave", GameTooltip_Hide)
+    p.sweepNote = W.Text(s2, "One search per click. Busy levels are split further.", "GameFontDisableSmall")
+    p.sweepNote:SetPoint("LEFT", p.nextLv, "RIGHT", 10, 0)
     -- What the next click will search.
     function p.sweepLabel()
         local from, to = R.LevelRange(p.lvFrom:GetText(), p.lvTo:GetText())
@@ -394,9 +479,13 @@ ns.UI.AddTab("recruit", "Recruit", "recruit", function(p)
         else
             p.sweepBtn:SetText("Scan these levels")
         end
+        local level = from and R.NextLevel(from, to)
+        p.nextLv:SetText(level and ("Level " .. level .. " >") or "Next level")
+        p.nextLv:SetEnabled(from == nil or level ~= nil)
     end
     p.lvFrom:HookScript("OnTextChanged", function() p.sweepLabel() end)
     p.lvTo:HookScript("OnTextChanged", function() p.sweepLabel() end)
+    p.sweepLabel()
 
     p.list = W.List(p, 620, 150, 18, function(row, item)
         local sent = whispered[item.name]
@@ -510,9 +599,10 @@ ns.On("WHO_LIST_UPDATE", function()
         local info = C_FriendList.GetWhoInfo(i)
         if info and info.fullName then
             results[#results + 1] = { name = info.fullName, guild = info.fullGuildName, level = info.level,
-                class = info.classStr, area = info.area }
+                class = info.classStr, area = info.area, race = info.raceStr }
         end
     end
+    R.Learn(R.known, results)
     if scan.sweep and sweep then
         -- One search of the all-zones queue came back.
         local step = sweep.queue[1]
@@ -522,7 +612,8 @@ ns.On("WHO_LIST_UPDATE", function()
             if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) > (b.level or 0) end
             return a.name < b.name
         end)
-        local how = R.SweepAdvance(sweep, isCut)
+        local faction = UnitFactionGroup and select(2, pcall(UnitFactionGroup, "player")) or nil
+        local how = R.SweepAdvance(sweep, isCut, step and R.Know(R.known, faction, step.lo))
         local text = ("%d unguilded so far. %s searched%s"):format(#candidates, step and R.SweepLabel(step) or "that",
             how == "split" and ": too many players for one search, so it is split into smaller ones." or
             (how == "short" and (": the game listed only %d of %d."):format(shown, total) or "."))
