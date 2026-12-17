@@ -1,0 +1,67 @@
+AUTHOR=Porom|UPDATED=2026-12-15
+Head|BiS|Sorcerer's Crown|Tier 0.5 questline
+Head|BiS|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
+Head|Great|Crimson Felt Hat|Magistrate Barthilas (Stratholme)
+Head|Good|Cowl of Dark Ambition|Unbound Spirit (Blackmaw Hold)
+Head|Good|Magister's Crown|Darkmaster Gandling (Scholomance)
+Shoulder|BiS|Sorcerer's Mantle|Tier 0.5 questline
+Shoulder|BiS|Mantle of the Timbermaw|Tailoring
+Shoulder|Great|Burial Shawl|Scholomance
+Shoulder|Great|Soulstealer Mantle|Ramstein the Gorger (Stratholme)
+Shoulder|Great|Thuzadin Mantle|Baron Rivendare (Stratholme)
+Back|BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Spritecaster Cape|Houndmaster Grebmar (Blackrock Depths)
+Back|Good|Shroud of the Exile|Quest: In Dreams
+Chest|BiS|Robe of the Archmage|Tailoring
+Chest|Great|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|Great|Alanna's Embrace|Ras Frostwhisper (Scholomance)
+Chest|Good|Sorcerer's Robes|Tier 0.5 questline
+Chest|Good|Robe of Everlasting Night|Immol'thar (Dire Maul)
+Wrist|BiS|Sorcerer's Bindings|Tier 0.5 questline
+Wrist|Good|Sublime Wristguards|Guard Slip'kik (Dire Maul)
+Wrist|Option|Manacle Cuffs|Quest: The Love Potion
+Wrist|Option|Runecloth Cuffs|Tailoring
+Hands|BiS|Sorcerer's Gauntlets|Tier 0.5 questline
+Hands|Great|Gloves of Spell Mastery|Tailoring
+Hands|Good|Hands of Power|Quartermaster Zigris (Blackrock Spire)
+Waist|BiS|Belt of the Archmage|Tailoring
+Waist|Great|Ban'thok Sash|Ok'thor the Breaker (Blackrock Depths)
+Waist|Great|Magician's Cord|Pix Xizzix, 100 Tarnished Undermine Real
+Waist|Good|Sorcerer's Belt|Tier 0.5 questline
+Legs|BiS|Sorcerer's Leggings|Tier 0.5 questline
+Legs|Great|Magister's Leggings|Baron Rivendare (Stratholme)
+Legs|Good|Skyshroud Leggings|Highlord Omokk (Blackrock Spire)
+Legs|Good|Leggings of Curation|Nanaya (Shaper's Terrace)
+Feet|BiS|Sorcerer's Sandals|Tier 0.5 questline
+Feet|Great|Kayser's Boots of Precision|War Master Voone (Blackrock Spire)
+Feet|Good|Dragonrider Boots|Warchief Rend Blackhand (Blackrock Spire)
+Feet|Good|Omnicast Boots|Golem Lord Argelmach (Blackrock Depths)
+Feet|Good|Magister's Boots|Hearthsinger Forresten (Stratholme)
+Neck|BiS|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Great|Star of Mystaria|Balnazzar (Stratholme)
+Neck|Good|Arcane Crystal Pendant|Mage quest (Sunken Temple)
+Neck|Good|Emberfury Talisman|Pyroguard Emberseer (Blackrock Spire)
+Ring|BiS|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|BiS|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Ring|BiS|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Great|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Ring|Great|Jereman's Bauble|Quest: Return to Jereman
+Trinket|BiS|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Great|Draconic Infused Emblem|General Drakkisath (Blackrock Spire)
+Trinket|Great|Jewel of the Guard Captain=Cleansed Vilebranch Icon|Quest: Job Opening: Guard Captain of Revantusk Village / Saving Sharpbeak
+Trinket|Great|Highborne Research Tablet|Quest: Your Final Reward
+Trinket|Great|Smolderweb's Eye|Mother Smolderweb (Blackrock Spire)
+Main hand|BiS|Sageblade|Blacksmithing
+Main hand|Good|Witchblade|Darkmaster Gandling (Scholomance)
+Two-hand|BiS|Elemental Mage Staff|World drop
+Two-hand|Great|Headmaster's Charge|Darkmaster Gandling (Scholomance)
+Two-hand|Great|Lord Valthalak's Staff of Command|Lord Valthalak (Blackrock Spire)
+Two-hand|Great|Rod of the Ogre Magi|Dire Maul tribute
+Off hand|BiS|Personal Spellbook|Mage quest
+Off hand|Great|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Good|Tome of the Lost|General Drakkisath (Blackrock Spire)
+Wand|Great|Bonecreeper Stylus|Darkmaster Gandling (Scholomance)
+Wand|Great|Oblivion's Touch|Death Knight Darkreaver (Scholomance)
+Wand|Great|Brilliant Wand|Enchanting
+Wand|Good|Ritssyn's Wand of Bad Mojo|Baron Rivendare (Stratholme)

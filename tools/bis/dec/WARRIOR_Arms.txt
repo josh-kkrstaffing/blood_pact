@@ -1,0 +1,80 @@
+AUTHOR=shoop|UPDATED=2026-12-16
+Head|BiS|Thaloruun, Crown of the Wild King|The Wild King
+Head|Pre-BiS|Lionheart Helm|Blacksmithing
+Head|Great|Helm of Glory|Onyxia
+Head|Good|Greathelm of the Colossus|Vaelorian
+Head|Budget Pre-BiS|Fury Visor|Quest: Voodoo Feathers
+Shoulder|BiS (2-set)|Shoulders of Glory|Kathris
+Shoulder|BiS|Thundercrest Pauldrons|Sylvestris Dusksong
+Shoulder|Great|Darkspear Epaulets=Theramore Epaulets|Darkspear Raiders / Theramore, Exalted
+Shoulder|Fine (Great Elementals)|Spaulders of Lost Paths|Old Gloomlurker
+Shoulder|Fine (Great Beasts)|Spaulders of the King's Hunt|Tracker Stillwind
+Shoulder|Pre-BiS|Dark Warder's Pauldrons|Warder Stilgiss
+Back|BiS|Eskhandar's Pelt|Chillhowl
+Back|Amazing|Drape of the Black Thorn|Bandalar
+Back|Great|Cloak of the Unerring|Tracker Stillwind
+Back|Good|Omenfur Pelt|Elder Tangleclaw
+Back|Pre-BiS|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Chest|BiS|Warplate of Burden|Unknown
+Chest|Amazing (Pre-BiS)|Timbermaw Tunic|Leatherworking
+Chest|Great|Vest of the Lightless Sky|Bandalar
+Chest|Good (Budget Pre-BiS)|Savage Gladiator Chain|Gorosh the Dervish
+Chest|Good|Dynastic Breastplate|Ancient of Decay
+Chest|Decent|Breastplate of Glory|The Wild King
+Wrist|BiS|Nightwarden Bindings|Sonya Darkhallow
+Wrist|Amazing|Bearclaw Bracers|Elder Minderel
+Wrist|Great|Bracers of Royal Authority|Onyxia
+Wrist|Pre-BiS|Vambraces of the Sadist|Timmy the Cruel
+Hands|BiS|Great-Horn Gauntlets|Sylvestris Dusksong
+Hands|Great|Grips of Fading Life|Ancient of Decay
+Hands|Good|Gloves of Stolen Divinity|Unknown
+Hands|Good|Gauntlets of Glory|Unknown
+Hands|Good|Raider Gauntlets=Theramore Gauntlets|Darkspear Raiders / Theramore, Exalted
+Hands|Pre-BiS|Devilsaur Gauntlets|Leatherworking
+Waist|BiS|Moonsplitter Cord|Anara Chillwind
+Waist|Amazing|Frost Giant Belt|Hyjal Summit trash
+Waist|Great|Shattering Star Girdle|Anara Chillwind
+Waist|Great|Lover's Guile|Unknown
+Waist|Good|Winterhide Cinch|Chillhowl
+Waist|Pre-BiS|Valiant's Waistguard|Pix Xizzix, 100 Tarnished Undermine Real
+Legs|BiS|Mortal King Legguards|The Wild King
+Legs|Amazing|Outrider's Plate Legguards=Sentinel's Plate Legguards|Warsong Outriders / Silverwing Sentinels, Exalted
+Legs|Good|Undertow Legplates|Well of Sorrow
+Legs|Good|Legplates of Glory|Unknown
+Legs|Pre-BiS|Devilsaur Leggings|Leatherworking
+Feet|BiS|Greaves of Glory|Tracker Stillwind
+Feet|Amazing|Direclaw Greaves|Lady Starsong
+Feet|Great (BiS Elemental)|Pulsewalker Boots|Amethrax
+Feet|Great (BiS Water)|Stillwater Striders|Well of Sorrow
+Feet|Good|Earthshaker Sabatons|Elder Tangleclaw
+Feet|Pre-BiS|Battleboots of Heroism|Tier 0.5 questline
+Neck|BiS|Locket of Forbidden Love|Darlissa
+Neck|Great (BiS 2-set Humanoid)|Eskhandar's Collar|Onyxia
+Neck|Great|Riptide Pendant|Well of Sorrow
+Neck|Great|Seed of Unreason|Ancient of Decay
+Neck|Great|Gorget of Remorse|Nythus the Dreambound
+Neck|Pre-BiS|Mark of Fordring|Quest: In Dreams
+Ring|BiS|Band of Fallen Ambition|Unknown
+Ring|BiS|Ring of Last Light|Anara Chillwind
+Ring|Great|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|Great (Amazing Haunted)|Loop of Lingering Echoes|Gharalis the Abyssal
+Ring|Great|Warden's Signet of Ferocity|The Watchers, Exalted
+Ring|Hit option|Gloomrunner's Ring|Old Gloomlurker
+Ring|Pre-BiS|Cutthroat's Signet|Pix Xizzix, 75 Tarnished Undermine Real
+Trinket|BiS|Hand of Justice|Emperor Dagran Thaurissan
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak
+Trinket|Amazing (BiS Aquatic)|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Trinket|Amazing (BiS Orcs & Ogres)|Blackhand's Breadth|Quest: General Drakkisath's Demise
+Trinket|Situational (BiS Beast)|Wild God's Favor|The Wild King
+Trinket|Situational (BiS Undead)|Seal of the Dawn|Quest: The Active Agent
+Two-hand|Amazing (BiS Humanoid)|Temerabor, Greatsword of Reckoning|The Wild King
+Two-hand|Amazing (BiS Undead & Plant)|Wyr'raendor, the Rotcleaver|Ancient of Decay
+Two-hand|Amazing (Pre-BiS)|Destiny|World drop
+Two-hand|Great (Amazing Demon)|Drazhuul, Harvester of Empires|Unknown
+Two-hand|Fine|The Unstoppable Force|Frostwolf Clan / Stormpike Guard, Exalted
+Two-hand|Budget Pre-BiS|Barbarous Blade|King Gordok
+Ranged|BiS|Crystalstring Hornbow|Chillhowl
+Ranged|Amazing (BiS Undead)|Wraithfang Knives|Vaelorian
+Ranged|Great (Amazing Dragonkin)|Dragonslayer's Javelin|Onyxia
+Ranged|Pre-BiS|Bloodseeker|Quest: Hero of the Frostwolf / Hero of the Stormpike
+Ranged|Pre-BiS (Hit option)|Satyr's Bow|Zevrim Thornhoof

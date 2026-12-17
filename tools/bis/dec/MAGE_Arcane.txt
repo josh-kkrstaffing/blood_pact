@@ -1,0 +1,92 @@
+AUTHOR=Foolipe|UPDATED=2026-12-16
+Head|BiS|Manaflare Crown|Onyxia (token)
+Head|Great|Tempestwing Circlet|Sylvestris Dusksong
+Head|Great|Crown of the Hollow Queen|Chillhowl
+Head|Pre-Raid BiS|Sorcerer's Crown|Tier 0.5 questline
+Head|Good|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
+Head|Good|Crimson Felt Hat|Magistrate Barthilas (Stratholme)
+Shoulder|BiS|Manaflare Mantle|Kathris (token)
+Shoulder|Great|Deepburn Mantle|Barrow Deeps
+Shoulder|Great|Dreamless Sky Epaulets|Nythus the Dreambound
+Shoulder|Pre-Raid BiS|Sorcerer's Mantle|Tier 0.5 questline
+Shoulder|Pre-Raid BiS|Mantle of the Timbermaw|Tailoring
+Shoulder|Good|Burial Shawl|Scholomance
+Shoulder|Good|Soulstealer Mantle|Ramstein the Gorger (Stratholme)
+Back|BiS|Decayer's Drape|Ancient of Decay
+Back|Alternative BiS|Astral Veil|Vaelorian
+Back|Pre-Raid BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Spritecaster Cape|Houndmaster Grebmar (Blackrock Depths)
+Back|Good|Shroud of the Exile|Quest: In Dreams
+Chest|BiS|Manaflare Robes|The Wild King (token)
+Chest|BiS (vs Humanoids)|Vest of Unshackled Beasts|Elder Minderel
+Chest|Pre-Raid BiS|Robe of the Archmage|Tailoring
+Chest|Great|Robe of Withered Boughs|Ancient of Decay
+Chest|Great|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|Great|Alanna's Embrace|Ras Frostwhisper (Scholomance)
+Chest|Good|Sorcerer's Robes|Tier 0.5 questline
+Wrist|BiS|Bracers of the Unmade King|The Wild King
+Wrist|Alternative Hit BiS|Moonwake Bands|Bandalar
+Wrist|Pre-Raid BiS|Sorcerer's Bindings|Tier 0.5 questline
+Wrist|Good|Sublime Wristguards|Guard Slip'kik (Dire Maul)
+Wrist|Option|Manacle Cuffs|Quest: The Love Potion
+Hands|BiS|Manaflare Gloves|Ravus (token)
+Hands|Great|Gloves of Distant Self|Barrow Deeps
+Hands|Pre-Raid BiS|Sorcerer's Gauntlets|Tier 0.5 questline
+Hands|Good|Gloves of Spell Mastery|Tailoring
+Hands|Okay|Hands of Power|Quartermaster Zigris (Blackrock Spire)
+Waist|BiS|Belt of the Archmage|Tailoring
+Waist|Alternative BiS|Cincture of Possession|Gharalis the Abyssal
+Waist|BiS (vs Beasts)|Webwoven Sash|Khalith the Dreadspinner
+Waist|Great|Magician's Cord|Pix Xizzix, 100 Tarnished Undermine Real
+Waist|Good|Sorcerer's Belt|Tier 0.5 questline
+Legs|BiS|Moonscribe Trousers|Vaelorian
+Legs|Great|Dreadspun Legwraps|Khalith the Dreadspinner
+Legs|Great|Wildweave Pants|Tracker Stillwind
+Legs|Great (Alternative BiS)|Manaflare Pants|Sonya Darkhallow (token)
+Legs|Pre-Raid BiS|Sorcerer's Leggings|Tier 0.5 questline
+Legs|Good|Magister's Leggings|Baron Rivendare (Stratholme)
+Legs|Okay|Skyshroud Leggings|Highlord Omokk (Blackrock Spire)
+Feet|BiS|Manaflare Boots|Tracker Stillwind (token)
+Feet|Great|Footpads of Final Judgment|Barrow Deeps
+Feet|Pre-Raid BiS|Sorcerer's Sandals|Tier 0.5 questline
+Feet|Good|Kayser's Boots of Precision|War Master Voone (Blackrock Spire)
+Feet|Okay|Dragonrider Boots|Warchief Rend Blackhand (Blackrock Spire)
+Feet|Okay|Omnicast Boots|Golem Lord Argelmach (Blackrock Depths)
+Neck|BiS|King's Covenant|The Wild King
+Neck|Great|Shockseed Amulet|Sylvestris Dusksong
+Neck|Pre-Raid BiS|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Good|Star of Mystaria|Balnazzar (Stratholme)
+Neck|Good (vs Humanoids)|Courier's Clasp|Quest: Thrall Needs To Know
+Ring|BiS|Signet of Darkhallow|Barrow Deeps
+Ring|BiS|Band of the Bound Wyrm|Nythus the Dreambound
+Ring|Great|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Warden's Signet of Brilliance|The Watchers, Exalted
+Ring|Great|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Great|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Great|Dragonslayer's Signet|Onyxia
+Ring|Good|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Trinket|BiS|Prism of Duality|Anara Chillwind
+Trinket|BiS|Draconic Infused Emblem|General Drakkisath (Blackrock Spire)
+Trinket|Alternative BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Great|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Great|Jewel of the Guard Captain=Cleansed Vilebranch Icon|Quest: Job Opening: Guard Captain of Revantusk Village / Saving Sharpbeak
+Trinket|Great (AoE)|Highborne Research Tablet|Quest: Your Final Reward
+Trinket|Great|Smolderweb's Eye|Mother Smolderweb (Blackrock Spire)
+Main hand|BiS|Sageblade|Blacksmithing
+Main hand|Good|Mindfang=Sageclaw|The Defilers / League of Arathor, Exalted
+Main hand|Okay|Witchblade|Darkmaster Gandling (Scholomance)
+Two-hand|BiS|Ironbark Staff|The Defilers / League of Arathor, Exalted
+Two-hand|Great|Headmaster's Charge|Darkmaster Gandling (Scholomance)
+Two-hand|Great|Lord Valthalak's Staff of Command|Lord Valthalak (Blackrock Spire)
+Two-hand|Good|Nanaya's Control Spire|Nanaya (Shaper's Terrace)
+Two-hand|Good|Rod of the Ogre Magi|Dire Maul tribute
+Off hand|BiS|Ancient Cornerstone Grimoire|Onyxia
+Off hand|BiS|Therazane's Touch|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|BiS|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Good|Tome of the Lost|General Drakkisath (Blackrock Spire)
+Off hand|Good|Spirit of Aquementas|Quest: It's Dangerous to Go Alone
+Wand|BiS|Wand of Forgotten Wails|Old Gloomlurker
+Wand|Great|Bonecreeper Stylus|Darkmaster Gandling (Scholomance)
+Wand|Good|Oblivion's Touch|Death Knight Darkreaver (Scholomance)
+Wand|Good|Brilliant Wand|Enchanting
+Wand|Okay|Ritssyn's Wand of Bad Mojo|Baron Rivendare (Stratholme)

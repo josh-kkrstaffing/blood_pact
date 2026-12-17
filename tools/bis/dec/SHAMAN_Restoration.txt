@@ -1,0 +1,61 @@
+AUTHOR=Woah|UPDATED=2026-12-16
+Head|BiS|Living Crown|Leatherworking
+Head|Great|Crown of The Five Thunders|Tier 0.5 questline
+Head|Great|Mooncloth Circlet|Tailoring
+Head|Great|Bad Hat|Quest: Deadliest Catch
+Shoulder|Great|Mantle of The Five Thunders|Tier 0.5 questline
+Shoulder|Great|Living Shoulders|Leatherworking
+Shoulder|Great|Mantle of the Scarlet Crusade|Cannon Master Willey (Stratholme)
+Back|BiS|Hide of the Wild|Leatherworking
+Back|Great|Drape of Recovery|Pix Xizzix
+Back|Great|Cloak of the Cosmos|Immol'thar (Dire Maul)
+Back|Great|Archivist Cape of Healing|Archivist Galford (Stratholme)
+Chest|BiS|Robes of the Exalted|Baron Rivendare (Stratholme)
+Chest|BiS|Red Dragonscale Breastplate|Leatherworking
+Chest|Great|Tunic of The Five Thunders|Tier 0.5 questline
+Chest|Great|Embrace of the Wind Serpent|Shade of Hakkar (Sunken Temple)
+Wrist|BiS|Loomguard Armbraces|Kirtonos the Herald (Scholomance)
+Wrist|Great|Bracers of The Five Thunders|Tier 0.5 questline
+Wrist|Great|Bleak Howler Armguards|Gizrul the Slavener (Blackrock Spire)
+Wrist|Great|Bracers of Prosperity|King Gordok (Dire Maul)
+Hands|BiS|Hands of the Exalted Herald|Princess Moira Bronzebeard (Blackrock Depths)
+Hands|Great|Grasp of The Five Thunders|Tier 0.5 questline
+Hands|Great|Mender's Mail Gauntlets|Leatherworking
+Waist|BiS|Sash of Mercy|World drop
+Waist|Great|Wisdom of the Timbermaw|Tailoring
+Waist|Great|Eyestalk Cord|Immol'thar (Dire Maul)
+Waist|Great|Sash of The Five Thunders|Tier 0.5 questline
+Legs|BiS|Padre's Trousers|Illyanna Ravenoak (Dire Maul)
+Legs|Great|Leggings of The Five Thunders|Tier 0.5 questline
+Legs|Great|Tanglemoss Leggings|Tendris Warpwood (Dire Maul)
+Legs|Great|Devout Skirt|Baron Rivendare (Stratholme)
+Feet|BiS|Premier Linkmail Walkers|Vendor
+Feet|Great|Greaves of The Five Thunders|Tier 0.5 questline
+Feet|Great|Ogreseer Tower Boots|Spirestone Lord Magus (Blackrock Spire)
+Feet|Great|Boots of the Full Moon|Captain Kromcrush (Dire Maul)
+Neck|BiS|Animated Chain Necklace|Ramstein the Gorger (Stratholme)
+Neck|Great|Heart of the Fiend|Kirtonos the Herald (Scholomance)
+Neck|Great|Tooth of Gnarr|General Drakkisath (Blackrock Spire)
+Neck|Great|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Ring|BiS|Fordring's Seal|Quest: In Dreams
+Ring|Great|Band of Mending|Stratholme
+Ring|Great|Blessed Band of Light|Pix Xizzix
+Ring|Great|Ring of Nature's Cycles|Quest: Work Well Done
+Ring|Great|Emerald Flame Ring|Prince Tortheldrin (Dire Maul)
+Trinket|BiS|Serenity Field|Pix Xizzix
+Trinket|Great|Second Wind|Golem Lord Argelmach (Blackrock Depths)
+Trinket|Great|Burst of Knowledge|Ambassador Flamelash (Blackrock Depths)
+Trinket|Great|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
+Main hand|BiS|Gift of the Elven Magi|Stratholme
+Main hand|Great|Lorespinner|Quest: Lethtendris's Web
+Main hand|Great|Masterwork Crimson Hammer|Crimson Hammersmith (Stratholme)
+Main hand|Great|Charstone Dirk|Princess Theradras (Maraudon)
+Two-hand|BiS|Glowing Brightwood Staff|World drop
+Two-hand|Great|Hammer of the Grand Crusader|Stratholme
+Two-hand|Great|Staff of Metanoia|Jandice Barov (Scholomance)
+Off hand|BiS|Lei of the Lifegiver|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Great|Penelope's Rose|Kirtonos the Herald (Scholomance)
+Off hand|Great|Thaurissan's Royal Scepter|Emperor Dagran Thaurissan (Blackrock Depths)
+Totem|BiS|Polished Driftwood Icon|Enchanting
+Totem|Great|Totem of Sustaining|Scholomance
+Totem|Great|Tidal Totem|Pix Xizzix

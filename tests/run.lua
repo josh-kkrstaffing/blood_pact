@@ -311,24 +311,35 @@ test("bis data: 28 specs in 9 classes; every slot has a BiS at score 1 and score
     eq(#ns.BiSData.WARLOCK.Demonology.slots, 17)
 end)
 
-test("bis data: 24 lists name their Wowhead author, 4 older lists say why", function()
-    local named, old = 0, 0
-    for _, lists in pairs(ns.BiSData) do
-        for _, list in pairs(lists) do
-            if list.old then
-                old = old + 1
-                assert(ns.BiS.SourceText(list):find("older auto%-ranked list"), "old list is flagged")
-            else
-                named = named + 1
-                assert(list.by and list.asof and list.url:find("wowhead.com/forever/guide", 1, true), "source fields")
-                assert(ns.BiS.SourceText(list):find(list.by, 1, true), "title names the author")
+test("bis data: all 28 lists name their Wowhead author; raid lists keep raid drops out of the pre-raid list", function()
+    local named, raids = 0, 0
+    local raidSource = { "^Hyjal Summit", "^Barrow Deeps", "^Onyxia's Lair", "^Raid ", "^Unknown", "^The Watchers" }
+    for class, lists in pairs(ns.BiSData) do
+        for key, list in pairs(lists) do
+            named = named + 1
+            assert(list.by and list.asof and list.url:find("wowhead.com/forever/guide", 1, true), "source fields")
+            assert(ns.BiS.SourceText(list):find(list.by, 1, true), "title names the author")
+            for _, s in ipairs(list.slots) do
+                for _, it in ipairs(s.items) do
+                    for _, pat in ipairs(raidSource) do
+                        assert(not it.how:find(pat), class .. " " .. key .. ": raid item " .. it.name .. " in the pre-raid list")
+                    end
+                end
+            end
+            if list.raid then
+                raids = raids + 1
+                assert(#list.raid >= 16 and #list.raid <= 17, key .. " raid slots")
+                for _, s in ipairs(list.raid) do eq(s.items[1].score, 1, key .. " raid " .. s.slot) end
             end
         end
     end
-    eq(named, 24); eq(old, 4)
+    eq(named, 28)
+    assert(raids >= 10, "most guides rank raid gear now")
+    eq(ns.BiSData.DRUID["Feral (Bear)"].raid, nil)      -- the Bear guide has no raid picks yet
     local aff = ns.BiSData.WARLOCK.Affliction
     eq(aff.by, "Zephan")
     eq(aff.slots[2].items[1].name, "Dark Advisor's Pendant")   -- shadow damage neck leads for Affliction
+    eq(aff.raid[1].items[1].name, "Tempestwing Circlet")
 end)
 
 test("bis: name from item link", function()
@@ -355,7 +366,7 @@ test("bis: owned items, bag vs worn, step-up, one ring per slot", function()
     for _, r in ipairs(rows) do by[r.slot] = r end
     eq(by.Chest.gap, 0)
     eq(by.Head.have.name, "Master's Hat of Magic"); eq(by.Head.where, "bags")
-    eq(by.Head.alt.name, "Crimson Felt Hat")    -- nearest better item
+    eq(by.Head.alt, nil)    -- the other option ties with the hat, so the next step is the BiS itself
     eq(by["Ring 1"].score, 1)
     eq(by["Ring 2"].score, 0)
     assert(rows[1].gap >= rows[#rows].gap, "sorted by biggest upgrade first")

@@ -1,0 +1,60 @@
+AUTHOR=Voulk|UPDATED=2026-12-15
+Head|BiS|Virtuous Crown|Tier 0.5 questline
+Head|Great|Mooncloth Circlet|Tailoring
+Head|Great|Bad Hat|Quest: Deadliest Catch
+Head|Good|Devout Crown|Darkmaster Gandling (Scholomance)
+Shoulder|BiS|Virtuous Mantle|Tier 0.5 questline
+Shoulder|Great|Mantle of the Scarlet Crusade|Cannon Master Willey (Stratholme)
+Shoulder|Good|Mantle of Lost Hope|Lord Roccor (Blackrock Depths)
+Back|BiS|Hide of the Wild|Leatherworking
+Back|Great|Drape of Recovery|Pix Xizzix
+Back|Good|Soulwoven Drape|Vectus (Scholomance)
+Back|Option|Cloak of the Cosmos|Immol'thar (Dire Maul)
+Chest|BiS|Truefaith Vestments|Tailoring
+Chest|Great|Robes of the Exalted|Baron Rivendare (Stratholme)
+Chest|Good|Virtuous Robe|Tier 0.5 questline
+Chest|Option|Embrace of the Wind Serpent|Shade of Hakkar (Sunken Temple)
+Wrist|BiS|Virtuous Bracers|Tier 0.5 questline
+Wrist|Great|Wyrmthalak's Shackles|Quest (Blackrock Spire)
+Wrist|Good|Earthenweave Cuffs|Tailoring
+Wrist|Option|Funeral Cuffs|Shadow Hunter Vosh'gajin (Blackrock Spire)
+Hands|BiS|Virtuous Mitts|Tier 0.5 questline
+Hands|Great|Hands of the Exalted Herald|Princess Moira Bronzebeard (Blackrock Depths)
+Hands|Good|Gilded Gloves|Tailoring
+Hands|Option|Mooncloth Gloves|Tailoring
+Waist|BiS|Penitent's Cinch|Pix Xizzix
+Waist|Great|Virtuous Belt|Tier 0.5 questline
+Waist|Good|Whipvine Cord|Alzzin the Wildshaper (Dire Maul)
+Waist|Option|Earthenweave Cord|Tailoring
+Legs|BiS|Virtuous Skirt|Tier 0.5 questline
+Legs|Great|Senior Designer's Pantaloons|Fineous Darkvire (Blackrock Depths)
+Legs|Great|Padre's Trousers|Illyanna Ravenoak (Dire Maul)
+Legs|Option|Mooncloth Leggings|Tailoring
+Feet|BiS|Virtuous Sandals|Tier 0.5 questline
+Feet|Great|Ogreseer Tower Boots|Spirestone Lord Magus (Blackrock Spire)
+Feet|Good|Mooncloth Boots|Tailoring
+Feet|Option|Boots of the Full Moon|Captain Kromcrush (Dire Maul)
+Neck|BiS|Animated Chain Necklace|Ramstein the Gorger (Stratholme)
+Neck|Great|Jeweled Amulet of Cainwyn|World drop
+Neck|Good|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Option|Heart of the Fiend|Kirtonos the Herald (Scholomance)
+Ring|BiS|Blessed Band of Light|Pix Xizzix
+Ring|BiS|Fordring's Seal|Quest: In Dreams
+Ring|Good|Rosewine Circle|Urok Doomhowl (Blackrock Spire)
+Ring|Option|Ring of Nature's Cycles|Quest: Work Well Done
+Trinket|BiS|Royal Seal of Eldre'Thalas|Quest: Holy Bologna
+Trinket|BiS|Serenity Field|Pix Xizzix
+Trinket|Option|Burst of Knowledge|Ambassador Flamelash (Blackrock Depths)
+Trinket|Option|Second Wind|Golem Lord Argelmach (Blackrock Depths)
+Main hand|BiS|Gift of the Elven Magi|Balnazzar (Stratholme)
+Main hand|Great|Lorespinner|Quest: Lethtendris's Web
+Main hand|Good|Masterwork Crimson Hammer|Crimson Hammersmith (Stratholme)
+Main hand|Option|Hammer of Revitalization|Isalien (Dire Maul)
+Two-hand|BiS|Glowing Brightwood Staff|World drop
+Two-hand|Good|Staff of Metanoia|Jandice Barov (Scholomance)
+Two-hand|Good|Redemption|Cannon Master Willey (Stratholme)
+Off hand|BiS|Penelope's Rose|Kirtonos the Herald (Scholomance)
+Off hand|Good|Thaurissan's Royal Scepter|Emperor Dagran Thaurissan (Blackrock Depths)
+Wand|BiS|Wand of Eternal Light|Blackrock Depths secret safe
+Wand|Great|Oblivion's Touch|Death Knight Darkreaver (Scholomance)
+Wand|Good|Brilliant Wand|Enchanting

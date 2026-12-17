@@ -1,0 +1,50 @@
+AUTHOR=L0uki|UPDATED=2026-12-15
+Head|BiS|Feralheart Faceguard|Tier 0.5 questline
+Head|Great|Warbear Helm|Leatherworking
+Head|Great (Hit)|Mask of the Unforgiven|The Unforgiven (Stratholme)
+Shoulder|BiS|Feralheart Pauldrons|Tier 0.5 questline
+Shoulder|Great|Atal'ai Spaulders of {the Bear,the Monkey,the Champion,the Beast,the Bandit,Stamina}|Sunken Temple
+Shoulder|Good (Hit)|Truestrike Shoulders|Pyroguard Emberseer (Blackrock Spire)
+Back|BiS (Defensive)|Stalwart Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|BiS (Offensive)|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Option|Cloak of Warding|World drop
+Chest|BiS (Defensive)|Feralheart Armor|Tier 0.5 questline
+Chest|BiS (Offensive)|Timbermaw Tunic|Leatherworking
+Chest|Good|Songbird Blouse|Hearthsinger Forresten (Stratholme)
+Wrist|BiS|Feralheart Wristguards|Tier 0.5 questline
+Wrist|Good (Hit)|Blackmist Armguards|The Beast (Blackrock Spire)
+Hands|BiS|Slaghide Gauntlets of {the Bear,the Monkey,the Champion,the Beast,the Bandit,Stamina}|Urok Doomhowl (Blackrock Spire)
+Hands|Great|Warden's Leather Gauntlets|Leatherworking
+Hands|Great|Feralheart Grips|Tier 0.5 questline
+Waist|BiS|Dinosaur Hide Belt|Shaper's Terrace
+Waist|Great|Warden's Leather Waistguard|Leatherworking
+Waist|Great|Cloudrunner Girdle|Quartermaster Zigris (Blackrock Spire)
+Waist|Good|Feralheart Waistguard|Tier 0.5 questline
+Legs|BiS|Feralheart Legguards|Tier 0.5 questline
+Legs|Great|Outrider's Lizardhide Pants=Sentinel's Lizardhide Pants|Warsong Outriders / Silverwing Sentinels, Exalted
+Legs|Good|Warbear Woolies|Leatherworking
+Feet|BiS|Feralheart Treads|Tier 0.5 questline
+Feet|Great|Warden's Leather Boots|Leatherworking
+Feet|Option|Boots of Ferocity|Isalien (Dire Maul)
+Neck|BiS (Hit)|Horn of Ve'han|Quest: Work Well Done
+Neck|BiS|Amulet of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great (Hit)|Beads of Ogre Might|Quest: Falrin's Vendetta
+Ring|BiS|Ring of Protection|Quest: Hidden Treasures
+Ring|BiS|Ouroboros Ring|Quest: Blackmaw Reclamation
+Ring|BiS|Thrall's Resolve=Magni's Will|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Great|Band of Flesh|Ramstein the Gorger (Stratholme)
+Ring|Great (AoE tanking)|Naglering|Golem Lord Argelmach (Blackrock Depths)
+Ring|Great (Hit)|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Trinket|BiS|Adaptive Combat Assistant|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Great (Defensive)|Defiler's Talisman=Talisman of Arathor|The Defilers / League of Arathor
+Trinket|Great (Defensive)|Glimmering Mithril Insignia|Quest: Did You Lose This?
+Trinket|Great (Defensive)|Mark of Tyranny|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Great (Defensive)|Vigilance Charm|Immol'thar (Dire Maul)
+Trinket|Great (Defensive)|The Lion Horn of Stormwind|World drop
+Two-hand|BiS (again)|Manual Crowd Pummeler|Crowd Pummeler 9-60 (Gnomeregan)
+Two-hand|BiS (Defensive)|Unyielding Maul|Dire Maul tribute
+Two-hand|BiS (Offensive)|Tuskblade Halberd|Bonesnout the Unbroken (Blackmaw Hold)
+Two-hand|BiS (AoE)|Flame Wrath|Ambassador Flamelash (Blackrock Depths)
+Two-hand|Great (Offensive)|The Unstoppable Force|Frostwolf Clan / Stormpike Guard, Exalted
+Idol|BiS|Idol of Brutality|Magistrate Barthilas (Stratholme)
+Idol|BiS|Enraged Idol|Pix Xizzix, 50 Tarnished Undermine Real

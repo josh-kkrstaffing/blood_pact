@@ -40,3 +40,22 @@ Edits made while copying: raid drops and PvP rank gear dropped; Horde name first
   Holy Priest and Balance "A / B" ring and trinket rows split into two rows; Feral Cat slots below Back come from the page's
   overview table (its ranked tables there were empty); Paladin "Sentinel's Lamellar Legguards" Horde name is a guess by pattern.
 Not checked in game: that these item names match the live client exactly.
+
+# 2026-12-17 rebuild (Blind Tiger 2.12.0): rerun of all 28 Wowhead guides after the raids opened (Dec 9)
+Source files: dec/CLASS_Spec.txt, one per spec (AUTHOR/UPDATED header, then Slot|Label|Item|Source). build.py reads dec/.
+The guides now rank raid drops and pre-raid gear in one table. build.py sorts each row by its source:
+  raid = Hyjal Summit / Barrow Deeps / Onyxia bosses, "Raid drop/token (unconfirmed)", "Unknown", Hyjal/Barrow trash,
+         legendary questline. The Watchers rep (Barrow Deeps) goes to the raid list only but doesn't by itself make one.
+  slots (pre-raid list, readiness score) = every other row. Labels "Pre-raid BiS" / "Pre-BiS" / "Pre-raid Technical"
+         score 1 there, "Realistic" / "Budget" 0.75.
+  raid list = all rows; a row whose only label is a pre-raid one scores as Good (0.5).
+Thin pre-raid slots (under 3 rows, rings/trinkets under 4) are backed up from wowhead.txt (the Nov 23 read), at half
+  weight, never with an item the new page lists in that slot. wowhead.txt is kept for that reason only.
+13 specs have a raid list; Hunters, Rogues, Demonology (page last updated Dec 1), Prot/Ret Paladin, Disc Priest,
+  Resto Shaman, Fire/Frost Mage and Feral Bear/Cat guides had no raid picks on Dec 17.
+Edits while copying: Horde name first (=Alliance name); "Level 50+ greens of the Tiger" rows (Feral Cat) dropped, not a
+  real item name; PvP rank rows dropped; Shadow Priest / Affliction random-suffix items named "of Shadow Wrath";
+  Demonology "of {Magic,Shadow Wrath}" (page lists both, Magic first); Bear "Slaghide Gauntlets"/"Atal'ai Spaulders" accept
+  the six suffixes the page names; raid boss sources prefixed with the raid name by build.py.
+Fury: the Onyxia Tooth Pendant quest needs the Head of Onyxia, so it is a raid row.
+legacy/ removed: all four specs that used it (Fury, Ret, Assassination, Disc) now have readable guide pages.

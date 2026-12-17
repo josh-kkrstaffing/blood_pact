@@ -1,0 +1,94 @@
+AUTHOR=Babyhoof|UPDATED=2026-12-16
+Head|BiS|Thaloruun, Crown of the Wild King|The Wild King
+Head|BiS|Lionheart Helm|Blacksmithing
+Head|Great|Helm of Glory|Onyxia
+Head|Great|Greathelm of the Colossus|Vaelorian
+Head|Good|Eye of Rend|Warchief Rend Blackhand
+Head|Good|Fury Visor|Voodoo Feathers
+Head|Good|Ragefury Eyepatch|Hurley Blackbreath
+Shoulder|BiS|Shoulders of Glory|Kathris
+Shoulder|BiS|Dark Warder's Pauldrons|Warder Stilgiss
+Shoulder|Great|Truestrike Shoulders|Pyroguard Emberseer
+Shoulder|Good|Death's Clutch|Ras Frostwhisper
+Shoulder|Option|Razorsteel Shoulders|Voodoo Feathers
+Back|BiS|Eskhandar's Pelt|Chillhowl
+Back|BiS|Cloak of the Unerring|Tracker Stillwind
+Back|Great|Howler's Furs|Pix Xizzix
+Back|Great|Cape of the Black Baron|Baron Rivendare
+Back|Good|Blackveil Cape|High Interrogator Gerstahn
+Back|Option|Shroud of Domination|Lord Valthalak
+Chest|BiS|Warplate of Burden|Unknown Boss
+Chest|BiS|Timbermaw Tunic|Timbermaw Tunic
+Chest|Great|Dawn Armor|Dawn Armor
+Chest|Good|Savage Gladiator Chain|Gorosh the Dervish
+Chest|Option|Tombstone Breastplate|Darkmaster Gandling
+Wrist|BiS|Nightwarden Bindings|Sonya Darkhallow
+Wrist|BiS|Bearclaw Bracers|Elder Minderel
+Wrist|BiS|Bracers of Royal Authority|Onyxia
+Wrist|Great|Battleborn Armbraces|Warchief Rend Blackhand
+Wrist|Great|Berserker Bracers|Illiyana Moonblaze/Kelm Hargunth
+Wrist|Good|Vambraces of the Sadist|Timmy the Cruel
+Wrist|Option|Bracers of the Eclipse|Prince Tortheldrin
+Hands|BiS|Great-Horn Gauntlets|Sylvestris Dusksong
+Hands|Great|Raider Gauntlets|Creeg Bothunk
+Hands|Great|Devilsaur Gauntlets|Devilsaur Gauntlets
+Hands|Good|Gauntlets of Heroism|0.5 Questline
+Hands|Option|Timbermaw Brawlers|Timbermaw Brawlers
+Waist|BiS|Moonsplitter Cord|Anara Chillwind
+Waist|Great|Valiant's Waistguard|Pix Xizzix
+Waist|Good|Omokk's Girth Restrainer|Warlord's Command or Maxwell's Mission
+Legs|BiS|Mortal King Legguards|The Wild King
+Legs|Great|Devilsaur Leggings|Devilsaur Leggings
+Legs|Great|Outrider's Plate Legguards or Sentinel's Plate Legguards|Warsong Gulch Exalted
+Legs|Good|Handcrafted Mastersmith Leggings|Goraluk Anvilcrack
+Legs|Option|Legplates of Heroism|Warrior T0.5 Questline
+Feet|BiS|Greaves of Glory|Tracker Stillwind
+Feet|Great|Furbolg Berserker's Boots|Blackmaw Hold
+Feet|Great|Battleboots of Heroism|Warrior T0.5 questline
+Feet|Good|Battlechaser's Greaves|Blackrock Depths
+Feet|Good|Windreaver Greaves|Kirtonos the Herald
+Neck|BiS|Locket of Forbidden Love|Darlissa
+Neck|Great|Onyxia Tooth Pendant|Onyxia (quest: For All To See)
+Neck|Great|Mark of Fordring|In Dreams
+Neck|Great|Amulet of the Darkmoon|1200 Tickets - Amulet of the Darkmoon
+Neck|Good|Beads of Ogre Might|Falrin's Vendetta
+Neck|Option|Emberfury Talisman|Pyroguard Emberseer
+Ring|BiS|Band of Fallen Ambition|Unknown Boss
+Ring|BiS|Ring of Last Light|Anara Chillwind
+Ring|Great|Cutthroat's Signet|Pix Xizzix
+Ring|Good|Don Julio's Band|Grunnda Wolfheart or Gaelden Hammersmith
+Ring|Good (Alliance Only)|Magni's Will|The Princess's Surprise
+Ring|Good|Painweaver Band|General Drakkisath
+Ring|Good|Blackstone Ring|Princess Theradras
+Trinket|BiS|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Trinket|BiS|Blackhand's Breadth|For The Horde! or General Drakkisath's Demise
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak
+Trinket|Good|Seal of the Dawn|The Active Agent
+Trinket|Option|Adaptive Combat Assistant|Pix Xizzix
+Trinket|Option|Hand of Justice|Emperor Dagran Thaurissan
+Trinket|Option|Highborne Research Tablet|Your Final Reward
+Main hand|BiS|Deathbringer|Onyxia
+Main hand|BiS|Yjn'raathma, Sword of the Still Wind|Tracker Stillwind
+Main hand|BiS|Persuader|Persuader
+Main hand|BiS|Ironfoe|Emperor Dagran Thaurissan
+Main hand|Great|Dal'Rend's Sacred Charge|Warchief Rend Blackhand
+Main hand|Good|Stormstrike Hammer or Frostbite|Alterac Valley Revered
+Main hand|Good|Sword of Zeal|World Drop
+Main hand|Good|Skullforge Reaver|Baron Rivendare
+Two-hand|BiS|Wyr'raendor, the Rotcleaver|Ancient of Decay
+Two-hand|BiS|Destiny|World Drop
+Two-hand|Great|Blackblade of Shahram|General Drakkisath
+Two-hand|Great|The Unstoppable Force|Exalted with Alterac Valley Reputation
+Two-hand|Great|Runeblade of Baron Rivendare|Baron Rivendare
+Two-hand|Good|Barbarous Blade|King Gordok
+Off hand|BiS|Yjn'raathma, Sword of the Still Wind|Tracker Stillwind
+Off hand|Great|Persuader|Persuader
+Off hand|Great|Flurry Axe|World Drop
+Off hand|Good|Stormstrike Hammer or Frostbite|Alterac Valley Revered
+Off hand|Good|Dal'Rend's Tribal Guardian|Warchief Rend Blackhand
+Off hand|Good|Mirah's Song|Kirtonos the Herald
+Ranged|BiS|Crystalstring Hornbow|Chillhowl
+Ranged|Great|Bloodseeker|Hero of the Stormpike
+Ranged|Great|Blackcrow|Shadow Hunter Vosh'gajin
+Ranged|Great|Satyr's Bow|Zevrim Thornhoof
+Ranged|Great|Deep Jungle Rifle|Thunderhoof

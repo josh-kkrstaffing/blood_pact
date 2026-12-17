@@ -1,0 +1,67 @@
+AUTHOR=Spanklord|UPDATED=2026-12-16
+Head|BiS|Headdress of Enduring Faith|Elder Minderel
+Head|Pre-Raid BiS|Virtuous Crown|Tier 0.5 questline
+Head|Great|Mooncloth Circlet|Tailoring
+Head|Great|Bad Hat|Quest: Deadliest Catch
+Head|Good|Devout Crown|Darkmaster Gandling (Scholomance)
+Shoulder|BiS|Pauldrons of Conviction|Kathris (token)
+Shoulder|Pre-Raid BiS|Virtuous Mantle|Tier 0.5 questline
+Shoulder|Great|Mantle of the Scarlet Crusade|Cannon Master Willey (Stratholme)
+Shoulder|Good|Mantle of Lost Hope|Lord Roccor (Blackrock Depths)
+Back|BiS|Shroud of Vitality|Elder Minderel
+Back|Pre-Raid BiS|Hide of the Wild|Leatherworking
+Back|Great|Drape of Recovery|Pix Xizzix
+Back|Good|Soulwoven Drape|Vectus (Scholomance)
+Chest|BiS|Truefaith Vestments|Tailoring
+Chest|Great|Robes of the Exalted|Baron Rivendare (Stratholme)
+Chest|Good|Virtuous Robe|Tier 0.5 questline
+Chest|Option|Embrace of the Wind Serpent|Shade of Hakkar (Sunken Temple)
+Wrist|BiS|Shackles of Lost Sisters|Kathris
+Wrist|Pre-Raid BiS|Virtuous Bracers|Tier 0.5 questline
+Wrist|Great|Wyrmthalak's Shackles|Quest (Blackrock Spire)
+Wrist|Good|Earthenweave Cuffs|Tailoring
+Hands|BiS|Handguards of Conviction|Ravus (token)
+Hands|Pre-Raid BiS|Virtuous Mitts|Tier 0.5 questline
+Hands|Great|Desert Bloom Gloves|Quest (Silithus)
+Hands|Great|Hands of the Exalted Herald|Princess Moira Bronzebeard (Blackrock Depths)
+Hands|Good|Gilded Gloves|Tailoring
+Waist|BiS|Belt of Restorative Gales|Sylvestris Dusksong
+Waist|Pre-Raid BiS|Penitent's Cinch|Pix Xizzix
+Waist|Great|Virtuous Belt|Tier 0.5 questline
+Waist|Good|Whipvine Cord|Alzzin the Wildshaper (Dire Maul)
+Legs|BiS|Lucid Slumber Leggings|Dreambound Cache
+Legs|Pre-Raid BiS|Virtuous Skirt|Tier 0.5 questline
+Legs|Great|Senior Designer's Pantaloons|Fineous Darkvire (Blackrock Depths)
+Legs|Great|Padre's Trousers|Illyanna Ravenoak (Dire Maul)
+Feet|BiS|Footwraps of Serenity|Lady Starsong
+Feet|Pre-Raid BiS|Virtuous Sandals|Tier 0.5 questline
+Feet|Great|Ogreseer Tower Boots|Spirestone Lord Magus (Blackrock Spire)
+Feet|Good|Mooncloth Boots|Tailoring
+Neck|BiS|Jeweled Amulet of Cainwyn|World drop
+Neck|Great|Animated Chain Necklace|Ramstein the Gorger (Stratholme)
+Neck|Good|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Option|Heart of the Fiend|Kirtonos the Herald (Scholomance)
+Ring|BiS|Astraea's Promise|Vaelorian
+Ring|BiS|Warden's Signet of Resolve|The Watchers, Exalted
+Ring|Pre-Raid BiS|Blessed Band of Light|Pix Xizzix
+Ring|Pre-Raid BiS|Fordring's Seal|Quest: In Dreams
+Ring|Good|Rosewine Circle|Urok Doomhowl (Blackrock Spire)
+Trinket|BiS|Darkmoon Card: Blue Dragon|Darkmoon Beast Deck
+Trinket|BiS|Burst of Knowledge|Ambassador Flamelash (Blackrock Depths)
+Trinket|Pre-Raid BiS|Royal Seal of Eldre'Thalas|Quest: Holy Bologna
+Trinket|Pre-Raid BiS|Serenity Field|Pix Xizzix
+Trinket|Option|Second Wind|Golem Lord Argelmach (Blackrock Depths)
+Main hand|BiS|Fang of the Forlorn|Elder Minderel
+Main hand|Pre-Raid BiS|Gift of the Elven Magi|Balnazzar (Stratholme)
+Main hand|Great|Lorespinner|Quest: Lethtendris's Web
+Main hand|Good|Masterwork Crimson Hammer|Crimson Hammersmith (Stratholme)
+Off hand|BiS|Penelope's Rose|Kirtonos the Herald (Scholomance)
+Off hand|Good|Thaurissan's Royal Scepter|Emperor Dagran Thaurissan (Blackrock Depths)
+Two-hand|Legendary|Taldramir, the Whispering Wood|Nythus questline
+Two-hand|Pre-Raid BiS|Glowing Brightwood Staff|World drop
+Two-hand|Good|Staff of Metanoia|Jandice Barov (Scholomance)
+Two-hand|Good|Redemption|Cannon Master Willey (Stratholme)
+Wand|BiS|Torch of Light|Enchanting
+Wand|Pre-Raid BiS|Wand of Eternal Light|Blackrock Depths secret safe
+Wand|Great|Oblivion's Touch|Death Knight Darkreaver (Scholomance)
+Wand|Good|Brilliant Wand|Enchanting

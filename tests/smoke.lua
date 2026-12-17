@@ -3189,6 +3189,16 @@ run(gm, "usable only", function()
 end)
 check(clickText(gm, "BiS Check") and clickText(gm, "Find upgrades for sale"), "the BiS Check tab opens the upgrade window")
 run(gm, "close upgrade window", function() gm.ns.Market.frame:Hide() end)
+-- Pre-raid / Raid switch on the BiS tab. Demonology's guide has no raid picks; Destruction's does.
+run(gm, "bis raid view", function()
+    local B = gm.ns.BiS
+    check(clickText(gm, "Raid") and B.view == "raid", "the Raid button switches the BiS list")
+    check(clickText(gm, "Destruction"), "a spec can be picked on the BiS tab")
+    local _, list = B.CurrentSpec()
+    check(list.raid and #list.raid >= 16, "Destruction has a raid list")
+    check(clickText(gm, "Pre-raid") and B.view == "pre", "the Pre-raid button switches back")
+    B.SetSpec(nil)
+end)
 
 -- Raid Kit: the guild's rules, a raider's own count, the ready check and the charge.
 run(member, "member kit", function()

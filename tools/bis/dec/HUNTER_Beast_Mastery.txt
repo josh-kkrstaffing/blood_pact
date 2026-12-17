@@ -1,0 +1,71 @@
+AUTHOR=Docoda|UPDATED=2026-12-13
+Head|BiS|Black Dragonscale Helm|Leatherworking
+Head|Great|Backwood Helm|Quest (Dire Maul)
+Head|Good|Beastmaster's Cap|Quest / vendor
+Head|Good|Dinofrill Casque|Thunderhoof
+Head|Good|Triumphant Skullcap of Agility|Drop
+Shoulder|BiS|Darkspear Epaulets=Theramore Epaulets|Darkspear Raiders / Theramore, Exalted
+Shoulder|Good|Stratholme Militia Shoulderguard|Stratholme trash
+Shoulder|Good|Bone Golem Shoulders|Rattlegore (Scholomance)
+Shoulder|Good|Spaulders of the Unseen|Drop
+Back|BiS|Cape of the Black Baron|Baron Rivendare (Stratholme)
+Back|Great|Heliotrope Cloak|Dire Maul
+Back|Great|Shifting Cloak|Leatherworking
+Back|Good|Shadow Prowler's Cloak|General Drakkisath (Blackrock Spire)
+Back|Good|Dark Phantom Cape|Drop
+Chest|BiS|Dawn Armor|Leatherworking
+Chest|Good|Beastmaster's Tunic|Quest / vendor
+Chest|Option|Ogre Forged Hauberk|Dire Maul
+Chest|Option|Shadowcraft Tunic|General Drakkisath (Blackrock Spire)
+Chest|Option|Savage Gladiator Chain|Gorosh the Dervish (Blackrock Depths)
+Wrist|BiS|Marksman Bands|Dire Maul
+Wrist|Great|Slashclaw Bracers|Halycon (Blackrock Spire)
+Wrist|Great|Beastmaster's Bindings|Quest
+Wrist|Great|Bracers of the Eclipse|Prince Tortheldrin (Dire Maul)
+Wrist|Great|Satyrhide Armbands|Quest (Dire Maul)
+Hands|BiS|Devilsaur Gauntlets|Leatherworking
+Hands|Option|Gauntlets of Accuracy|Illyanna Ravenoak (Dire Maul)
+Hands|Option|Gordok's Gloves|Quest (Dire Maul)
+Hands|Option|Raider Gloves=Theramore Gloves|Darkspear Raiders / Theramore, Exalted
+Hands|Option|Voone's Vice Grips|Quest (Blackrock Spire)
+Waist|BiS|Marksman's Girdle|Urok Doomhowl (Blackrock Spire)
+Waist|Great|Ranger's Belt|Pix Xizzix
+Waist|Great|Sash of the Grand Hunt|Emperor Dagran Thaurissan (Blackrock Depths)
+Waist|Great|Warpwood Binding|Tendris Warpwood (Dire Maul)
+Waist|Good|Defiler's Chain Girdle=Highlander's Chain Girdle|The Defilers / League of Arathor, Honored
+Legs|BiS|Devilsaur Leggings|Leatherworking
+Legs|Good|Plaguehound Leggings|Stratholme trash
+Legs|Option|Infernal Trickster Leggings|Lord Vyletongue (Maraudon)
+Legs|Option|Legguards of the Chromatic Defier|Quest (Western Plaguelands)
+Legs|Option|Beastmaster's Pants|Quest / vendor
+Feet|BiS|Beastmaster's Treads|Quest / vendor
+Feet|Option|Apprentice's Protective Treads|Gortek the Apprentice (Blackmaw Hold)
+Feet|Option|Timmy's Galoshes|Timmy the Cruel (Stratholme)
+Feet|Option|Beaststalker's Boots|Nerub'enkan (Stratholme)
+Feet|Option|Windreaver Greaves|Kirtonos the Herald (Scholomance)
+Neck|BiS|Mark of Fordring|Quest: In Dreams
+Neck|Great|Amulet of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great|Prismatic Pendant of Agility|Baron Rivendare (Stratholme)
+Neck|Good|Scout's Medallion|Warsong Outriders, Honored
+Neck|Good|Pendant of Celerity|Lord Valthalak (Blackrock Spire)
+Ring|BiS|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|BiS|Cutthroat's Signet|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Tarnished Elven Ring|Dire Maul
+Ring|Great|Blackstone Ring|Princess Theradras (Maraudon)
+Ring|Great|Channeler's Ring|Pix Xizzix
+Ring|Good|Eagle's Head Signet|Quest (Blackmaw Hold)
+Trinket|BiS|Blackhand's Breadth|Quest (Blackrock Spire)
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak (Blackrock Spire)
+Trinket|Great|Highborne Research Tablet|Quest: Your Final Reward
+Trinket|Great|Flamebreak Talisman|Unbound Spirit (Blackmaw Hold)
+Trinket|Great|Behemoth Bones|Blackmaw Behemoth
+Two-hand|BiS|Legionite Glaive|Blacksmithing
+Two-hand|Great|Beastslayer's Trident|Quest
+Two-hand|Great|Bear Poking Stick|Barkskin Burrow, Revered
+Two-hand|Option|Huntsman's Harpoon|Isalien (Dire Maul)
+Two-hand|Option|Barbarous Blade|King Gordok (Dire Maul)
+Ranged|BiS (AoE)|Bloodseeker|Quest (Alterac Valley)
+Ranged|BiS (single target)|Eaglehorn Long Bow|Drop
+Ranged|Great (single target)|Hawkeye Bow of Agility|Drop
+Ranged|Great (AoE)|Deep Jungle Rifle|Thunderhoof (Shaper's Terrace)
+Ranged|Good|Dwarven Hand Cannon|Drop
