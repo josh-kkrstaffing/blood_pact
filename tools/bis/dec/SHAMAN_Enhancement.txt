@@ -1,0 +1,60 @@
+AUTHOR=Yebb|UPDATED=2026-12-16
+Head|BiS|Thaloruun, Crown of the Wild King|The Wild King
+Head|Pre-BiS|Black Dragonscale Helm|Leatherworking
+Head|Good|Spiritcaller Crown|Onyxia (token)
+Head|Option|Face of The Five Thunders|Tier 0.5 questline
+Shoulder|BiS|Spiritcaller Spaulders|Kathris (token)
+Shoulder|Pre-BiS|Spaulders of The Five Thunders|Tier 0.5 questline
+Shoulder|Good|Pauldrons of the Hollow God|Gharalis the Abyssal
+Shoulder|Option|Dreamless Sky Epaulets|Dreambound Cache
+Back|BiS|Astral Veil|Vaelorian
+Back|Pre-BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Good|Cloak of the Unerring|Tracker Stillwind
+Back|Option|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Chest|BiS|Spiritcaller Armor|The Wild King (token)
+Chest|Pre-BiS|Chain of The Five Thunders|Tier 0.5 questline
+Chest|Good|Chain of the Dark Elder|Elder Minderel
+Chest|Option|Ritualforged Breastplate|The Wild King
+Wrist|BiS|Vambraces of Echoing Stone|Amethrax
+Wrist|BiS|Kindred Bands|Sylvestris Dusksong
+Wrist|Pre-BiS|Bands of The Five Thunders|Tier 0.5 questline
+Wrist|Good|Dreamsap Wristguards|Elder Minderel
+Wrist|Option|Bracers of Natural Order|Lady Starsong
+Hands|BiS|Spiritcaller Grips|Raid token (unconfirmed)
+Hands|Pre-BiS|Gauntlets of The Five Thunders|Tier 0.5 questline
+Hands|Good|Songwood Grasps|Raid drop (unconfirmed)
+Hands|Option|Starbreaker Gauntlets|Bandalar
+Waist|BiS|Moonsplitter Cord|Anara Chillwind
+Waist|Pre-BiS|Girdle of The Five Thunders|Tier 0.5 questline
+Waist|Good|Warbelt of the Wildlord|Elder Tangleclaw
+Waist|Option|Winterhide Cinch|Chillhowl
+Legs|BiS|Spiritcaller Leggings|Raid token (unconfirmed)
+Legs|Pre-BiS|Ironfeather Leggings|Leatherworking
+Legs|Good|Moonscribe Trousers|Vaelorian
+Legs|Option|Overgrowth Leggings|Hyjal Summit
+Feet|BiS|Spiritcaller Treads|Tracker Stillwind (token)
+Feet|Pre-BiS|Treads of The Five Thunders|Tier 0.5 questline
+Feet|Good|Boots of Emerald Lightning|Dreambound Cache
+Feet|Option|Summitrider Footpads|Sylvestris Dusksong
+Neck|BiS|Locket of Forbidden Love|Darlissa
+Neck|Pre-BiS|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Good|King's Covenant|The Wild King
+Neck|Option|Gorget of Remorse|Nythus the Dreambound
+Ring|BiS|Ring of Violet Diamonds|Amethrax
+Ring|BiS|Band of Fallen Ambition|Raid drop (unconfirmed)
+Ring|Pre-BiS|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|Good|Signet of Darkhallow|Raid drop (unconfirmed)
+Ring|Option|Loop of Lingering Echoes|Gharalis the Abyssal
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak (Blackrock Spire)
+Trinket|BiS|Prism of Duality|Anara Chillwind
+Trinket|Pre-BiS|Blackhand's Breadth|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Good|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Trinket|Option|Adaptive Combat Assistant|Pix Xizzix, 125 Tarnished Undermine Real
+Two-hand|BiS|Wyr'raendor, the Rotcleaver|Ancient of Decay
+Two-hand|Pre-BiS|The Unstoppable Force|Frostwolf Clan / Stormpike Guard, Exalted
+Two-hand|Good|Abysswalker Greathammer|Gharalis the Abyssal
+Two-hand|Good|Worldspine Maul|The Wild King
+Two-hand|Option|Forest Defender's Axe|Blacksmithing
+Totem|BiS|Totem of the Maelstrom|Pix Xizzix
+Totem|Great|Totem of the Storm|World drop
+Totem|Great|Totem of Rage|Magmus (Blackrock Depths)

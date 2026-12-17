@@ -1,0 +1,97 @@
+AUTHOR=Jereico|UPDATED=2026-12-16
+Head|BiS|Crown of the Hollow Queen|Chillhowl
+Head|Great|Shawl of the Seventh Vision|Ancient of Decay
+Head|Great|Tempestwing Circlet|Sylvestris Dusksong
+Head|Great|Crown of Conviction|Onyxia (token)
+Head|Good|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
+Head|Good|Virtuous Cowl|Tier 0.5 questline
+Head|Good|Master's Hat of Shadow Wrath|World drop
+Head|Good|Green Lens of Shadow Wrath|Engineering
+Shoulder|BiS|Deepburn Mantle|Raid drop (unconfirmed)
+Shoulder|Great|Dreamless Sky Epaulets|Nythus the Dreambound
+Shoulder|Great|Virtuous Epaulets|Tier 0.5 questline
+Shoulder|Great|Mantle of the Timbermaw|Tailoring
+Shoulder|Great|Mantle of Conviction|Kathris (token)
+Shoulder|Good|Master's Mantle of Shadow Wrath|World drop
+Shoulder|Option|Felcloth Shoulders|Tailoring
+Back|BiS|Decayer's Drape|Ancient of Decay
+Back|Great|Astral Veil|Vaelorian
+Back|Great|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Archivist Cape of Shadow Wrath|Archivist Galford (Stratholme)
+Back|Good|Master's Cloak of Shadow Wrath|World drop
+Back|Good|Hide of the Wild|Leatherworking
+Chest|BiS|Robe of Withered Boughs|Ancient of Decay
+Chest|Great|Garb of Conviction|The Wild King (token)
+Chest|Great|Robe of Winter Night|Tailoring
+Chest|Great|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|Great|Alanna's Embrace|Ras Frostwhisper (Scholomance)
+Chest|Good|Master's Vest of Shadow Wrath|World drop
+Wrist|BiS|Moonwake Bands|Bandalar
+Wrist|Great|Tearfall Bracers of Shadow Wrath|The Unforgiven (Stratholme)
+Wrist|Great|Master's Bracers of Shadow Wrath|World drop
+Wrist|Good|Netherpearl Cuffs|Tailoring
+Wrist|Good|Sublime Wristguards|Guard Slip'kik (Dire Maul)
+Hands|BiS|Gloves of Distant Self|Raid drop (unconfirmed)
+Hands|Great|Gloves of Spell Mastery|Tailoring
+Hands|Great|Mirewoven Mitts|Old Gloomlurker
+Hands|Great|Felcloth Gloves|Tailoring
+Hands|Good|Gloves of Conviction|Raid token (unconfirmed)
+Hands|Good|Master's Gloves of Shadow Wrath|World drop
+Waist|BiS|Belt of the Archmage|Tailoring
+Waist|Great|Cincture of Possession|Gharalis the Abyssal
+Waist|Great|Webwoven Sash|Khalith the Dreadspinner
+Waist|Great|Master's Belt of Shadow Wrath|World drop
+Waist|Good|Ban'thok Sash|Ok'thor the Breaker (Blackrock Depths)
+Waist|Good|Magician's Cord|Pix Xizzix
+Legs|BiS|Leggings of Overwhelming Power|Well of Sorrow
+Legs|Great|Dreadspun Legwraps|Khalith the Dreadspinner
+Legs|Great|Wildweave Pants|Tracker Stillwind
+Legs|Good|Moonscribe Trousers|Vaelorian
+Legs|Good|Leggings of Torment|Lord Valthalak (Blackrock Spire)
+Legs|Good|Master's Leggings of Shadow Wrath|World drop
+Legs|Option|Skyshroud Leggings|Highlord Omokk (Blackrock Spire)
+Feet|BiS|Shriekstep Slippers|Raid drop (unconfirmed)
+Feet|Great|Master's Boots of Shadow Wrath|World drop
+Feet|Great|Treads of Conviction|Tracker Stillwind (token)
+Feet|Great|Virtuous Slippers|Tier 0.5 questline
+Feet|Good|Omnicast Boots|Golem Lord Argelmach (Blackrock Depths)
+Neck|BiS|King's Covenant|The Wild King
+Neck|BiS|Shockseed Amulet|Sylvestris Dusksong
+Neck|Great|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Great|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Good|Chains of the Lich|Balzaphon (Stratholme)
+Neck|Good|Dark Advisor's Pendant|Vectus (Scholomance)
+Ring|BiS|Signet of Darkhallow|Raid drop (unconfirmed)
+Ring|BiS|Warden's Signet of Brilliance|The Watchers, Exalted
+Ring|Great|Band of the Bound Wyrm|Nythus the Dreambound
+Ring|Great|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Great|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Great|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Ring|Good|Emperor's Seal of Shadow Wrath|Emperor Dagran Thaurissan (Blackrock Depths)
+Ring|Good|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Trinket|BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|BiS (situational vs Elves)|Prism of Duality|Anara Chillwind
+Trinket|Great|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Great|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
+Trinket|Great|Jewel of the Guard Captain=Cleansed Vilebranch Icon|Quest: Job Opening: Guard Captain of Revantusk Village / Saving Sharpbeak
+Trinket|Situational vs Undead|Rune of the Dawn|Quest: The Active Agent
+Main hand|BiS|Dream's Divide|Hyjal Summit (BoE)
+Main hand|BiS|Astralthorn Dagger|Raid drop (unconfirmed)
+Main hand|Great|Mindfang=Sageclaw|The Defilers / League of Arathor, Exalted
+Main hand|Great|Blade of the New Moon|Immol'thar (Dire Maul)
+Main hand|Great|Scepter of the Unholy|Baron Rivendare (Stratholme)
+Main hand|Good|Witchblade|Darkmaster Gandling (Scholomance)
+Two-hand|BiS|Soulrip Staff|Kathris
+Two-hand|Great|Key to the Kingdom|Onyxia
+Two-hand|Great|Ironbark Staff|The Defilers / League of Arathor, Exalted
+Two-hand|Good|Headmaster's Charge|Darkmaster Gandling (Scholomance)
+Two-hand|Good|Nanaya's Control Spire|Nanaya (Shaper's Terrace)
+Off hand|BiS|Ancient Cornerstone Grimoire|Onyxia
+Off hand|Great|Book of the Dead|Grand Crusader Dathrohan (Stratholme)
+Off hand|Great|Tome of Shadow Force|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Great|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Great|Master's Rod of Shadow Wrath|World drop
+Wand|BiS|Wand of Forgotten Wails|Old Gloomlurker
+Wand|Great|Skul's Ghastly Touch|Skul (Stratholme)
+Wand|Good|Lunar Wand of Shadow Wrath|World drop
+Wand|Good|Bonecreeper Stylus|Darkmaster Gandling (Scholomance)

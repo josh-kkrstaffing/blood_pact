@@ -1,0 +1,94 @@
+AUTHOR=Riyani|UPDATED=2026-12-16
+Head|BiS|Greathelm of Glory|Onyxia (token)
+Head|BiS Offensive|Thaloruun, Crown of the Wild King|The Wild King
+Head|Great|Helm of the Unbreakable|Elder Minderel
+Head|Great|Helm of Glory|Onyxia (token)
+Head|Good|Crown of Heroism|Tier 0.5 questline
+Head|Good|Helm of the Executioner|Baron Rivendare
+Head|Good|Faceguard of Heroism|Tier 0.5 questline
+Head|Option|Enchanted Thorium Helm|Blacksmithing
+Shoulder|BiS|Pauldrons of Glory|Kathris (token)
+Shoulder|BiS Non-Set|Thundercrest Pauldrons|Sylvestris Dusksong
+Shoulder|Great|Darkspear Spaulders=Theramore Spaulders|Darkspear Raiders / Theramore, Exalted
+Shoulder|Great|Defiler's Plate Spaulders=Highlander's Plate Spaulders|The Defilers / League of Arathor, Exalted
+Shoulder|Good|Pauldrons of Heroism|Tier 0.5 questline
+Shoulder|Good|Spaulders of Containment|Alcaz Prison
+Shoulder|Option|Ebonsteel Spaulders|Princess Moira Bronzebeard
+Back|BiS|Cloak of the Unerring|Tracker Stillwind
+Back|BiS Alternative|Cloak of the Verdant Conclave|Mave Whisperwind
+Back|Great Defensive|Regent's Veil|Onyxia
+Back|Great|Eskhandar's Pelt|Chillhowl
+Back|Great|Omenfur Pelt|Elder Tangleclaw
+Back|Good|Stalwart Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Good|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Option|Shifting Cloak|Leatherworking
+Chest|BiS|Breastplate of Glory|The Wild King (token)
+Chest|Great|Warden's Resolve|Barrow Deeps
+Chest|Great|Dynastic Breastplate|Ancient of Decay
+Chest|Great|Breastplate of the Chromatic Flight|Blacksmithing
+Chest|Great|Breastplate of Heroism|Tier 0.5 questline
+Chest|Good|Savage Gladiator Chain|Gorosh the Dervish
+Chest|Good|Chestguard of Heroism|Tier 0.5 questline
+Wrist|BiS|Bracers of Royal Authority|Onyxia
+Wrist|BiS|Bearclaw Bracers|Elder Minderel
+Wrist|Great|Berserker Bracers|Warsong Outriders / Silverwing Sentinels, Exalted
+Wrist|Great|Dream Prison Shackles|Nythus the Dreambound
+Wrist|Great|Wristguards of Heroism|Tier 0.5 questline
+Wrist|Good|Battleborn Armbraces|Warchief Rend Blackhand
+Wrist|Option|Gargantuan Wristguards|Titanosaur
+Hands|BiS|Gauntlets of Glory|Barrow Deeps
+Hands|Great|Talons of the Iron Raven|Barrow Deeps
+Hands|Great|Handguards of Glory|Barrow Deeps
+Hands|Great|Great-Horn Gauntlets|Sylvestris Dusksong
+Hands|Great|Chillhowl's Dominion|Chillhowl
+Hands|Good|Handguards of Heroism|Tier 0.5 questline
+Hands|Good|Gauntlets of Heroism|Tier 0.5 questline
+Hands|Good|Reiver Claws|Overlord Wyrmthalak
+Waist|BiS|Valiant's Waistguard|Pix Xizzix, 100 Tarnished Undermine Real
+Waist|Offensive BiS|Girdle of Extracted Answers|The Questioner
+Waist|Great|Brigam Girdle|General Drakkisath
+Waist|Good|Waistguard of Heroism|Tier 0.5 questline
+Waist|Option|Handcrafted Mastersmith Girdle|Goraluk Anvilcrack
+Legs|BiS|Handcrafted Mastersmith Leggings|Goraluk Anvilcrack
+Legs|Great|Outrider's Plate Legguards=Sentinel's Plate Legguards|Warsong Outriders / Silverwing Sentinels, Exalted
+Legs|Good|Legguards of Heroism|Tier 0.5 questline
+Legs|Good|Legplates of Reinforced Crystal|Nanaya
+Legs|Option|Legplates of Vigilance|Quest: Sothos and Jarien's Heirlooms
+Feet|BiS|Furbolg Berserker's Boots|Blackmaw Hold
+Feet|Great|Sabatons of Heroism|Tier 0.5 questline
+Feet|Good|Ribsteel Footguards|Urok Doomhowl
+Feet|Good|Sapphiron's Scale Boots|World drop
+Feet|Option|Grimy Metal Boots|King Gordok
+Neck|BiS|Amulet of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great|Beads of Ogre Might|Quest: Falrin's Vendetta
+Neck|Great|Mark of Fordring|Quest: In Dreams
+Neck|Great|Horn of Ve'han|Quest: Work Well Done
+Neck|Good|Will of the Martyr|Quest: Aurius' Reckoning
+Ring|BiS|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|Great|Cutthroat's Signet|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Blackstone Ring|Princess Theradras
+Ring|Great|Thrall's Resolve=Magni's Will|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Great|Painweaver Band|General Drakkisath
+Ring|Good|Myrmidon's Signet|World drop
+Trinket|BiS|Adaptive Combat Assistant|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Great|Royal Seal of Eldre'Thalas|Quest: Codex of Defense
+Trinket|Great|Heart of Wyrmthalak|Overlord Wyrmthalak
+Trinket|Great|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Trinket|Good|Defender's Grip Stabilizer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Good|Behemoth Bones|Blackmaw Behemoth
+Trinket|Good|Hand of Justice|Emperor Dagran Thaurissan
+Main hand|BiS|Ironfoe|Emperor Dagran Thaurissan
+Main hand|Great|Iceblade Hacker|Ras Frostwhisper
+Main hand|Great|Persuader|Blacksmithing
+Main hand|Great|Felstriker|Warchief Rend Blackhand
+Main hand|Great|Mirah's Song|Kirtonos the Herald
+Off hand|BiS|The Immovable Object|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Offensive BiS|Blackskull Shield|World drop
+Off hand|Great|Intricately Runed Shield|Ras Frostwhisper
+Off hand|Great|Avalanchion's Stony Hide|Avalanchion
+Off hand|Great|Bloodfur Bulwark|Withermaw
+Ranged|BiS|Satyr's Bow|Zevrim Thornhoof
+Ranged|Great|Deep Jungle Rifle|Thunderhoof
+Ranged|Good|Bloodseeker|Quest: Hero of the Frostwolf / Hero of the Stormpike
+Ranged|Good|Blackcrow|Shadow Hunter Vosh'gajin
+Ranged|Good|Truesight Rifle|Sabella No-Eyes

@@ -1,0 +1,83 @@
+AUTHOR=Surveillant|UPDATED=2026-12-13
+Head|BiS|Lionheart Helm|Blacksmithing
+Head|BiS|Stalwart Helm|Blacksmithing
+Head|Great - Set|Soulforge Greathelm|Saving the Best for Last
+Head|Great|Black Dragonscale Helm|Leatherworking
+Head|Great - Hit|Mask of the Unforgiven|The Unforgiven (Stratholme)
+Head|Great|Blue Dragonscale Helm|Leatherworking
+Head|Great - Hit|Scarlet Executioner's Guise|Scarlet Executioner (Western Plaguelands)
+Head|Great - Hit|Helm of the Executioner|Baron Rivendare (Stratholme)
+Head|Good|Eye of Rend|Warchief Rend Blackhand (Upper Blackrock Spire)
+Head|Good|Outlaw's Collar|Leatherworking
+Head|Good|Spellweaver's Turban|General Drakkisath (Upper Blackrock Spire)
+Shoulder|BiS - Set|Soulforge Spaulders|Anthion's Parting Words
+Shoulder|Great|Defiler's Lamellar Spaulders|Exalted with The Defilers
+Shoulder|Great|Darkspear Epaulets|Exalted with Darkspear Raiders
+Shoulder|Great - Hit|Truestrike Shoulders|Pyroguard Emberseer (Upper Blackrock Spire)
+Shoulder|Great|Lightforge Spaulders|The Beast (Lower Blackrock Spire)
+Shoulder|Great - Hit|Wyrmhide Spaulders|A Taste of Flame
+Shoulder|Great - Hit|Hermit's Pauldron|Work Well Done
+Shoulder|Good|Soulstealer Mantle|Ramstein the Gorger (Stratholme)
+Shoulder|Good|Death's Clutch|Ras Frostwhisper (Scholomance)
+Back|BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Near BiS|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Stalwart Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Heliotrope Cloak|Guard Slip'kik, Guard Mol'dar (Dire Maul North)
+Back|Great|Tattered Kirin Tor Cloak|World Drop (BoE)
+Back|Great|Cape of the Black Baron|Baron Rivendare (Stratholme)
+Chest|BiS|Timbermaw Tunic|Leatherworking
+Chest|BiS - Set|Soulforge Breastplate|Saving the Best for Last
+Chest|Near BiS|Dawn Armor|Leatherworking
+Chest|Great - Hit|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|Great - Hit|Furbolg Rib Protector|Sabella No-Eyes (Blackmaw Hold)
+Chest|Great|Savage Gladiator Chain|Gorosh the Dervish (Blackrock Depths)
+Wrist|BiS - Set|Soulforge Bracers|An Earnest Proposition
+Wrist|Great|Berserker Bracers|Warsong Outriders / Silverwing Sentinels, Exalted
+Wrist|Great|Forest Stalker's Bracers|Warsong Outriders / Silverwing Sentinels, Exalted
+Wrist|Great|Vambraces of the Sadist|Timmy the Cruel (Stratholme)
+Wrist|Great - Hit|Spike Crested Bracers|Bonesnout the Unbroken (Blackmaw Hold)
+Hands|BiS - Set|Soulforge Gauntlets|Just Compensation
+Hands|Near BiS|Raider Gauntlets=Theramore Gauntlets|Darkspear Raiders / Theramore, Exalted
+Hands|Near BiS|Heartflame Gauntlets|Cinder or Vitrix
+Hands|Great|Gordok's Gauntlets|Unfinished Gordok Business
+Hands|Great - Hit|Storm Gauntlets|Leatherworking
+Hands|Great|Bloodmail Gauntlets|Scholomance
+Waist|BiS - Set|Soulforge Belt|Just Compensation
+Waist|Near BiS|Belt of the Archmage|Tailoring
+Waist|Near BiS|Vindicator's Belt|Pix Xizzix, 100 Tarnished Undermine Real
+Waist|Great|Defiler's Lamellar Girdle=Highlander's Lamellar Girdle|The Defilers / League of Arathor, Honored
+Waist|Great|Might of the Timbermaw|Leatherworking
+Legs|BiS|Pristine Scorpid Leggings|Leatherworking
+Legs|Near BiS|Ironfeather Leggings|Leatherworking
+Legs|Near BiS|Outrider's Plate Legguards=Sentinel's Lamellar Legguards|Warsong Outriders / Silverwing Sentinels, Exalted
+Legs|Great|Handcrafted Mastersmith Leggings|Goraluk Anvilcrack (Upper Blackrock Spire)
+Legs|Great|Cloudkeeper Legplates|World Drop (BoE)
+Feet|BiS|Soulforge Warboots|Anthion's Parting Words
+Feet|Near BiS|Furbolg Berserker's Boots|Trash Drop (Blackmaw Hold)
+Feet|Great - Hit|Bloodmail Boots|Scholomance
+Feet|Great|Defiler's Lamellar Greaves=Highlander's Lamellar Greaves|The Defilers / League of Arathor, Revered
+Feet|Great - Hit|Windreaver Greaves|Kirtonos the Herald (Scholomance)
+Neck|BiS|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Near BiS|Mark of Fordring|Quest: In Dreams
+Neck|Near BiS|Amulet of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great - Hit|Beads of Ogre Might|Quest: Falrin's Vendetta
+Neck|Great|Lady Maye's Pendant|World Drop (BoE)
+Ring|BiS - Hit|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|BiS - Hit|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Elemental Focus Band|Prince Skaldrenox (Silithus)
+Ring|Great - Hit|Rune Band of Wizardry|Lord Valthalak (Upper Blackrock Spire)
+Ring|Great|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak (Lower Blackrock Spire)
+Trinket|BiS|Blackhand's Breadth|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|BiS|Adaptive Combat Assistant|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|BiS|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Trinket|BiS|Hand of Justice|Emperor Dagran Thaurissan (Blackrock Depths)
+Trinket|Great|Highborne Research Tablet|Quest: Your Final Reward
+Two-hand|BiS|Destiny|World Drop (BoE)
+Two-hand|BiS - Type|Stoneslayer|Archaedas (Uldaman)
+Two-hand|Near BiS|Blackblade of Shahram|General Drakkisath (Upper Blackrock Spire)
+Two-hand|Great|The Blackrock Slicer|Spirestone Battle Lord (Lower Blackrock Spire)
+Two-hand|Great|Blackhand Doomsaw|Warchief Rend Blackhand (Upper Blackrock Spire)
+Libram|BiS|Libram of Fervor|World Drop (BoE)
+Libram|Great|Libram of Law|Pix Xizzix, 50 Tarnished Undermine Real
+Libram|Great - Shockadin|Libram of Infusion|Enchanting

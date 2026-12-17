@@ -1,0 +1,86 @@
+AUTHOR=DrWonder|UPDATED=2026-12-15
+Head|BiS|Starsong Circlet|Lady Starsong
+Head|Good Alternative|Crown of the Hollow Queen|Chillhowl
+Head|Good Alternative|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
+Head|Good Alternative|Tempestwing Circlet|Sylvestris Dusksong
+Head|Pre-BiS|Feralheart Cowl|Tier 0.5 questline
+Head|BoE/Craftable|Master's Hat of Magic|World drop
+Neck|BiS|King's Covenant|The Wild King
+Neck|Good Alternative|Shockseed Amulet|Sylvestris Dusksong
+Neck|Pre-BiS|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Good Alternative|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Shoulder|BiS|Auroral Epaulets|Chillhowl
+Shoulder|Good Alternative|Dreamless Sky Epaulets|Nythus the Dreambound
+Shoulder|Good Alternative|Mantle of Malignant Ascension|The Wild King
+Shoulder|Pre-BiS|Feralheart Spaulders|Tier 0.5 questline
+Shoulder|BoE/Craftable|Mantle of the Timbermaw|Tailoring
+Back|BiS|Decayer's Drape|Ancient of Decay
+Back|Good Alternative|Astral Veil|Vaelorian
+Back|Pre-BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Good Alternative|Sapphiron Drape|Onyxia
+Back|BoE/Craftable|Master's Cloak of Magic|World drop
+Chest|BiS|Robe of Withered Boughs|Ancient of Decay
+Chest|Good Alternative|Starshaper Vestments|Anara Chillwind
+Chest|Good Alternative|Vest of Unshackled Beasts|Elder Minderel
+Chest|Pre-BiS|Feralheart Vest|Tier 0.5 questline
+Chest|Good Alternative|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|BoE/Craftable|Master's Robe of Magic|World drop
+Wrist|BiS|Bracers of the Unmade King|The Wild King
+Wrist|Good Alternative|Moonwake Bands|Bandalar
+Wrist|Good Alternative|Dreamsap Wristguards|Elder Minderel
+Wrist|BoE/Craftable|Master's Bracers of Magic|World drop
+Wrist|Pre-BiS|Feralheart Wraps|Tier 0.5 questline
+Hands|BiS|Grips of Influence|Onyxia
+Hands|Good Alternative|Gloves of Unbound Thought|Ancient of Decay
+Hands|Good Alternative|Grovekeeper Grips|Raid drop (unconfirmed)
+Hands|Good Alternative|Slaghide Gauntlets of Magic|Urok Doomhowl (Blackrock Spire)
+Hands|Good Alternative|Hands of Power|Quartermaster Zigris (Blackrock Spire)
+Hands|BoE/Craftable|Master's Gloves of Magic|World drop
+Waist|BiS/Pre-BiS|Belt of the Archmage|Tailoring
+Waist|Good Alternative|Wildkeeper's Cord|Bandalar
+Waist|Good Alternative|Defiler's Cloth Girdle=Highlander's Cloth Girdle|The Defilers / League of Arathor, Honored
+Waist|Good Alternative|Belt of Restorative Gales|Sylvestris Dusksong
+Waist|Good Alternative|Feralheart Sash|Tier 0.5 questline
+Legs|BiS|Miststalker Leggings|Old Gloomlurker
+Legs|Pre-BiS|Ironfeather Leggings|Leatherworking
+Legs|Good Alternative|Cabochon-Stitched Leggings|Amethrax
+Legs|Good Alternative|Moonscribe Trousers|Vaelorian
+Legs|BoE/Craftable|Master's Leggings of Magic|World drop
+Feet|BiS|Summitrider Footpads|Sylvestris Dusksong
+Feet|Good Alternative|Grovekeeper Stompers|Leatherworking
+Feet|Pre-BiS|Feralheart Galoshes|Tier 0.5 questline
+Feet|BoE/Craftable|Supreme Shoes of Magic|World drop
+Feet|Good Alternative|Waterspout Boots|Hydrospawn (Dire Maul)
+Ring|BiS|Band of the Bound Wyrm|Nythus the Dreambound
+Ring|BiS|Warden's Signet of Brilliance|The Watchers, Exalted
+Ring|Pre-BiS|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Pre-BiS|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Good Alternative|Ring of Violet Diamonds|Amethrax
+Ring|Good Alternative|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Ring|Good Alternative|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Trinket|BiS, Pre-BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|BiS|Prism of Duality|Anara Chillwind
+Trinket|Pre-BiS|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Good Alternative|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
+Trinket|Good Alternative|Smolderweb's Eye|Mother Smolderweb (Blackrock Spire)
+Trinket|BoE/Craftable|Frozen Heart of the Mountain|Enchanting
+Two-hand|BiS|Soulrip Staff|Kathris
+Two-hand|Good Alternative|Key to the Kingdom|Onyxia
+Two-hand|Pre-BiS|Ironbark Staff|The Defilers / League of Arathor, Exalted
+Two-hand|Good Alternative|Headmaster's Charge|Darkmaster Gandling (Scholomance)
+Two-hand|Good Alternative|Nanaya's Control Spire|Nanaya (Shaper's Terrace)
+Main hand|BiS|The Tangleclaw|Elder Tangleclaw
+Main hand|Good Alternative|Astralthorn Dagger|Lady Starsong
+Main hand|Good Alternative|Bandalar's Grasp|Bandalar
+Main hand|Pre-BiS|Mindfang=Sageclaw|The Defilers / League of Arathor, Exalted
+Main hand|Good Alternative|Dream's Divide|Hyjal Summit trash
+Main hand|BoE/Craftable|Hand of Edward the Odd|World drop
+Off hand|BiS|Ancient Cornerstone Grimoire|Onyxia
+Off hand|Pre-BiS|Therazane's Touch|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Good Alternative|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Good Alternative|Spirit of Aquementas|Quest: It's Dangerous to Go Alone
+Off hand|Good Alternative|Tome of the Lost|General Drakkisath (Blackrock Spire)
+Idol|BiS/Pre-BiS|Swarming Idol|Pix Xizzix
+Idol|Good Alternative|Idol of the Moon|Dire Maul
+Idol|Good Alternative|Idol of the Wild Court|Raid drop (unconfirmed)
+Idol|BoE/Craftable|Talons of Wrath|Enchanting

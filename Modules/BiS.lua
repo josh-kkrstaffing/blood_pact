@@ -1,6 +1,7 @@
--- Blind Tiger: BiS check. Compares your gear with Blind Tiger's pre-raid
--- list for your spec (Modules/BiSData.lua, all 28 specs) and ranks your
--- biggest upgrades. Reads only your own equipped items, bags and bank.
+-- Blind Tiger: BiS check. Compares your gear with the pre-raid list for your
+-- spec (Modules/BiSData.lua, all 28 specs) and ranks your biggest upgrades.
+-- Specs whose guide ranks raid drops also have a raid list (list.raid) to
+-- switch to; the readiness score is always the pre-raid one. Reads only your own equipped items, bags and bank.
 -- The one thing shared with the guild is your readiness score: your spec and
 -- two percentages (owned, worn), so raid leaders see it on sign-ups.
 -- Items match by name, so this works on English clients only for now.
@@ -241,6 +242,7 @@ end
 -- BiS tab (everyone)
 ---------------------------------------------------------------------------
 local W, U = ns.W, ns.U
+BiS.view = "pre"     -- "pre" or "raid": which list the BiS tab shows
 local WHERE = { equipped = "", bags = " (in bags)", bank = " (in bank)" }
 
 local function pct(x) return math.floor(x * 100 + 0.5) .. "%" end
@@ -253,6 +255,13 @@ ns.UI.AddTab("bis", "BiS Check", "view", function(p)
     p.summary:SetPoint("RIGHT", 0, 0)
     p.summary:SetWordWrap(false)
     p.specButtons = {}
+    -- Pre-raid / Raid switch, top right. The title stops short of it.
+    p.raidBtn = W.Button(p, "Raid", 64, 20, function() BiS.view = "raid"; ns.UI.Refresh() end)
+    p.raidBtn:SetPoint("TOPRIGHT", 0, 2)
+    p.preBtn = W.Button(p, "Pre-raid", 72, 20, function() BiS.view = "pre"; ns.UI.Refresh() end)
+    p.preBtn:SetPoint("RIGHT", p.raidBtn, "LEFT", -4, 0)
+    p.title:SetPoint("RIGHT", p.preBtn, "LEFT", -8, 0)
+    p.title:SetWordWrap(false)
 
     local header = { { "Slot", 4 }, { "You have", 84 }, { "Score", 262 }, { "Blind Tiger BiS", 312 }, { "How to get it", 480 } }
     for _, h in ipairs(header) do
@@ -315,12 +324,28 @@ end, function(p)
         b:SetScript("OnClick", function() BiS.SetSpec(k); ns.UI.Refresh(); BiS.Publish(true) end)
         b:Show()
     end
-    local rows, owned, worn = BiS.Evaluate(list, BiS.Owned())
-    p.title:SetText(("Pre-raid BiS: %s  (%s; %s)"):format(list.label,
-        how == "picked" and "you picked this list" or (how == "talents" and "from your talents" or "pick your spec below"),
-        BiS.SourceText(list)))
-    p.summary:SetText("Your readiness score: " .. pct(owned) .. " (wearing " .. pct(worn)
-        .. "). Raid leaders see it on your sign-ups. No raid lists yet: the raid loot isn't published.")
+    local raid = BiS.view == "raid"
+    p.preBtn:SetEnabled(raid)
+    p.raidBtn:SetEnabled(not raid)
+    local how_ = how == "picked" and "you picked this list" or (how == "talents" and "from your talents" or "pick your spec below")
+    local owned_ = BiS.Owned()
+    local _, preOwned, preWorn = BiS.Evaluate(list, owned_)
+    if raid and not list.raid then
+        p.title:SetText(("Raid BiS: %s  (%s)"):format(list.label, how_))
+        p.summary:SetText(list.label .. "'s guide doesn't rank raid drops yet. Your pre-raid readiness score: "
+            .. pct(preOwned) .. " (wearing " .. pct(preWorn) .. ").")
+        p.list:SetItems({})
+        return
+    end
+    local rows, owned, worn = BiS.Evaluate(raid and { slots = list.raid } or list, owned_)
+    p.title:SetText(("%s BiS: %s  (%s; %s)"):format(raid and "Raid" or "Pre-raid", list.label, how_, BiS.SourceText(list)))
+    if raid then
+        p.summary:SetText("Toward raid BiS: " .. pct(owned) .. " (wearing " .. pct(worn)
+            .. "). Sign-ups still show your pre-raid score: " .. pct(preOwned) .. ".")
+    else
+        p.summary:SetText("Your readiness score: " .. pct(owned) .. " (wearing " .. pct(worn)
+            .. "). Raid leaders see it on your sign-ups." .. (list.raid and " Press Raid for the raid list." or ""))
+    end
     p.list:SetItems(rows)
 end)
 

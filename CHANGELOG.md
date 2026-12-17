@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.12.0
+
+- BiS lists rebuilt for all 28 specs from each spec's current Wowhead WoW Forever guide (read Dec 16-17). Fury Warrior, Retribution Paladin, Assassination Rogue and Discipline Priest now have their own guide lists too, so no spec uses the older auto-ranked list any more
+- New Raid list on the BiS Check tab. Press Raid to see the guide's picks with Hyjal Summit, Barrow Deeps and Onyxia's Lair drops, and how close you are to them. 13 specs have one; the rest say their guide doesn't rank raid drops yet
+- The readiness score on raid sign-ups is still the pre-raid list, and raid drops are kept out of it. Where a guide now shows only one pre-raid pick in a slot, its earlier pre-raid alternatives back it up, ranked below
+- "Find upgrades for sale" at the auction house keeps using the pre-raid list
+
 ## 2.11.0
 
 - Recruit: a new button beside "Scan these levels" searches the next level up in one click. From level 12 it reads "Level 13 >", sets both level boxes to 13 and searches every zone, and so on up to 60. With a range typed, it starts at the bottom level of the range
