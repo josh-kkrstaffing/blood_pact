@@ -260,6 +260,17 @@ function V.Clear(ev, slot)
     return Log.New("RESERVE", { ev = ev, a = a, b = b })
 end
 
+-- Take one pick off an item. With both picks on it, one roll stays.
+function V.Unpick(ev, item)
+    local st, r = raidOf(ev)
+    if not st then return nil, "No guild data yet." end
+    local ok, why = V.CanReserve(st, r, ns.MyGUID(), ns.Now())
+    if not ok then return nil, why end
+    local a, b = V.Picks(st, r, ns.MyGUID())
+    if b == item then b = 0 elseif a == item then a, b = b, 0 else return nil, "You haven't reserved that item." end
+    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+end
+
 local function leader(st, r)
     if not RBAC.ICan("schedule") then return nil, "Only Team Captains and above run the reserves." end
     if not st then return nil, "No guild data yet." end
@@ -364,7 +375,137 @@ local function pickText(st, r, guid)
     return "1. " .. one(a) .. "    2. " .. (x and "|cffff6040lost: no full kit|r" or one(b)), a, b, x
 end
 
+---------------------------------------------------------------------------
+-- The item card: a pop-out beside the window with the item's icon, the
+-- game's own tooltip (every stat), your character wearing it, and the
+-- Reserve and Unreserve buttons. Icon, stats and preview are asked from the
+-- game by item number; nothing is bundled.
+---------------------------------------------------------------------------
+local card, cardItem, cardTried
+
+local function myCount(a, b, item) return (a == item and 1 or 0) + (b == item and 1 or 0) end
+
+function V.CardRefresh()
+    if not (card and card:IsShown() and cardItem) then return end
+    local it = V.Item(cardItem)
+    local st = Red.State()
+    local r = st and selected and st.raids[selected]
+    if not (it and r) then card:Hide() return end
+    local info = ns.Loot.Item(it.g)
+    card.icon:SetShown(info ~= nil and info.icon ~= nil)
+    if info and info.icon then card.icon:SetTexture(info.icon) end
+    card.name:SetText(U.Safe(it.n, 60))
+    local q = info and info.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[info.quality]
+    if q then card.name:SetTextColor(q.r, q.g, q.b) else card.name:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
+    card.sub:SetText(U.Safe((it.t ~= "" and (it.t .. "  -  ") or "") .. V.BossText(it), 120))
+    -- The game's tooltip, held open inside the card.
+    if card.tip then
+        card.tip:SetOwner(card, "ANCHOR_NONE")
+        card.tip:ClearAllPoints()
+        card.tip:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -62)
+        local ok = pcall(card.tip.SetHyperlink, card.tip, "item:" .. it.g)
+        if not ok then card.tip:AddLine("The game has no details for this item yet.") end
+        card.tip:Show()
+    end
+    -- Your character with it on. Tried once per item, and again when the
+    -- game has finished loading the item, so turning the model isn't undone.
+    local loaded = info ~= nil and info.name ~= nil
+    local key = cardItem .. (loaded and ":loaded" or "")
+    if card.model and cardTried ~= key then
+        cardTried = key
+        pcall(card.model.SetUnit, card.model, "player")
+        pcall(card.model.TryOn, card.model, "item:" .. it.g)
+    end
+    local me = ns.MyGUID()
+    local a, b = V.Picks(st, r, me)
+    local mine = myCount(a, b, it.id)
+    local can, why = V.CanReserve(st, r, me, ns.Now())
+    local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
+    card.reserve:SetText(mine == 1 and "Reserve again (two rolls)" or "Reserve")
+    card.reserve:SetEnabled((can and not hard and (a == 0 or b == 0)) or false)
+    card.unreserve:SetEnabled((can and mine > 0) or false)
+    local who = {}
+    for _, row in ipairs(V.Board(st, r)) do
+        if row.item == it.id and row.guid then
+            who[#who + 1] = U.Safe(nameOf(row.guid), 30) .. (row.rolls > 1 and " x2" or "") .. (row.won and " (got it)" or "")
+        end
+    end
+    local line
+    if hard then
+        line = "|cffff6040Held out by the raid leaders (hard reserve).|r"
+    elseif #who > 0 then
+        line = "Reserved by: " .. table.concat(who, ", ")
+    else
+        line = "Nobody has reserved it yet."
+    end
+    if mine > 0 then line = "|cff40ff40You reserved this" .. (mine > 1 and " twice" or "") .. ".|r  " .. line end
+    if not can and why then line = line .. "\n|cffffd100" .. why .. "|r" end
+    card.status:SetText(line)
+end
+
+function V.ShowCard(item)
+    local main = ns.UI.Frame and ns.UI.Frame()
+    if not (main and V.Item(item)) then return end
+    if not card then
+        card = CreateFrame("Frame", nil, main)
+        card:SetSize(560, 430)
+        card:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, 0)
+        card:SetFrameStrata("DIALOG")
+        card:SetClampedToScreen(true)
+        card:EnableMouse(true)
+        W.Glass(card, true)
+        W.Button(card, "X", 22, 20, function() card:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+        card.icon = card:CreateTexture(nil, "ARTWORK")
+        card.icon:SetSize(40, 40)
+        card.icon:SetPoint("TOPLEFT", 12, -12)
+        card.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        card.name = W.Text(card, "", "GameFontNormalLarge")
+        card.name:SetPoint("TOPLEFT", 62, -12)
+        card.name:SetWidth(450)
+        card.name:SetWordWrap(false)
+        card.sub = W.Text(card, "", "GameFontHighlightSmall")
+        card.sub:SetPoint("TOPLEFT", 62, -34)
+        card.sub:SetWidth(450)
+        card.sub:SetWordWrap(false)
+        local okTip, tip = pcall(CreateFrame, "GameTooltip", "BlindTigerItemCardTip", card, "GameTooltipTemplate")
+        card.tip = okTip and tip or nil
+        local okModel, model = pcall(CreateFrame, "DressUpModel", nil, card)
+        if okModel and model and model.SetUnit and model.TryOn then
+            model:SetSize(210, 280)
+            model:SetPoint("TOPRIGHT", -12, -62)
+            card.model = model
+            card.modelNote = W.Text(card, "Your character with it on. Rings, necks, trinkets and tokens don't show.", "GameFontDisableSmall")
+            card.modelNote:SetPoint("TOPRIGHT", -12, -346)
+            card.modelNote:SetWidth(210)
+        end
+        card.status = W.Text(card, "", "GameFontHighlightSmall")
+        card.status:SetPoint("BOTTOMLEFT", 12, 40)
+        card.status:SetWidth(536)
+        card.reserve = W.Button(card, "Reserve", 190, 24, function()
+            local it = V.Item(cardItem)
+            if it and selected then ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id); ns.UI.Refresh() end
+        end, "accent")
+        card.reserve:SetPoint("BOTTOMLEFT", 12, 10)
+        card.unreserve = W.Button(card, "Unreserve", 110, 24, function()
+            local it = V.Item(cardItem)
+            if it and selected then ns.UI.Try("Unreserved " .. U.Safe(it.n, 60) .. ".", V.Unpick, selected, it.id); ns.UI.Refresh() end
+        end)
+        card.unreserve:SetPoint("BOTTOMLEFT", 210, 10)
+    end
+    cardItem = item
+    card:Show()
+    V.CardRefresh()
+end
+
+-- Which raid the Reserves tab shows.
+function V.Select(ev) selected = ev end
+
+function V.HideCard()
+    if card then card:Hide() end
+end
+
 ns.UI.AddTab("reserve", "Reserves", "view", function(p)
+    p:SetScript("OnHide", V.HideCard)
     p.raidBtn = W.Button(p, "", 250, 22, function()
         local st = Red.State()
         local list = V.Raids(st, ns.Now())
@@ -409,27 +550,38 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         ns.UI.Refresh()
     end)
     p.items = W.List(p, 330, 200, 18, function(row, it)
-        p.items.Col(row, 1, 4, 180):SetText(U.Safe(it.n, 60))
+        if not row.icon then
+            row.icon = row:CreateTexture(nil, "ARTWORK")
+            row.icon:SetSize(14, 14)
+            row.icon:SetPoint("LEFT", 4, 0)
+            row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+        local info = ns.Loot.Item(it.g)
+        row.icon:SetShown(info ~= nil and info.icon ~= nil)
+        if info and info.icon then row.icon:SetTexture(info.icon) end
+        local name = p.items.Col(row, 1, 22, 164)
+        name:SetText(U.Safe(it.n, 60))
+        local q = info and info.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[info.quality]
+        if q then name:SetTextColor(q.r, q.g, q.b) else name:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
         p.items.Col(row, 2, 188, 106):SetText("|cff909090" .. U.Safe(it.t, 30) .. "|r")
         p.items.Col(row, 3, 296, 30, "RIGHT"):SetText(it.hard and "|cffff6040HR|r" or (it.count and it.count > 0 and it.count or ""))
         row:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-            GameTooltip:AddLine(U.Safe(it.n, 60))
-            if it.t ~= "" then GameTooltip:AddLine(U.Safe(it.t, 40), 0.8, 0.8, 0.8) end
-            GameTooltip:AddLine("Drops from: " .. U.Safe(V.BossText(it), 120), 0.8, 0.8, 0.8, true)
-            if it.hard then
-                GameTooltip:AddLine("Held out by the raid leaders (hard reserve).", 1, 0.4, 0.25)
-            else
-                GameTooltip:AddLine("Click to reserve it. Click twice for two rolls on it.", 1, 0.82, 0)
+            -- The game's own tooltip, stats and all, when it has the item.
+            if not (GameTooltip.SetHyperlink and pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. it.g)) then
+                GameTooltip:AddLine(U.Safe(it.n, 60))
             end
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine("Drops from: " .. U.Safe(V.BossText(it), 120), 0.8, 0.8, 0.8, true)
+            if it.hard then GameTooltip:AddLine("Held out by the raid leaders (hard reserve).", 1, 0.4, 0.25) end
+            GameTooltip:AddLine("Click for the item card: stats, a try-on preview, and Reserve.", 1, 0.82, 0)
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", GameTooltip_Hide)
     end, function(it)
         if not (it and selected) then return end
-        -- A raid leader with the tools open is picking an item to work on, not reserving.
-        if p.fold.open and RBAC.ICan("schedule") then ns.UI.Refresh() return end
-        ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id)
+        V.ShowCard(it.id)
+        ns.UI.Refresh()
     end)
     p.items.key = "id"
 
@@ -448,7 +600,10 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         end
         p.board.Col(row, 2, 178, 110):SetText(U.Safe(nameOf(e.guid), 40) .. (e.rolls > 1 and " |cffffd100x2|r" or ""))
         p.board.Col(row, 3, 290, 50):SetText(e.won and "|cff40ff40got it|r" or "")
-    end, function() ns.UI.Refresh() end)
+    end, function(e)
+        if e and e.item then V.ShowCard(e.item) end
+        ns.UI.Refresh()
+    end)
     p.board.key = "id"
     p.empty = W.Text(p, "", "GameFontHighlightSmall")
     p.empty:SetPoint("TOPLEFT", 354, -88)
@@ -580,7 +735,7 @@ end, function(p)
     p.raidBtn:SetText(U.Safe(r.title, 24) .. ", " .. date("%b %d", r.at) .. (#list > 1 and "  >" or ""))
     p.status:SetText(lock and ("|cffff6040LOCKED|r by %s, %s. This is the list the raid leader rolls from."):format(
             U.Safe(nameOf(lock.by), 30), date("%b %d %I:%M %p", lock.t))
-        or "|cff40ff40Open|r. Two picks each. The raid leader locks the list before the raid goes in.")
+        or "|cff40ff40Open|r. Click an item for its card, then Reserve. Two picks each, until the raid leader locks the list.")
     local okToPick, why = V.CanReserve(st, r, me, ns.Now())
     local text, a, b = pickText(st, r, me)
     if ns.Raids.IsPicked(r, me) or (lock and lock.p[me]) then
@@ -596,7 +751,7 @@ end, function(p)
     p.bossBtn:SetText(boss and U.Safe(names[boss], 28) or "All bosses  >")
     local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
     for _, it in ipairs(V.Items(r.raid, boss, filter)) do
-        rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false }
+        rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, g = it.g, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false }
     end
     p.items:SetItems(rows)
 
@@ -608,7 +763,8 @@ end, function(p)
     p.boardHead:SetText(("Reserve list%s: %d raiders with picks"):format(lock and " (locked)" or "", n))
     p.board:SetItems(board)
     p.empty:SetShown(#board == 0)
-    p.empty:SetText("No reserves yet. Selected raiders click an item on the left.")
+    p.empty:SetText("No reserves yet. Selected raiders click an item on the left, then Reserve.")
+    V.CardRefresh()
 
     if can then
         local s = p.tools
@@ -623,7 +779,7 @@ end, function(p)
         elseif it then
             line = "Selected item: " .. U.Safe(it.n, 60) .. ". Type who got it below, or leave the name empty for the guild bank."
         else
-            line = "Click a winner in the reserve list, or an item in the loot list, then record it. Fold these tools to reserve for yourself."
+            line = "Click a winner in the reserve list, or an item in the loot list, then record it."
         end
         s.what:SetText(line)
     end

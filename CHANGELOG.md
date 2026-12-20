@@ -3,8 +3,9 @@
 ## 2.13.0
 
 - New loot system: Reserve. In Settings the Guild Master ticks DKP or Reserve for the whole guild, and every guild member's tabs follow once it syncs. Under Reserve the Standings tab goes, a Reserves tab appears, and Raid & Loot shows the loot history. Nothing is deleted by switching: DKP balances and loot history stay
-- Reserves tab: pick a raid, then click an item on its loot list to reserve it. Two picks each; both on one item is two rolls. Anyone can sign up on the Raids tab, and you can reserve once a Team Captain or above selects you. Everyone in the guild sees every pick
-- Loot lists for Hyjal Summit, Barrow Deeps and Onyxia's Lair ship with the addon: 388 items by boss, as listed in Method's Phase 1 raid loot guide (updated Dec 19). Item names and slots only, so rows have no game tooltip
+- Reserves tab: pick a raid, then click an item on its loot list to open its item card, and press Reserve. Two picks each; both on one item is two rolls, and Unreserve takes a pick back. Anyone can sign up on the Raids tab, and you can reserve once a Team Captain or above selects you. Everyone in the guild sees every pick
+- Loot lists for Hyjal Summit, Barrow Deeps and Onyxia's Lair ship with the addon: 388 items by boss, as listed in Method's Phase 1 raid loot guide (updated Dec 19), each with the game's item number
+- Item card: a pop-out beside the window with the item's icon, the game's own tooltip with every stat, your character wearing the item, who has reserved it, and the Reserve and Unreserve buttons. The icon, stats and preview come from the game itself; nothing is bundled. Rings, necks, trinkets and tokens have nothing to show on the character
 - Hard reserves are there for raid leaders who want them and can be left alone: a Team Captain or above can hold an item out, and picks on it stop counting
 - Lock reserves: the raid leader presses it before the raid goes in. The lock carries the whole list, so every raider holds the same copy inside the raid, where the game stops addons talking. Have raiders check they see LOCKED before they zone in
 - Raid Kit rule: a raider whose ready check that day showed no flask or no food loses their second pick at the lock. After the lock the raid leader can take it with one button. A raider with both picks on one item keeps one roll

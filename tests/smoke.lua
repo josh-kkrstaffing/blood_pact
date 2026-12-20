@@ -71,7 +71,7 @@ for _, name in ipairs({ "SetPoint", "ClearAllPoints", "SetAllPoints", "SetColorT
     "RegisterForDrag", "SetScrollChild", "SetFrameStrata", "SetClampedToScreen", "SetMovable", "EnableMouse",
     "SetResizable", "SetResizeBounds", "StartMoving", "StartSizing", "StopMovingOrSizing", "SetDrawLayer",
     "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetOwner", "AddLine", "AddDoubleLine", "EnableMouseWheel",
-    "SetOrientation", "SetThumbTexture", "SetToplevel", "Raise", "SetStartPoint", "SetEndPoint", "SetThickness", "SetValueStep", "SetTexture", "SetTexCoord", "SetAlpha", "SetRotation", "SetBlendMode", "SetSpellByID", "SetHyperlink", "SetItemByID", "SetFrameLevel" }) do
+    "SetOrientation", "SetThumbTexture", "SetToplevel", "Raise", "SetStartPoint", "SetEndPoint", "SetThickness", "SetValueStep", "SetTexture", "SetTexCoord", "SetAlpha", "SetRotation", "SetBlendMode", "SetSpellByID", "SetHyperlink", "SetItemByID", "SetFrameLevel", "SetUnit", "TryOn" }) do
     M[name] = noop
 end
 -- Secure buttons and the frames that hold them are locked while their owner
@@ -3528,8 +3528,33 @@ run(member, "reserve: two picks", function()
     check(select(2, V.Pick(resRaid, ony[5].id)) == "You have both picks. Clear one first.", "two picks and no more")
     check(select(2, V.Pick(resRaid, member.ns.Reserve.Items("Barrow Deeps")[1].id)) ~= nil, "an item from another raid can't be reserved")
     assert(V.Clear(resRaid, 2))
-    assert(V.Pick(resRaid, ony[5].id))
+    assert(V.Clear(resRaid, 1))
+    -- The item card: open it from the list, then its Reserve and Unreserve buttons.
+    V.Select(resRaid)
     clickText(member, "Reserves")
+    V.ShowCard(ony[4].id)
+    local function picks()
+        local st = member.ns.Reducer.State()
+        return V.Picks(st, st.raids[resRaid], MEMBER)
+    end
+    check(clickText(member, "Reserve"), "the item card has a Reserve button")
+    local a, b = picks()
+    check(a == ony[4].id and b == 0, "Reserve on the card takes the first pick")
+    clock = clock + 1       -- past the double-click guard
+    check(clickText(member, "Reserve again (two rolls)"), "with one pick on the item the button offers the second roll")
+    a, b = picks()
+    check(a == ony[4].id and b == ony[4].id, "and that puts both picks on it")
+    clock = clock + 1
+    check(clickText(member, "Unreserve"), "the card has an Unreserve button")
+    a, b = picks()
+    check(a == ony[4].id and b == 0, "Unreserve takes one pick back")
+    check(select(2, V.Unpick(resRaid, ony[6].id)) == "You haven't reserved that item.", "an item you didn't reserve can't be unreserved")
+    clock = clock + 1
+    V.ShowCard(ony[5].id)
+    check(clickText(member, "Reserve"), "a second item is reserved from its own card")
+    a, b = picks()
+    check(a == ony[4].id and b == ony[5].id, "so the raider holds two different picks")
+    check(type(ony[4].g) == "number" and ony[4].g > 0, "every item carries the game's item number for its icon, stats and preview")
 end)
 advance(5)
 run(officer, "reserve: the board is public, hard reserves are optional", function()

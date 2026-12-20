@@ -12,7 +12,7 @@ https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit
 
 Things to know:
 - The page was read once through a fetch tool, not copied by hand, and has not been checked against the game. Spot-check names in game.
-- No item IDs: the page read gave names only. With IDs the rows could show the game's tooltip.
+- `method_item_numbers_2026-12-20.txt`: the game's item number for each name, from the item links on the same page (read 2026-12-20). All 388 names matched and no two share a number. They have not been checked in the game: a wrong number would show another item's icon and stats on the card.
 - Some Barrow Deeps rows give only a slot or only an armor type (the last four bosses); they are kept as the page has them.
 - GuildOrder's per-raid pages (Dec 11) list fewer items and differ on two bosses: they put Dreamless Sky Epaulets under Gharalis and Legplates of Mourning under Nythus. Method's later page is used. GuildOrder also lists Scale of Onyxia, which Method does not; it is not on the list (it can be recorded by typing its name).
 - Blizzard's Dec 14 hotfix improved most raid gear. Whether any item names changed has not been checked. Rebuild when a newer page is out.
