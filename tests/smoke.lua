@@ -3475,6 +3475,139 @@ end)
 run(gm, "plain deposit: done", function() atBank(gm, false) end)
 
 ---------------------------------------------------------------------------
+-- The Reserve loot system: The House switches the guild over, a selected
+-- raider reserves, the raid leader locks the list and records who got what.
+---------------------------------------------------------------------------
+local function tabShown(c, label)
+    for _, w in ipairs(c.widgets) do
+        if w._.text == label and w._.scripts.OnClick and w:IsVisible() then return true end
+    end
+    return false
+end
+member.online = true          -- the member logs back in and catches up
+advance(300)
+run(gm, "loot system: back to DKP first", function()
+    if gm.ns.Reserve.On() then assert(gm.ns.Reserve.SetMode("dkp")) end
+end)
+advance(5)
+open(gm); open(member); open(officer)
+run(member, "loot system: dkp tabs", function()
+    member.ns.UI.Refresh()
+    check(tabShown(member, "Standings") and not tabShown(member, "Reserves"), "a DKP guild sees Standings and no Reserves tab")
+    check(select(2, member.ns.Reserve.SetMode("reserve")) == "Only the Guild Master can change the loot system.", "a member can't switch the loot system")
+end)
+run(officer, "loot system: officer", function()
+    check(officer.ns.Reserve.SetMode("reserve") == nil, "nor can an Officer: The House only")
+end)
+local resRaid
+run(gm, "loot system: reserve", function()
+    assert(gm.ns.Reserve.SetMode("reserve"))
+    check(gm.ns.Reserve.SetMode("reserve") == nil, "switching to the system already in use does nothing")
+    local e = assert(gm.ns.Raids.Create("Reserve night", "Onyxia's Lair", os.date("!%Y-%m-%d", gm.ns.Now() + 2 * 86400), "8pm", 40, nil, "CT", false))
+    resRaid = e.id
+end)
+advance(5)
+local ony
+run(member, "reserve: before being selected", function()
+    local V = member.ns.Reserve
+    member.ns.UI.Refresh()
+    check(tabShown(member, "Reserves") and not tabShown(member, "Standings"), "under Reserve everyone gets the Reserves tab and Standings goes")
+    ony = V.Items("Onyxia's Lair")
+    check(#ony == 26, "the raid's loot list ships with the addon")
+    local _, why = V.Pick(resRaid, ony[4].id)
+    check(why ~= nil and why:find("selects you", 1, true) ~= nil, "nobody reserves before a Team Captain or above selects them")
+    assert(member.ns.Raids.SignUp(resRaid, "yes", "dps"))
+end)
+advance(5)
+run(gm, "reserve: select", function() assert(gm.ns.Raids.Pick(resRaid, MEMBER, true)) end)
+advance(5)
+run(member, "reserve: two picks", function()
+    local V = member.ns.Reserve
+    assert(V.Pick(resRaid, ony[4].id))
+    assert(V.Pick(resRaid, ony[4].id))
+    check(select(2, V.Pick(resRaid, ony[5].id)) == "You have both picks. Clear one first.", "two picks and no more")
+    check(select(2, V.Pick(resRaid, member.ns.Reserve.Items("Barrow Deeps")[1].id)) ~= nil, "an item from another raid can't be reserved")
+    assert(V.Clear(resRaid, 2))
+    assert(V.Pick(resRaid, ony[5].id))
+    clickText(member, "Reserves")
+end)
+advance(5)
+run(officer, "reserve: the board is public, hard reserves are optional", function()
+    local V = officer.ns.Reserve
+    local st = officer.ns.Reducer.State()
+    local rows = V.Board(st, st.raids[resRaid])
+    check(#rows == 2 and rows[1].guid == MEMBER and rows[2].guid == MEMBER, "everyone in the guild sees who reserved what")
+    assert(V.Hard(resRaid, ony[5].id, true))
+    st = officer.ns.Reducer.State()
+    rows = V.Board(st, st.raids[resRaid])
+    check(#rows == 2 and rows[2].hard == true and rows[2].guid == nil, "a hard-reserved item comes off the raiders' picks")
+    assert(V.Hard(resRaid, ony[5].id, false))
+    check(select(2, V.Drop(resRaid, MEMBER)) ~= nil, "the kit penalty by hand waits for the lock")
+    assert(V.Lock(resRaid))
+    check(V.Lock(resRaid) == nil, "locking twice does nothing")
+end)
+advance(5)
+run(member, "reserve: locked", function()
+    local V = member.ns.Reserve
+    local st = member.ns.Reducer.State()
+    check(st.locks[resRaid] ~= nil and st.locks[resRaid].by == officer.guid, "the lock reaches the raider")
+    check(select(2, V.Clear(resRaid, 1)) == "The reserves are locked.", "picks can't change after the lock")
+    local a, b, pen, locked = V.Picks(st, st.raids[resRaid], MEMBER)
+    local report = (st.kitChecks[member.ns.Time.RaidDay(member.ns.Now())] or {})[MEMBER]
+    local missing = report ~= nil and member.ns.Kit.Missing(report) ~= nil
+    check(a == ony[4].id and locked and pen == missing and b == (missing and 0 or ony[5].id),
+        "the raider holds the locked copy, less the second pick if their ready check showed no flask or food")
+    check(member.ns.Reserve.Assign(resRaid, ony[4].id, MEMBER, "res") == nil, "a raider can't record loot")
+    clickText(member, "Reserves")
+    pressEverything(member)
+    st = member.ns.Reducer.State()
+    local a2, b2 = V.Picks(st, st.raids[resRaid], MEMBER)
+    check(a2 == a and b2 == b, "and clicking around a locked list changes nothing")
+end)
+run(officer, "reserve: record the loot", function()
+    local V = officer.ns.Reserve
+    assert(V.Assign(resRaid, ony[4].id, MEMBER, "res"))
+    assert(V.Assign(resRaid, "Scale of Onyxia", nil, "bank"))
+    check(V.Assign(resRaid, ony[6].id, nil, "need") == nil, "Need and Greed need a winner")
+    local st0 = officer.ns.Reducer.State()
+    if not st0.locks[resRaid].p[MEMBER].x then assert(V.Drop(resRaid, MEMBER)) end
+    check(select(2, V.Drop(resRaid, MEMBER)) == "Their second pick is already gone.", "a second pick is only lost once")
+    local st = officer.ns.Reducer.State()
+    local rows = V.Board(st, st.raids[resRaid])
+    check(#rows == 1 and rows[1].won and rows[1].left == 0, "the winner is marked, and the lost second pick is off the list")
+    clickText(officer, "Reserves")
+    pressEverything(officer)
+end)
+advance(5)
+run(member, "reserve: history", function()
+    local st = member.ns.Reducer.State()
+    local mine = member.ns.Loot.For(st, member.ns.Loot.Entries(st), MEMBER)
+    local found = false
+    for _, e in ipairs(mine) do if e.name == ony[4].n and e.how == "res" then found = true end end
+    check(found, "what a raider was assigned shows in their loot history")
+    clickText(member, "Raid & Loot")
+    pressEverything(member)
+end)
+run(gm, "reserve: the leader's screens", function()
+    clickText(gm, "Reserves")
+    pressEverything(gm)
+    clickText(gm, "Raid & Loot")
+    pressEverything(gm)
+    clickText(gm, "Settings")
+end)
+advance(5)
+run(gm, "loot system: back to DKP keeps the history", function()
+    if gm.ns.Reserve.On() then assert(gm.ns.Reserve.SetMode("dkp")) end
+    local st = gm.ns.Reducer.State()
+    local n = 0
+    for _, e in ipairs(gm.ns.Loot.Entries(st)) do if e.how then n = n + 1 end end
+    check(n >= 1, "switching back to DKP deletes nothing")
+    gm.ns.UI.Refresh()
+    check(tabShown(gm, "Standings") and not tabShown(gm, "Reserves"), "and the tabs follow the choice")
+end)
+advance(5)
+
+---------------------------------------------------------------------------
 local unknown = {}
 for k in pairs(unknownGlobals) do unknown[#unknown + 1] = k end
 table.sort(unknown)

@@ -1,0 +1,639 @@
+-- Blind Tiger: the Reserve loot system (soft reserves).
+-- The House picks DKP or Reserve for the guild in Settings. Under Reserve:
+--   * anyone signs up; a Team Captain or above selects who goes (Raids tab);
+--   * each selected raider reserves two items off the raid's loot list, or
+--     the same item twice for two rolls. Everyone in the guild sees the picks;
+--   * a raid leader may hold items out (hard reserve). Nobody has to;
+--   * before the raid goes in, the raid leader locks the list. The lock
+--     carries the whole list, so every raider holds the same copy inside the
+--     raid, where addons can't talk to each other;
+--   * a raider without a flask or food at the ready check loses their second pick;
+--   * rolls are called by the raid leader, out loud. Blind Tiger doesn't read
+--     rolls or hand out loot: the raid leader does, then records who got what.
+-- The loot list is facts from a public guide (Modules/RaidLoot.lua).
+local _, ns = ...
+local V = {}
+ns.Reserve = V
+
+local Log, Red, RBAC, U = ns.Log, ns.Reducer, ns.RBAC, ns.U
+local Data = ns.RaidLoot
+local date = date or os.date   -- WoW global; os.date in tests
+
+V.HOW = { res = "Reserve", hard = "Hard reserve", need = "Need", greed = "Greed", bank = "Guild bank" }
+
+---------------------------------------------------------------------------
+-- Pure logic
+---------------------------------------------------------------------------
+function V.Mode(st) return st and st.lootMode or "dkp" end
+function V.On() return V.Mode(Red.State()) == "reserve" end
+
+function V.Item(id) return id and Data.items[id] or nil end
+function V.ItemName(id)
+    local it = V.Item(id)
+    return it and it.n or nil
+end
+
+-- The loot list for a raid, optionally one boss and a search. -> items
+function V.Items(raid, boss, filter)
+    local r = Data.raids[raid]
+    local out = {}
+    if not r then return out end
+    filter = filter and filter ~= "" and filter:lower() or nil
+    for _, it in ipairs(r.items) do
+        local keep = true
+        if boss then
+            keep = false
+            for _, b in ipairs(it.b) do if b == boss then keep = true end end
+        end
+        if keep and filter then
+            keep = it.n:lower():find(filter, 1, true) ~= nil or it.t:lower():find(filter, 1, true) ~= nil
+        end
+        if keep then out[#out + 1] = it end
+    end
+    return out
+end
+
+function V.Bosses(raid)
+    local r = Data.raids[raid]
+    return r and r.bosses or {}
+end
+
+function V.BossText(it)
+    local names = Data.raids[it.raid].bosses
+    if #it.b > 3 then return "Many bosses" end
+    local out = {}
+    for _, b in ipairs(it.b) do out[#out + 1] = names[b] end
+    return table.concat(out, ", ")
+end
+
+-- May this item be reserved for this raid? Pure.
+function V.ItemOK(st, r, item)
+    local it = V.Item(item)
+    if not it or not r or it.raid ~= r.raid then return false end
+    return not (st.hard[r.id] and st.hard[r.id][item])
+end
+
+-- Two picks, first slot filled first. An item that can't be reserved is dropped.
+local function tidy(st, r, a, b)
+    if a ~= 0 and not V.ItemOK(st, r, a) then a = 0 end
+    if b ~= 0 and not V.ItemOK(st, r, b) then b = 0 end
+    if a == 0 then a, b = b, 0 end
+    return a, b
+end
+
+-- A raider's picks: from the locked list once there is one. -> a, b, kit penalty, locked
+function V.Picks(st, r, guid)
+    local lock = st.locks[r.id]
+    if lock then
+        local row = lock.p[guid]
+        if not row then return 0, 0, false, true end
+        return row.a, row.b, row.x, true
+    end
+    local mine = st.reserves[r.id] and st.reserves[r.id][guid]
+    if not mine or not ns.Raids.IsPicked(r, guid) then return 0, 0, false, false end
+    local a, b = tidy(st, r, mine.a, mine.b)
+    return a, b, false, false
+end
+
+-- May this player change their picks? Pure. -> true, or nil and why
+function V.CanReserve(st, r, guid, now)
+    if V.Mode(st) ~= "reserve" then return nil, "The guild's loot system is DKP, not Reserve." end
+    if not r or r.cancelled then return nil, "That raid is gone." end
+    if r.at < now - 6 * 3600 then return nil, "That raid is over." end
+    if not Data.raids[r.raid] then return nil, "There is no loot list for that raid." end
+    if st.locks[r.id] then return nil, "The reserves are locked." end
+    if not ns.Raids.IsPicked(r, guid) then return nil, "Sign up on the Raids tab. Once a Team Captain or above selects you, you can reserve." end
+    return true
+end
+
+-- The list the raid leader locks: every selected raider, their picks, and
+-- the kit penalty for anyone whose ready check that day showed no flask or
+-- no food. kitMissing(guid) -> true when their report shows something missing.
+function V.Snapshot(st, r, kitMissing)
+    local guids = {}
+    for guid in pairs(r.picked or {}) do
+        if ns.Raids.IsPicked(r, guid) then guids[#guids + 1] = guid end
+    end
+    table.sort(guids)
+    local rows = {}
+    for _, guid in ipairs(guids) do
+        local mine = st.reserves[r.id] and st.reserves[r.id][guid]
+        local a, b = tidy(st, r, mine and mine.a or 0, mine and mine.b or 0)
+        local x = kitMissing and kitMissing(guid) and 1 or 0
+        if x == 1 then b = 0 end
+        rows[#rows + 1] = { guid, a, b, x }
+    end
+    return rows
+end
+
+-- Who has already been given each item in this raid. -> [item][guid] = true
+function V.Won(st, ev)
+    local won = {}
+    for _, e in ipairs(st.loot) do
+        local d = e.d
+        if d.ev == ev and d.li and d.to then
+            won[d.li] = won[d.li] or {}
+            won[d.li][d.to] = true
+        end
+    end
+    return won
+end
+
+-- The reserve list, in loot-list order. One row per item and raider:
+--   { id, item, guid, rolls, won, first, left }   first = the item's first row
+--   left = raiders still in line for that item (a winner is out for a second copy)
+-- Hard-reserved items come as one row with hard = true.
+function V.Board(st, r)
+    local by, order = {}, {}
+    local function add(item, guid)
+        local t = by[item]
+        if not t then
+            t = {}
+            by[item] = t
+        end
+        t[guid] = (t[guid] or 0) + 1
+    end
+    local lock = st.locks[r.id]
+    if lock then
+        for guid, row in pairs(lock.p) do
+            if row.a ~= 0 then add(row.a, guid) end
+            if row.b ~= 0 then add(row.b, guid) end
+        end
+    else
+        for guid in pairs(st.reserves[r.id] or {}) do
+            local a, b = V.Picks(st, r, guid)
+            if a ~= 0 then add(a, guid) end
+            if b ~= 0 then add(b, guid) end
+        end
+    end
+    for item in pairs(st.hard[r.id] or {}) do
+        if V.Item(item) then by[item] = by[item] or {} end
+    end
+    for item in pairs(by) do order[#order + 1] = item end
+    table.sort(order, function(x, y)
+        local ix, iy = V.Item(x), V.Item(y)
+        if ix and iy and ix.raid == iy.raid then return ix.i < iy.i end
+        return x < y
+    end)
+    local won, rows = V.Won(st, r.id), {}
+    for _, item in ipairs(order) do
+        local hard = (st.hard[r.id] and st.hard[r.id][item]) or false
+        local guids = {}
+        for guid in pairs(by[item]) do guids[#guids + 1] = guid end
+        table.sort(guids)
+        local left = 0
+        for _, guid in ipairs(guids) do
+            if not (won[item] and won[item][guid]) then left = left + 1 end
+        end
+        if hard or #guids == 0 then
+            rows[#rows + 1] = { id = item .. ":", item = item, hard = true, first = true, left = 0 }
+        else
+            for i, guid in ipairs(guids) do
+                rows[#rows + 1] = { id = item .. ":" .. guid, item = item, guid = guid, rolls = by[item][guid],
+                    won = (won[item] and won[item][guid]) or false, first = i == 1, left = left }
+            end
+        end
+    end
+    return rows
+end
+
+-- How many raiders reserved each item. -> [item] = count
+function V.Counts(st, r)
+    local n = {}
+    for _, row in ipairs(V.Board(st, r)) do
+        if row.guid then n[row.item] = (n[row.item] or 0) + 1 end
+    end
+    return n
+end
+
+-- Raids that can take reserves now: not cancelled, not over, with a loot list. Soonest first.
+function V.Raids(st, now)
+    local out = {}
+    for _, r in pairs(st and st.raids or {}) do
+        if not r.cancelled and r.at >= now - 6 * 3600 and Data.raids[r.raid] then out[#out + 1] = r end
+    end
+    table.sort(out, function(x, y)
+        if x.at ~= y.at then return x.at < y.at end
+        return x.id < y.id
+    end)
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Actions
+---------------------------------------------------------------------------
+function V.SetMode(mode)
+    if not RBAC.ICan("lootmode") then return nil, "Only the Guild Master can change the loot system." end
+    if not Log.LOOT_MODES[mode] then return nil, "Pick DKP or Reserve." end
+    if V.Mode(Red.State()) == mode then return nil, "That's already the guild's loot system." end
+    return Log.New("LOOT_MODE", { mode = mode })
+end
+
+local function raidOf(ev)
+    local st = Red.State()
+    return st, st and st.raids[ev]
+end
+
+-- Put an item in my first free pick. The same item twice is two rolls.
+function V.Pick(ev, item)
+    local st, r = raidOf(ev)
+    if not st then return nil, "No guild data yet." end
+    local ok, why = V.CanReserve(st, r, ns.MyGUID(), ns.Now())
+    if not ok then return nil, why end
+    if st.hard[ev] and st.hard[ev][item] then return nil, "The raid leaders hold that item out (hard reserve)." end
+    if not V.ItemOK(st, r, item) then return nil, "That item isn't on this raid's loot list." end
+    local a, b = V.Picks(st, r, ns.MyGUID())
+    if a == 0 then a = item elseif b == 0 then b = item else return nil, "You have both picks. Clear one first." end
+    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+end
+
+function V.Clear(ev, slot)
+    local st, r = raidOf(ev)
+    if not st then return nil, "No guild data yet." end
+    local ok, why = V.CanReserve(st, r, ns.MyGUID(), ns.Now())
+    if not ok then return nil, why end
+    local a, b = V.Picks(st, r, ns.MyGUID())
+    if slot == 1 then a, b = b, 0 else b = 0 end
+    local mine = st.reserves[ev] and st.reserves[ev][ns.MyGUID()]
+    if mine and mine.a == a and mine.b == b then return nil, "That pick is already empty." end
+    if not mine and a == 0 then return nil, "That pick is already empty." end
+    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+end
+
+local function leader(st, r)
+    if not RBAC.ICan("schedule") then return nil, "Only Team Captains and above run the reserves." end
+    if not st then return nil, "No guild data yet." end
+    if V.Mode(st) ~= "reserve" then return nil, "The guild's loot system is DKP, not Reserve." end
+    if not r or r.cancelled then return nil, "Pick a raid first." end
+    return true
+end
+
+function V.Hard(ev, item, on)
+    local st, r = raidOf(ev)
+    local ok, why = leader(st, r)
+    if not ok then return nil, why end
+    local it = V.Item(item)
+    if not it or it.raid ~= r.raid then return nil, "Pick an item on this raid's loot list first." end
+    if st.locks[ev] then return nil, "The reserves are locked. Unlock them to change hard reserves." end
+    local now = (st.hard[ev] and st.hard[ev][item]) or false
+    if now == (on and true or false) then return nil, "Nothing changed." end
+    return Log.New("RESERVE_HARD", { ev = ev, item = item, on = on and true or false })
+end
+
+function V.Lock(ev)
+    local st, r = raidOf(ev)
+    local ok, why = leader(st, r)
+    if not ok then return nil, why end
+    if st.locks[ev] then return nil, "The reserves are already locked." end
+    local checks = st.kitChecks[ns.Time.RaidDay(ns.Now())] or {}
+    local rows = V.Snapshot(st, r, function(guid)
+        return checks[guid] ~= nil and ns.Kit ~= nil and ns.Kit.Missing(checks[guid]) ~= nil
+    end)
+    if #rows == 0 then return nil, "Nobody is selected for this raid yet (Raids tab)." end
+    return Log.New("RESERVE_LOCK", { ev = ev, on = true, p = rows })
+end
+
+function V.Unlock(ev)
+    local st, r = raidOf(ev)
+    local ok, why = leader(st, r)
+    if not ok then return nil, why end
+    if not st.locks[ev] then return nil, "The reserves aren't locked." end
+    return Log.New("RESERVE_LOCK", { ev = ev, on = false })
+end
+
+-- After the lock: this raider has no full kit, so their second pick goes.
+function V.Drop(ev, guid)
+    local st, r = raidOf(ev)
+    local ok, why = leader(st, r)
+    if not ok then return nil, why end
+    local lock = st.locks[ev]
+    if not lock then return nil, "Lock the reserves first. Before the lock, a missing kit at the ready check counts on its own." end
+    local row = lock.p[guid]
+    if not row then return nil, "They aren't on the locked list." end
+    if row.x then return nil, "Their second pick is already gone." end
+    return Log.New("RESERVE_DROP", { ev = ev, who = guid })
+end
+
+-- Write down who got an item. item = a loot-list number, or a typed name.
+-- guid = nil sends it to the guild bank.
+function V.Assign(ev, item, guid, how)
+    local st, r = raidOf(ev)
+    local ok, why = leader(st, r)
+    if not ok then return nil, why end
+    if not Log.LOOT_HOW[how] then return nil, "Pick how it was won." end
+    if not guid and how ~= "bank" then return nil, "Pick who got it." end
+    local d = { ev = ev, to = guid, how = how }
+    if type(item) == "number" then
+        if not V.Item(item) then return nil, "Pick an item first." end
+        d.li = item
+    else
+        item = tostring(item or ""):match("^%s*(.-)%s*$")
+        if item == "" then return nil, "Pick an item on the list, or type its name." end
+        d.n = item:sub(1, 60)
+    end
+    return Log.New("LOOT", d)
+end
+
+-- Take back the last loot record I wrote.
+function V.UndoMine()
+    if not RBAC.ICan("schedule") then return nil, "Only Team Captains and above record loot." end
+    local st = Red.State()
+    local me, best = ns.MyGUID(), nil
+    for _, e in ipairs(st and st.loot or {}) do
+        if e.a == me then best = e end
+    end
+    if not best then return nil, "Nothing of yours to undo." end
+    return Log.New("LOOT_UNDO", { target = best.id })
+end
+
+---------------------------------------------------------------------------
+-- Reserves tab (shown while the guild's loot system is Reserve)
+---------------------------------------------------------------------------
+local W = ns.W
+local selected, boss, filter = nil, nil, ""
+
+local function nameOf(guid)
+    local st = Red.State()
+    return ns.NameForGUID(guid) or (st and st.members[guid] and st.members[guid].name) or "?"
+end
+
+local function pickText(st, r, guid)
+    local a, b, x = V.Picks(st, r, guid)
+    local function one(id) return id ~= 0 and U.Safe(V.ItemName(id) or "?", 60) or "|cff808080empty|r" end
+    if a ~= 0 and a == b then return one(a) .. " |cffffd100(two rolls)|r", a, b, x end
+    return "1. " .. one(a) .. "    2. " .. (x and "|cffff6040lost: no full kit|r" or one(b)), a, b, x
+end
+
+ns.UI.AddTab("reserve", "Reserves", "view", function(p)
+    p.raidBtn = W.Button(p, "", 250, 22, function()
+        local st = Red.State()
+        local list = V.Raids(st, ns.Now())
+        local at = 0
+        for i, r in ipairs(list) do if r.id == selected then at = i end end
+        local nxt = list[at % math.max(#list, 1) + 1]
+        selected, boss = nxt and nxt.id or nil, nil
+        ns.UI.Refresh()
+    end)
+    p.raidBtn:SetPoint("TOPLEFT", 0, 0)
+    p.status = W.Text(p, "", "GameFontHighlightSmall")
+    p.status:SetPoint("TOPLEFT", 260, -5)
+    p.status:SetPoint("RIGHT", -4, 0)
+    p.status:SetWordWrap(false)
+    p.mine = W.Text(p, "", "GameFontHighlightSmall")
+    p.mine:SetPoint("TOPLEFT", 0, -32)
+    p.mine:SetWidth(540)
+    p.mine:SetWordWrap(false)
+    p.clear = {}
+    for slot = 1, 2 do
+        local b = W.Button(p, "Clear " .. slot, 64, 20, function()
+            if selected then ns.UI.Try("Pick " .. slot .. " cleared.", V.Clear, selected, slot) end
+        end)
+        b:SetPoint("TOPRIGHT", -4 - (2 - slot) * 68, -28)
+        p.clear[slot] = b
+    end
+
+    -- Left: the raid's loot list. A click reserves the item.
+    p.bossBtn = W.Button(p, "All bosses", 190, 20, function()
+        local st = Red.State()
+        local r = st and selected and st.raids[selected]
+        local n = r and #V.Bosses(r.raid) or 0
+        boss = (boss or 0) + 1
+        if boss > n then boss = nil end
+        ns.UI.Refresh()
+    end)
+    p.bossBtn:SetPoint("TOPLEFT", 0, -58)
+    p.search = W.Edit(p, 130, 30)
+    p.search:SetPoint("TOPLEFT", 196, -58)
+    p.search:SetScript("OnTextChanged", function(self)
+        filter = (self:GetText() or ""):lower()
+        ns.UI.Refresh()
+    end)
+    p.items = W.List(p, 330, 200, 18, function(row, it)
+        p.items.Col(row, 1, 4, 180):SetText(U.Safe(it.n, 60))
+        p.items.Col(row, 2, 188, 106):SetText("|cff909090" .. U.Safe(it.t, 30) .. "|r")
+        p.items.Col(row, 3, 296, 30, "RIGHT"):SetText(it.hard and "|cffff6040HR|r" or (it.count and it.count > 0 and it.count or ""))
+        row:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
+            GameTooltip:AddLine(U.Safe(it.n, 60))
+            if it.t ~= "" then GameTooltip:AddLine(U.Safe(it.t, 40), 0.8, 0.8, 0.8) end
+            GameTooltip:AddLine("Drops from: " .. U.Safe(V.BossText(it), 120), 0.8, 0.8, 0.8, true)
+            if it.hard then
+                GameTooltip:AddLine("Held out by the raid leaders (hard reserve).", 1, 0.4, 0.25)
+            else
+                GameTooltip:AddLine("Click to reserve it. Click twice for two rolls on it.", 1, 0.82, 0)
+            end
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave", GameTooltip_Hide)
+    end, function(it)
+        if not (it and selected) then return end
+        -- A raid leader with the tools open is picking an item to work on, not reserving.
+        if p.fold.open and RBAC.ICan("schedule") then ns.UI.Refresh() return end
+        ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id)
+    end)
+    p.items.key = "id"
+
+    -- Right: the reserve list everyone sees.
+    p.boardHead = W.Text(p, "", "GameFontNormalSmall")
+    p.boardHead:SetPoint("TOPLEFT", 350, -62)
+    p.boardHead:SetPoint("RIGHT", -4, 0)
+    p.boardHead:SetWordWrap(false)
+    p.board = W.List(p, 340, 200, 18, function(row, e)
+        local it = V.Item(e.item)
+        p.board.Col(row, 1, 4, 170):SetText(e.first and U.Safe(it and it.n or "?", 60) or "")
+        if e.hard then
+            p.board.Col(row, 2, 178, 110):SetText("|cffff6040Hard reserve|r")
+            p.board.Col(row, 3, 290, 50):SetText("")
+            return
+        end
+        p.board.Col(row, 2, 178, 110):SetText(U.Safe(nameOf(e.guid), 40) .. (e.rolls > 1 and " |cffffd100x2|r" or ""))
+        p.board.Col(row, 3, 290, 50):SetText(e.won and "|cff40ff40got it|r" or "")
+    end, function() ns.UI.Refresh() end)
+    p.board.key = "id"
+    p.empty = W.Text(p, "", "GameFontHighlightSmall")
+    p.empty:SetPoint("TOPLEFT", 354, -88)
+    p.empty:SetWidth(330)
+
+    -- Raid leader tools (Team Captain and above) fold away at the bottom.
+    function p.place()
+        local can = RBAC.ICan("schedule")
+        p.fold:SetShown(can)
+        p.fold:ClearAllPoints()
+        p.fold:SetPoint("BOTTOMLEFT", 0, can and (p.fold:Height() - 22) or 0)
+        local below = can and (p.fold:Height() + 8) or 0
+        p.items:Stretch(0, -84, nil, below)
+        p.board:Stretch(350, -84, nil, below)
+    end
+    p.fold = W.Accordion(p, "Raid leader: lock the list and record loot", 700, 112, "reserveLeader", function() p.place(); ns.UI.Refresh() end)
+    local s = CreateFrame("Frame", nil, p.fold.body)
+    s:SetPoint("TOPLEFT", 0, 0)
+    s:SetSize(700, 112)
+    p.tools = s
+    s.lock = W.Button(s, "Lock reserves", 130, 22)
+    s.lock:SetPoint("TOPLEFT", 0, -2)
+    s.lock:SetScript("OnClick", ns.UI.Confirm(s.lock, function()
+        if not selected then return end
+        local st = Red.State()
+        if st and st.locks[selected] then
+            ns.UI.Try("Reserves unlocked. Raiders can change their picks again.", V.Unlock, selected)
+        elseif ns.UI.Try("Reserves locked. Have every raider open Reserves and see LOCKED before going in.", V.Lock, selected) then
+            local r = Red.State().raids[selected]
+            if not ns.mock and IsInGroup and IsInGroup() and SendChatMessage then
+                SendChatMessage(("Blind Tiger: reserves for %s are LOCKED. Open the Reserves tab and check you see LOCKED before you zone in."):format(r.title),
+                    IsInRaid() and "RAID" or "PARTY")
+            end
+        end
+    end))
+    s.hard = W.Button(s, "Hard reserve item", 150, 22, function()
+        local it = p.items.selected
+        if not (selected and it) then ns.UI.Say("Click an item in the loot list first.") return end
+        local st = Red.State()
+        local on = not (st.hard[selected] and st.hard[selected][it.id])
+        ns.UI.Try(on and (U.Safe(it.n, 60) .. " is held out of the reserves.") or (U.Safe(it.n, 60) .. " can be reserved again."),
+            V.Hard, selected, it.id, on)
+    end)
+    s.hard:SetPoint("TOPLEFT", 136, -2)
+    s.drop = W.Button(s, "No full kit: drop 2nd pick", 190, 22, function()
+        local e = p.board.selected
+        if not (selected and e and e.guid) then ns.UI.Say("Click the raider in the reserve list first.") return end
+        ns.UI.Try(U.Safe(nameOf(e.guid), 40) .. " lost their second pick.", V.Drop, selected, e.guid)
+    end)
+    s.drop:SetPoint("TOPLEFT", 292, -2)
+    s.undo = W.Button(s, "Undo my last loot record", 180, 22, function()
+        ns.UI.Try("Your last loot record was taken back.", V.UndoMine)
+    end)
+    s.undo:SetPoint("TOPLEFT", 488, -2)
+
+    s.what = W.Text(s, "", "GameFontHighlightSmall")
+    s.what:SetPoint("TOPLEFT", 0, -34)
+    s.what:SetWidth(690)
+    s.what:SetWordWrap(false)
+    s.res = W.Button(s, "Assigned: reserve winner", 190, 22, function()
+        local e = p.board.selected
+        if not (selected and e and e.guid) then ns.UI.Say("Click the winner's row in the reserve list first.") return end
+        ns.UI.Try(("%s recorded for %s."):format(U.Safe(V.ItemName(e.item) or "?", 60), U.Safe(nameOf(e.guid), 40)),
+            V.Assign, selected, e.item, e.guid, "res")
+    end, "accent")
+    s.res:SetPoint("TOPLEFT", 0, -56)
+    W.Text(s, "Not reserved: item", "GameFontHighlightSmall"):SetPoint("TOPLEFT", 0, -90)
+    s.item = W.Edit(s, 170, 60)
+    s.item:SetPoint("TOPLEFT", 104, -86)
+    W.Text(s, "to", "GameFontHighlightSmall"):SetPoint("TOPLEFT", 282, -90)
+    s.who = W.Edit(s, 110, 40)
+    s.who:SetPoint("TOPLEFT", 298, -86)
+    local function other(how)
+        return function()
+            if not selected then return end
+            local typed = (s.item:GetText() or ""):match("^%s*(.-)%s*$")
+            local it = p.items.selected
+            local item = typed ~= "" and typed or (it and it.id)
+            if typed ~= "" then
+                -- A typed name that is on the list is recorded as the list's item.
+                local st = Red.State()
+                for _, row in ipairs(V.Items(st.raids[selected] and st.raids[selected].raid or "")) do
+                    if row.n:lower() == typed:lower() then item = row.id end
+                end
+            end
+            local guid
+            if how ~= "bank" then
+                local name = (s.who:GetText() or ""):match("^%s*(.-)%s*$")
+                guid = name ~= "" and ns.GUIDForName(name) or nil
+                if not guid then ns.UI.Say(name == "" and "Type who got it." or ("Not in the guild roster: " .. U.Safe(name, 40))) return end
+            end
+            if ns.UI.Try("Loot recorded: " .. V.HOW[how] .. ".", V.Assign, selected, item, guid, how) then
+                s.item:SetText("")
+                s.who:SetText("")
+            end
+        end
+    end
+    s.need = W.Button(s, "Need", 70, 22, other("need"))
+    s.need:SetPoint("TOPLEFT", 418, -86)
+    s.greed = W.Button(s, "Greed", 70, 22, other("greed"))
+    s.greed:SetPoint("TOPLEFT", 492, -86)
+    s.bank = W.Button(s, "Guild bank", 90, 22, other("bank"))
+    s.bank:SetPoint("TOPLEFT", 566, -86)
+    p.place()
+end, function(p)
+    local st = Red.State()
+    if not st then return end
+    local list = V.Raids(st, ns.Now())
+    local r
+    for _, x in ipairs(list) do if x.id == selected then r = x end end
+    r = r or list[1]
+    selected = r and r.id or nil
+    p.place()
+    local can = RBAC.ICan("schedule")
+    for _, b in ipairs(p.clear) do b:SetShown(false) end
+    if not r then
+        p.raidBtn:SetText("No raid scheduled")
+        p.status:SetText("A Team Captain or above schedules raids on the Raids tab.")
+        p.mine:SetText("")
+        p.bossBtn:SetText("All bosses")
+        p.boardHead:SetText("")
+        p.empty:SetText("")
+        p.items:SetItems({})
+        p.board:SetItems({})
+        return
+    end
+    local me = ns.MyGUID()
+    local lock = st.locks[r.id]
+    p.raidBtn:SetText(U.Safe(r.title, 24) .. ", " .. date("%b %d", r.at) .. (#list > 1 and "  >" or ""))
+    p.status:SetText(lock and ("|cffff6040LOCKED|r by %s, %s. This is the list the raid leader rolls from."):format(
+            U.Safe(nameOf(lock.by), 30), date("%b %d %I:%M %p", lock.t))
+        or "|cff40ff40Open|r. Two picks each. The raid leader locks the list before the raid goes in.")
+    local okToPick, why = V.CanReserve(st, r, me, ns.Now())
+    local text, a, b = pickText(st, r, me)
+    if ns.Raids.IsPicked(r, me) or (lock and lock.p[me]) then
+        p.mine:SetText("Your picks:  " .. text)
+    else
+        p.mine:SetText(why or "")
+    end
+    p.clear[1]:SetShown(okToPick and a ~= 0 or false)
+    p.clear[2]:SetShown(okToPick and b ~= 0 or false)
+
+    local names = V.Bosses(r.raid)
+    if boss and boss > #names then boss = nil end
+    p.bossBtn:SetText(boss and U.Safe(names[boss], 28) or "All bosses  >")
+    local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
+    for _, it in ipairs(V.Items(r.raid, boss, filter)) do
+        rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false }
+    end
+    p.items:SetItems(rows)
+
+    local board = V.Board(st, r)
+    local people = {}
+    for _, e in ipairs(board) do if e.guid then people[e.guid] = true end end
+    local n = 0
+    for _ in pairs(people) do n = n + 1 end
+    p.boardHead:SetText(("Reserve list%s: %d raiders with picks"):format(lock and " (locked)" or "", n))
+    p.board:SetItems(board)
+    p.empty:SetShown(#board == 0)
+    p.empty:SetText("No reserves yet. Selected raiders click an item on the left.")
+
+    if can then
+        local s = p.tools
+        s.lock:SetText(lock and "Unlock reserves" or "Lock reserves")
+        local it, e = p.items.selected, p.board.selected
+        s.hard:SetText(it and hard[it.id] and "Lift hard reserve" or "Hard reserve item")
+        s.hard:SetEnabled(not lock)
+        s.drop:SetEnabled(lock ~= nil)
+        local line
+        if e and e.guid then
+            line = ("Selected: %s for %s. %d still in line for it."):format(U.Safe(V.ItemName(e.item) or "?", 60), U.Safe(nameOf(e.guid), 40), e.left)
+        elseif it then
+            line = "Selected item: " .. U.Safe(it.n, 60) .. ". Type who got it below, or leave the name empty for the guild bank."
+        else
+            line = "Click a winner in the reserve list, or an item in the loot list, then record it. Fold these tools to reserve for yourself."
+        end
+        s.what:SetText(line)
+    end
+end)
+
+-- Room for the two lists, plus the leader tools when they are open.
+ns.UI.Need("reserve", function(p)
+    return 84 + 150 + (RBAC.ICan("schedule") and (p.fold:Height() + 8) or 0)
+end)
+if ns.UI.When then
+    ns.UI.When("reserve", V.On)
+    ns.UI.When("standings", function() return not V.On() end)
+end

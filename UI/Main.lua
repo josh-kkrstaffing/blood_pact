@@ -14,7 +14,7 @@ local frame, roleText, statusText, activeKey
 -- to the raid, run it and hand out loot, then see where everyone stands.
 -- Problems between players (Tickets) and the guild's rules come last. A tab
 -- the player's rank can't use is skipped.
-local TAB_ORDER = { recruit = 1, roster = 2, profs = 3, bis = 4, kit = 5, raids = 6, caller = 7, summon = 8, raid = 9, standings = 10, tickets = 11, settings = 12 }
+local TAB_ORDER = { recruit = 1, roster = 2, profs = 3, bis = 4, kit = 5, raids = 6, reserve = 6.5, caller = 7, summon = 8, raid = 9, standings = 10, tickets = 11, settings = 12 }
 UI.TAB_ORDER = TAB_ORDER
 
 function UI.AddTab(key, label, action, build, refresh)
@@ -23,7 +23,13 @@ function UI.AddTab(key, label, action, build, refresh)
     table.sort(order, function(a, b) return (TAB_ORDER[a] or 99) < (TAB_ORDER[b] or 99) end)
 end
 
-local function allowed(tab) return RBAC.ICan(tab.action) end
+-- A tab may also depend on how the guild is set up (UI.When): Standings is
+-- for DKP guilds, Reserves for guilds on the Reserve loot system.
+function UI.When(key, fn)
+    if tabs[key] then tabs[key].when = fn end
+end
+
+local function allowed(tab) return RBAC.ICan(tab.action) and (not tab.when or tab.when()) end
 
 function UI.Say(msg)
     ns.Print(msg)
@@ -530,9 +536,11 @@ UI.AddTab("raid", "Raid & Loot", "view", function(p)
     p.charge:SetPoint("BOTTOMLEFT", 340, 0)
 end, function(p)
     local st = ns.Reducer.State()
-    local can = RBAC.ICan("award")
-    if not can then raidView = "history" end
-    local history = raidView == "history"
+    -- Awarding and charging are DKP. Under the Reserve loot system this tab is
+    -- the loot history, and loot is recorded on the Reserves tab.
+    local reserve = ns.Reserve and ns.Reserve.On()
+    local can = RBAC.ICan("award") and not reserve
+    local history = raidView == "history" or not can
     p.workBtn:SetShown(can)
     p.histBtn:SetShown(can)
     p.workBtn:SetEnabled(history)
@@ -547,7 +555,8 @@ end, function(p)
         p.history:SetItems(rows)
         p.histCount:SetText(shown == #all and (#all .. (#all == 1 and " item" or " items")) or (shown .. " of " .. #all .. " items"))
         p.histEmpty:SetShown(#all == 0)
-        p.histEmpty:SetText("No loot recorded yet. It shows here when an officer charges DKP for an item.")
+        p.histEmpty:SetText(reserve and "No loot recorded yet. It shows here when the raid leader records who got an item on the Reserves tab."
+            or "No loot recorded yet. It shows here when an officer charges DKP for an item.")
         return
     end
     if not st then return end
@@ -575,7 +584,7 @@ end)
 -- The history is just a list. Awarding needs the left column down to the
 -- custom-award section, open or folded.
 UI.Need("raid", function(p)
-    if raidView == "history" or not RBAC.ICan("award") then return 150 end
+    if raidView == "history" or not RBAC.ICan("award") or (ns.Reserve and ns.Reserve.On()) then return 150 end
     return 30 + 194 + p.customFold:Height() + 6
 end)
 
@@ -593,6 +602,7 @@ if ChatFrameUtil and ChatFrameUtil.InsertLink then hooksecurefunc(ChatFrameUtil,
 ---------------------------------------------------------------------------
 -- Groups in the order the rules apply: earn, spend, decay, then who stays.
 local SETTING_GROUPS = {
+    { key = "loot", title = "Loot system: DKP or Reserve", rows = {}, extra = 96 },
     { key = "earn", title = "1. Earning DKP", rows = {
         { "onTime", "On-time bonus" }, { "fullRaid", "Full-raid bonus" },
         { "bossFarm", "Boss kill (farm)" }, { "bossProg", "Boss kill (progression)" } } },
@@ -663,6 +673,26 @@ UI.AddTab("settings", "Settings", "settings", function(p)
         for key, e in pairs(p.edits) do values[key] = e:GetText() end
         UI.Try("Settings saved and shared with the guild.", ns.DKP.SaveSettings, values)
     end, "accent")
+    -- One loot system for the whole guild. The tabs follow the choice.
+    local lb = p.lootFold.body
+    local lootHint = W.Text(lb, "Pick one for the whole guild. Everyone's Blind Tiger follows it once it syncs. Nothing is deleted when you switch: DKP balances and the loot history stay.", "GameFontDisableSmall")
+    lootHint:SetPoint("TOPLEFT", 4, -2)
+    lootHint:SetWidth(690)
+    p.modeChecks = {}
+    local MODES = {
+        { "dkp", "DKP: raiders earn points and pay a fixed price for loot (Standings, Raid & Loot)" },
+        { "reserve", "Reserve: each selected raider reserves two items before the raid (Reserves tab)" },
+    }
+    for i, m in ipairs(MODES) do
+        local c = W.Check(lb, m[2], function()
+            UI.Try("The guild's loot system is now " .. (m[1] == "dkp" and "DKP." or "Reserve."), ns.Reserve.SetMode, m[1])
+            UI.Refresh()
+        end)
+        c:SetPoint("TOPLEFT", 4, -14 - i * 24)
+        c.mode = m[1]
+        p.modeChecks[i] = c
+    end
+
     -- Decay touches every balance, so it takes two clicks.
     local db = p.decayFold.body
     p.armed = -10
@@ -760,6 +790,7 @@ end, function(p)
             date("%b %d, %Y", r.t), U.Safe(ns.NameForGUID(r.a) or "?", 40)) end
     end
     p.wipeLast:SetText(#parts > 0 and table.concat(parts, "  ") or "Nothing has been wiped yet.")
+    for _, c in ipairs(p.modeChecks) do c:SetChecked(ns.Reserve.Mode(st) == c.mode) end
     if p.chipLast then
         local last = st.chipGrantLog[#st.chipGrantLog]
         p.chipLast:SetText(last and ("Last gift: %s to %s on %s. %d so far."):format(ns.Chips.Text(last.amt),

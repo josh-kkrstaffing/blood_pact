@@ -13,6 +13,7 @@ local U = ns.U
 local date = date or os.date   -- WoW global; os.date in tests
 
 Loot.TIER = { bis = "BiS", major = "Major", minor = "Minor", off = "Off spec" }
+Loot.HOW = { res = "Reserve", hard = "Hard reserve", need = "Need", greed = "Greed", bank = "Guild bank" }
 local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
 
 ---------------------------------------------------------------------------
@@ -24,6 +25,12 @@ function Loot.Entries(st)
     for _, e in ipairs(st and st.history or {}) do
         if e.k == "SPEND" then
             out[#out + 1] = { id = e.id, to = e.d.from, item = e.d.item, amt = e.d.amt, tier = e.d.tier,
+                t = e.t, by = e.a, night = ns.Time.RaidDay(e.t) }
+        elseif e.k == "LOOT" then
+            -- The Reserve loot system: who an item was assigned to, and how.
+            -- No "to" means it went to the guild bank.
+            out[#out + 1] = { id = e.id, to = e.d.to, li = e.d.li, how = e.d.how,
+                name = (e.d.li and ns.Reserve and ns.Reserve.ItemName(e.d.li)) or e.d.n or "?",
                 t = e.t, by = e.a, night = ns.Time.RaidDay(e.t) }
         end
     end
@@ -59,8 +66,8 @@ function Loot.Nights(entries, filter, nameOf, itemNameOf)
     for _, e in ipairs(entries) do
         local keep = not filter or filter == ""
         if not keep then
-            local who = (nameOf(e.to) or ""):lower()
-            local what = (e.item and itemNameOf(e.item) or ""):lower()
+            local who = (e.to and nameOf(e.to) or "guild bank"):lower()
+            local what = (e.name or (e.item and itemNameOf(e.item)) or ""):lower()
             keep = who:find(filter, 1, true) ~= nil or what:find(filter, 1, true) ~= nil
         end
         if keep then
@@ -136,10 +143,14 @@ function Loot.Tooltip(owner, e)
             shown = pcall(GameTooltip.SetItemByID, GameTooltip, e.item)
         end
     end
-    if not shown then GameTooltip:AddLine(e.item and ("Item " .. e.item) or "Item not recorded") end
+    if not shown then GameTooltip:AddLine(e.name and U.Safe(e.name, 60) or (e.item and ("Item " .. e.item) or "Item not recorded")) end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(("%s, %s"):format(U.Safe(nameOf(e.to), 40), date("%b %d, %Y", e.t)), 1, 0.82, 0)
-    GameTooltip:AddLine(("%d DKP, %s. Charged by %s."):format(e.amt or 0, Loot.TIER[e.tier] or "?", U.Safe(nameOf(e.by), 40)), 0.8, 0.8, 0.8)
+    GameTooltip:AddLine(("%s, %s"):format(e.to and U.Safe(nameOf(e.to), 40) or "Guild bank", date("%b %d, %Y", e.t)), 1, 0.82, 0)
+    if e.how then
+        GameTooltip:AddLine(("%s. Recorded by %s."):format(Loot.HOW[e.how] or "?", U.Safe(nameOf(e.by), 40)), 0.8, 0.8, 0.8)
+    else
+        GameTooltip:AddLine(("%d DKP, %s. Charged by %s."):format(e.amt or 0, Loot.TIER[e.tier] or "?", U.Safe(nameOf(e.by), 40)), 0.8, 0.8, 0.8)
+    end
     if item and item.link then GameTooltip:AddLine("Shift-click to link it in chat.", 0.6, 0.6, 0.6) end
     GameTooltip:Show()
 end
@@ -180,29 +191,29 @@ function Loot.Render(list, row, e, wide)
         c2:SetText(e.count .. (e.count == 1 and " item" or " items"))
         c2:SetTextColor(W.C.muted[1], W.C.muted[2], W.C.muted[3])
         c3:SetText("")
-        if c4 then c4:SetText(e.total); c4:SetTextColor(W.C.muted[1], W.C.muted[2], W.C.muted[3]) end
+        if c4 then c4:SetText(e.total > 0 and e.total or ""); c4:SetTextColor(W.C.muted[1], W.C.muted[2], W.C.muted[3]) end
         if c5 then c5:SetText("") end
         return
     end
     local item = Loot.Item(e.item)
     row.icon:SetShown(item ~= nil and item.icon ~= nil)
     if item and item.icon then row.icon:SetTexture(item.icon) end
-    name:SetText(U.Safe(item and item.name or (e.item and ("Item " .. e.item) or "Item not recorded"), 60))
+    name:SetText(U.Safe((item and item.name) or e.name or (e.item and ("Item " .. e.item) or "Item not recorded"), 60))
     local q = item and item.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[item.quality]
     if q then name:SetTextColor(q.r, q.g, q.b) else name:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
     if wide then
-        c2:SetText(U.Safe(nameOf(e.to), 40))
-        local m = ns.roster.byGUID[e.to]
+        c2:SetText(e.to and U.Safe(nameOf(e.to), 40) or "Guild bank")
+        local m = e.to and ns.roster.byGUID[e.to]
         local cc = m and m.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
         if cc then c2:SetTextColor(cc.r, cc.g, cc.b) else c2:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3]) end
-        c3:SetText(Loot.TIER[e.tier] or "")
-        c4:SetText(e.amt or 0)
+        c3:SetText(Loot.TIER[e.tier] or Loot.HOW[e.how] or "")
+        c4:SetText(e.how and "" or (e.amt or 0))
         c4:SetTextColor(W.C.text[1], W.C.text[2], W.C.text[3])
         c5:SetText("by " .. U.Safe(nameOf(e.by), 30))
         c5:SetTextColor(W.C.muted[1], W.C.muted[2], W.C.muted[3])
     else
         c2:SetText(date("%b %d", e.t))
         c2:SetTextColor(W.C.muted[1], W.C.muted[2], W.C.muted[3])
-        c3:SetText(e.amt or 0)
+        c3:SetText(e.how and "" or (e.amt or 0))
     end
 end

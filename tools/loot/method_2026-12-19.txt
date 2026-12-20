@@ -1,0 +1,430 @@
+SOURCE=https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair
+UPDATED=2026-12-19|AUTHOR=Method|READ=2026-12-20
+## Hyjal Summit
+# Bandalar
+Dreamcaller's Visage|Mail Head
+Mantle of the Greatstag|Leather Shoulder
+Drape of the Black Thorn|Back
+Vest of the Lightless Sky|Leather Chest
+Ironoak Breastplate|Plate Chest
+Moonwake Bands|Cloth Wrist
+Stormroot Bindings|Mail Wrist
+Longwatch Handguards|Mail Hands
+Starbreaker Gauntlets|Mail Hands
+Wildkeeper's Cord|Leather Waist
+Belt of Fallen Kingdoms|Plate Waist
+Moonwoven Leggings|Cloth Legs
+Grovewalker Treads|Leather Feet
+Rootbreaker Boots|Plate Feet
+Votive Ring|Finger
+Seed of Eternity|Trinket
+Bandalar's Grasp|Fist Weapon One-Hand
+Dreampiercer|Polearm Two-Hand
+Eskhandar's Left Claw|Fist Weapon Off Hand
+Undying Leaf|
+# Ancient of Decay
+Hood of Twisted Renewal|Cloth Head
+Shawl of the Seventh Vision|Cloth Head
+Mask of Festering Madness|Leather Head
+Seed of Unreason|Neck
+Decayer's Drape|Back
+Robe of Withered Boughs|Cloth Chest
+Blightbark Hauberk|Mail Chest
+Dynastic Breastplate|Plate Chest
+Sporebloom Bracers|Leather Wrist
+Gloves of Unbound Thought|Leather Hands
+Grips of Fading Life|Plate Hands
+Cord of Ancient Burden|Leather Waist
+Rootbound Girdle|Plate Waist
+Valiant's Waistguard|Plate Waist
+Leggings of Forgotten Duty|Leather Legs
+Kaldorei Resistance Leggings|Mail Legs
+Thornrot Treads|Mail Feet
+Fallen Grove Sabatons|Plate Feet
+Wyr'raendor, the Rotcleaver|Two-Hand
+Bulwark of Lost Seasons|Shield
+Undying Leaf|
+# Time-Lost Battalion
+Greathelm of the Colossus|Plate Head
+Spritewing Mantle|Cloth Shoulder
+Pauldrons of Zin-Azshari|Plate Shoulder
+Astral Veil|Back
+Phantom Commander Cloak|Back
+Echoesworn Brigandine|Leather Chest
+Spiritbound Wristguards|Mail Wrist
+Vaelorian's Clutches|Leather Hands
+Belt of Endless Marches|Mail Waist
+Starcaller Cord|Mail Waist
+Girdle of Living Granite|Plate Waist
+Moonscribe Trousers|Cloth Legs
+Legguards of the Last Stand|Plate Legs
+Footwraps of the Fallen Watch|Cloth Feet
+Legionstriders|Mail Feet
+Astraea's Promise|Finger
+Basaltus' Seal|Finger
+Rumination|One-Hand
+Wraithfang Knives|Thrown
+Undying Leaf|
+# Sylvestris Dusksong
+Tempestwing Circlet|Cloth Head
+Roostkeeper's Visage|Leather Head
+Shockseed Amulet|Neck
+Skywarden Pendant|Neck
+Thundercrest Pauldrons|Plate Shoulder
+Cuirass of the Broken Oath|Mail Chest
+Aerieguard Breastplate|Plate Chest
+Kindred Bands|Mail Wrist
+Great-Horn Gauntlets|Plate Hands
+Huntmaster's Gauntlets|Plate Hands
+Belt of Restorative Gales|Cloth Waist
+Girdle of Soothing Winds|Mail Waist
+Dusksong Dungarees|Leather Legs
+Summitrider Footpads|Leather Feet
+Nighthunt Signet|Finger
+Eskhandar's Right Claw|Fist Weapon Main Hand
+Stormwraith's Talon|Fist Weapon One-Hand
+Featherstorm Longbow|Bow Ranged
+Libram of the Wild Sky|Libram Relic
+Undying Leaf|
+# Old Gloomlurker
+Helm of the Murkwatch|Mail Head
+Spaulders of Lost Paths|Leather Shoulder
+Patient Terror Pauldrons|Plate Shoulder
+Shroud of Bygone Thrones|Back
+Robe of Unseen Whispers|Cloth Chest
+Gloomhide Chestguard|Mail Chest
+Last Seer's Handwraps|Cloth Hands
+Mirewoven Mitts|Cloth Hands
+Thunderwake Handguards|Mail Hands
+Suffocating Gauntlets|Plate Hands
+Belt of Faded Steps|Mail Waist
+Girdle of the Drowned|Plate Waist
+Miststalker Leggings|Leather Legs
+Boots of Hidden Tracks|Leather Feet
+Gloomrunner's Ring|Finger
+Old Gloomlurker Eye|Trinket
+Dreadmire Hatchet|Axe One-Hand
+Wand of Forgotten Wails|Wand Ranged
+Undying Leaf|
+# Gharalis the Abyssal
+Helm of the Empty Vessel|Plate Head
+Gharalis' Nightmare|Neck
+Sunken Spaulders|Leather Shoulder
+Pauldrons of the Hollow God|Mail Shoulder
+Specterskin Bracers|Cloth Wrist
+Bands of the Abyss|Leather Wrist
+Dawnbloom Bracers|Plate Wrist
+Rothide Handguards|Leather Hands
+Soulwake Gauntlets|Mail Hands
+Cincture of Possession|Cloth Waist
+Stagspeaker Sash|Cloth Waist
+Leggings of Borrowed Flesh|Mail Legs
+Boots of Gentle Rain|Mail Feet
+Monolith Sabatons|Plate Feet
+Loop of Lingering Echoes|Finger
+Abysswalker Greathammer|Mace Two-Hand
+Halberd of Regret|Polearm Two-Hand
+Totem of The Undergrove|Totem Relic
+Undying Leaf|
+# Kathris the Haunted
+Corrupted Pauldrons of the Harbinger|Shoulder Tier Token
+Corrupted Pauldrons of the Sentinel|Shoulder Tier Token
+Corrupted Pauldrons of the Warden|Shoulder Tier Token
+Phantomspeaker Mask|Mail Head
+Whisperchain Amulet|Neck
+Tunic of the Restless|Leather Chest
+Shackles of Lost Sisters|Cloth Wrist
+Vambraces of Bound Spirit|Plate Wrist
+Legplates of Mourning|Plate Legs
+Shriekstep Slippers|Cloth Feet
+Soulrip Staff|Staff Two-Hand
+Undying Leaf|
+# Anara Chillwind
+Crown of the Crescent Hunt|Mail Head
+Moon Guard Warhelm|Mail Head
+Oath of Elune|Neck
+Shoulders of the First Priestess|Cloth Shoulder
+Robe of Veiled Stars|Cloth Chest
+Starshaper Vestments|Leather Chest
+Convergence Plate|Plate Chest
+Astral Bindings|Leather Wrist
+Gauntlets of Lunar Resolve|Plate Hands
+Moonsplitter Cord|Leather Waist
+Shattering Star Girdle|Plate Waist
+Starfall Leggings|Mail Legs
+Moonstep Slippers|Cloth Feet
+Phasewalkers|Mail Feet
+Ring of Last Light|Finger
+Prism of Duality|Trinket
+Eventide Blade|Sword Main Hand
+Starlight Throwing Knives|Thrown
+Wand of Pale Light|Wand Ranged
+Undying Leaf|
+# Elder Minderel
+Headdress of Enduring Faith|Cloth Head
+Cowl of Winter's Grace|Leather Head
+Helm of the Unbreakable|Plate Head
+Great Bear's Mark|Neck
+Frozen Shoulderpads|Cloth Shoulder
+Shroud of Vitality|Back
+Vest of Unshackled Beasts|Cloth Chest
+Chain of the Dark Elder|Mail Chest
+Wildfang Chainmail|Mail Chest
+Dreamsap Wristguards|Leather Wrist
+Snowdrift Bindings|Mail Wrist
+Bearclaw Bracers|Plate Wrist
+Waistband of Ala'ro|Mail Waist
+Leggings of the White Summit|Leather Legs
+Blackthorne Boots|Cloth Feet
+Foreststalker Treads|Leather Feet
+Froststride Sabatons|Plate Feet
+Beastbreaker|One-Hand
+Fang of the Forlorn|Main Hand
+Undying Leaf|
+# Tracker Stillwind
+Corrupted Boots of the Harbinger|Feet Tier Token
+Corrupted Boots of the Sentinel|Feet Tier Token
+Corrupted Boots of the Warden|Feet Tier Token
+Crown of Vigilance|Plate Head
+Spaulders of the King's Hunt|Mail Shoulder
+Cloak of the Unerring|Back
+Stillwind's Bindings|Leather Wrist
+Godhunter Grips|Leather Hands
+Primeval Beast Girdle|Plate Waist
+Wildweave Pants|Cloth Legs
+Legplates of Predatory Instinct|Plate Legs
+Yjn'raathma, Sword of the Still Wind|Sword One-Hand
+Tome of Tranquilizing Shot|Hunter Spellbook
+Undying Leaf|
+# Council of Thorns
+Starsong Circlet|Leather Head
+Vanguard Greathelm|Plate Head
+Cloak of the Verdant Conclave|Back
+Bracers of Natural Order|Mail Wrist
+Gloves of Flourishing Grace|Cloth Hands
+Grovemender's Cinch|Mail Waist
+Chaps of Faded Reverie|Leather Legs
+Nightsaber Leggings|Leather Legs
+Leggings of Ancient Council|Mail Legs
+Footwraps of Serenity|Cloth Feet
+Ashleaf Treads|Leather Feet
+Footpads of the Sisterhood|Leather Feet
+Rootbinder's Boots|Leather Feet
+Direclaw Greaves|Plate Feet
+Ring of Root and Star|Finger
+Astralthorn Dagger|Main Hand
+Sacred Glade Talwar|One-Hand
+Idol of the Wild Court|Relic
+Undying Leaf|
+# Nythus the Dreambound
+Gorget of Remorse|Neck
+Dreamless Sky Epaulets|Cloth Shoulder
+Drake Root Pauldrons|Plate Shoulder
+Dreambound Husk|Leather Chest
+Sky-Shorn Bracers|Mail Wrist
+Dream Prison Shackles|Plate Wrist
+Gloves of Bitter Service|Leather Hands
+Lucid Slumber Leggings|Cloth Legs
+Boots of Emerald Lightning|Mail Feet
+Band of the Bound Wyrm|Finger
+Bark of the Scale|Trinket
+Bough of the World Tree|Two-Hand
+Secare'alas, Edge of Shattering Skies|One-Hand
+Twisted Bough of the World Tree|Two-Hand
+Despair's End|Held In Off-hand
+Undying Leaf|
+# The Wild King
+Corrupted Chestguard of the Harbinger|Chest Tier Token
+Corrupted Chestguard of the Sentinel|Chest Tier Token
+Corrupted Chestguard of the Warden|Chest Tier Token
+Thaloruun, Crown of the Wild King|Leather Head
+King's Covenant|Neck
+Mantle of Malignant Ascension|Leather Shoulder
+Final Bloom Spaulders|Mail Shoulder
+Cloak of Wild Majesty|Back
+Ritualforged Breastplate|Mail Chest
+Bracers of the Unmade King|Cloth Wrist
+Bracers of Borrowed Power|Plate Wrist
+Gloves of Stolen Divinity|Leather Hands
+Mortal King Legguards|Plate Legs
+Band of Fallen Ambition|Finger
+Darkened Apotheosis Signet|Finger
+Wild God's Blessing|Trinket
+Wild God's Favor|Trinket
+Amalgamation Splitter|One-Hand
+Sorlandris, Branch of a Thousand Shapes|Two-Hand
+Temerabor, Greatsword of Reckoning|Two-Hand
+Worldspine Maul|Two-Hand
+Undying Leaf|
+# Raid Trash
+Howling Peak Helm|Mail Head
+Springtide Sash|Leather Waist
+Frost Giant Belt|Plate Waist
+Overgrowth Leggings|Mail Legs
+Nordrassil's Ward|Finger
+Dream's Divide|Main Hand
+Gift of Cenarius|Miscellaneous
+## Barrow Deeps
+# Chillhowl
+Crown of the Hollow Queen|Cloth Head
+Auroral Epaulets|Leather Shoulder
+Eskhandar's Pelt|Back
+Deepwell Armguards|Plate Wrist
+Chillhowl's Dominion|Plate Hands
+Winterhide Cinch|Leather Waist
+Legguards of Bitter Cold|Mail Legs
+Snowrunners|Mail Feet
+Deepscar Knucklebreaker|Mace One-Hand
+Crystalstring Hornbow|Bow Ranged
+Corrupted Chillhowl Shard|Miscellaneous
+# Elder Tangleclaw
+Crown of the Blackmaw|Plate Head
+Skyhowl Spaulder|Mail Shoulder
+Omenfur Pelt|Back
+Hands of the Ancestors|Leather Hands
+Warbelt of the Wildlord|Mail Waist
+Greatbear Legguards|Leather Legs
+Earthshaker Sabatons|Plate Feet
+Blackmaw Chopper|Axe Two-Hand
+The Tangleclaw|Fist Weapon Main Hand
+Totem of Elders|Totem Relic
+Corrupted Tangleclaw Shard|Miscellaneous
+# Khalith the Dreadspinner
+Mask of the Dreadmother|Leather Head
+Twin Fang Mantle|Leather Shoulder
+Gravesilk Mantle|Mail Shoulder
+Scarletfang Vest|Leather Chest
+Venomclasp Gauntlets|Plate Hands
+Webwoven Sash|Cloth Waist
+Dreadspun Legwraps|Cloth Legs
+Broodweaver's Sabatons|Plate Feet
+The Hanging Thread|Trinket
+Gallowsbough|Staff Two-Hand
+Corrupted Dreadspinner Shard|Miscellaneous
+# Well of Sorrow
+Moonmist Mask|Leather Head
+Riptide Pendant|Neck
+Breastplate of the Drowned Moon|Mail Chest
+Manaflow Bracers|Cloth Wrist
+Leggings of Overwhelming Power|Cloth Legs
+Undertow Legplates|Plate Legs
+Stillwater Striders|Leather Feet
+Purified Loop|Finger
+Hexcalibur|Two-Hand
+Sorrow's Reflection|Ranged
+Corrupted Sorrowful Shard|Miscellaneous
+# Amethrax
+Crystalheart Skullcap|Mail Head
+Garb of Endless Gleam|Cloth Chest
+Vambraces of Echoing Stone|Mail Wrist
+Gemcutter's Grips|Mail Hands
+Cabochon-Stitched Leggings|Leather Legs
+Talusguard Legplates|Plate Legs
+Pulsewalker Boots|Mail Feet
+Ring of Violet Diamonds|Finger
+Strataspike|Two-Hand
+Crystalline Rampart|Shield
+Corrupted Amethrax Shard|Miscellaneous
+# Del'lynar Songwood
+Circlet of Preserved Moments|Head
+Songwood Grasps|Leather Hands
+Gloves of Distant Self|Hands
+Paradox Band|Finger
+The Uncertain Circle|Finger
+Parallax|Two-Hand
+Riftbite|One-Hand
+Flickerstep Treads|Mail
+Inverted Stopwatch|
+# Ravus and Darlissa
+Corrupted Gloves of the Harbinger|Hands Tier Token
+Corrupted Gloves of the Sentinel|Hands Tier Token
+Corrupted Gloves of the Warden|Hands Tier Token
+Locket of Forbidden Love|Neck
+Mantle of Desire|Plate Shoulder
+Lover's Guile|Leather Waist
+Kilt of Eternal Devotion|Mail Legs
+Footpads of Secret Trysts|Leather Feet
+Sayaadstep Sandals|Feet
+Edge of Obsession|One-Hand
+Darlissa's Embrace|Cloth
+Idol of Primal Attraction|Idol
+Waistguard of Hidden Splendor|Plate
+# Sonya Darkhallow
+Corrupted Leggings of the Harbinger|Legs Tier Token
+Corrupted Leggings of the Sentinel|Legs Tier Token
+Corrupted Leggings of the Warden|Legs Tier Token
+Hunter's Trophy|Neck
+Warden's Resolve|Chest
+Bracers of Elsewhere|Mail Wrist
+Bracers of Unending Watch|Wrist
+Talons of the Iron Raven|Hands
+Waistguard of the Inexorable|Waist
+Footpads of Final Judgment|Feet
+Signet of Darkhallow|Finger
+Quel'Shalla, the Perfect Darkness|One-Hand
+Sonya's Darkened Glaive|One-Hand
+Nightwarden Bindings|Leather
+# Umbrinoth
+Legion Commander Mantle|Shoulder
+Pit Lord Pauldrons|Shoulder
+Skullforged Pauldrons|Shoulder
+Drape of the Black March|Back
+Demonhide Harness|Chest
+Doomseer Breastplate|Chest
+Felclaw Gauntlets|Hands
+Grips of Tortured Worlds|Hands
+Mooncrusher Handguards|Hands
+Darklash Girdle|Waist
+Defiance Waistcord|Waist
+Fallen World Girdle|Waist
+Legwraps of Gathering Flame|Legs
+Left Tusk of Umbrinoth|Trinket
+Right Tusk of Umbrinoth|Trinket
+Drazhuul, Harvester of Empires|Two-Hand
+Felbrand|Main Hand
+Deepburn Mantle|Cloth
+Legionmaster's Handgrips|Mail
+Umbrinoth's Heart|
+# Raid Trash
+Rootsilk Cuffs|Cloth Wrist
+Ring of Feral Hunger|Finger
+Barrow Bastion|Shield
+Book: Gift of the Wild II|Druid Spellbook
+Codex: Prayer of Fortitude II|Priest Spellbook
+Codex: Prayer of Shadow Protection|Priest Spellbook
+Formula: Totem of Urgency|Recipe
+Pattern: Cloak of Earth and Sky|Recipe
+Pattern: Elderwild Waistcord|Recipe
+Plans: Evergreen Shield|Recipe
+Plans: Greenhammer|Recipe
+Plans: Ironwood Blade|Recipe
+Plans: Lionheart Helm|Recipe
+Schematic: Hyper Deluxe Sniper Rifle Mk XVII|Recipe
+## Onyxia's Lair
+# Onyxia
+Corrupted Helm of the Harbinger|Head Tier Token
+Corrupted Helm of the Sentinel|Head Tier Token
+Corrupted Helm of the Warden|Head Tier Token
+Eskhandar's Collar|Neck
+Regent's Veil|Back
+Sapphiron Drape|Back
+Black Court Bindings|Cloth Wrist
+Bracers of Royal Authority|Plate Wrist
+Grips of Influence|Leather Hands
+Sash of the Broodmother|Cloth Waist
+Prestor's Stride|Mail Legs
+Ring of Binding|Finger
+Shard of the Scale|Trinket
+Deathbringer|Axe One-Hand
+Deceit|Dagger Main Hand
+Key to the Kingdom|Staff Two-Hand
+Matron's Call|Mace Main Hand
+Vis'kag the Bloodletter|Sword One-Hand
+Ancient Cornerstone Grimoire|Held In Off-hand
+Dragonslayer's Javelin|Thrown
+Tome of Frost Ward V|Mage Spellbook
+Grimoire of Shadow Ward IV|Warlock Spellbook
+Draconic for Dummies|Miscellaneous
+Head of Onyxia|Quest Item
+Mature Black Dragon Sinew|Quest Item
+Onyxia Hide Backpack|Bag

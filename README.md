@@ -73,6 +73,18 @@ The BiS Check tab picks your list from your talents, sorts your slots by the big
 
 There are no raid lists yet: the raid loot tables aren't published. Item matching is by name, so English clients only for now.
 
+## Reserve loot (instead of DKP)
+
+A guild runs one loot system. In Settings the Guild Master ticks **DKP** or **Reserve**, and every member's Blind Tiger follows it once it syncs: under Reserve the Standings tab is hidden, a Reserves tab appears, and Raid & Loot becomes the loot history. Switching deletes nothing.
+
+Under Reserve, anyone signs up for a raid and a Team Captain or above selects who goes, as before. Each selected raider then opens Reserves and clicks two items on that raid's loot list, or the same item twice for two rolls. Every guild member sees every pick. A raid leader can hold an item out (a hard reserve); nobody has to use that.
+
+Before the raid goes in, the raid leader presses **Lock reserves**. The lock carries the whole list inside one record, so every raider holds the same copy inside the raid, where the game stops addons talking to each other. A raider whose ready check that day showed no flask or no food loses their second pick at the lock, and the raid leader can take a second pick by hand after it.
+
+Rolls are called by the raid leader out loud, on Discord or in raid chat. Blind Tiger does not read rolls, roll for anyone or hand out loot. The raid leader gives the item out in the game, then clicks the winner in the reserve list and records it, or types an item and a name for Need, Greed or the guild bank. A winner is out of line if the same item drops again, and their other pick still stands. Every record goes to the loot history.
+
+The loot lists (Hyjal Summit, Barrow Deeps, Onyxia's Lair: 388 items by boss) are item names, slots and bosses as listed in Method's "All WoW Forever Phase 1 Raid Loot" guide, updated December 19, 2026. They are facts copied from that page, with no text, art or game files; the rows and the build script are in `tools/loot`. The lists carry no item IDs, so a row shows its name, slot and boss and not the game's tooltip. Blizzard changes loot between patches, so an item missing from the list can still be recorded by typing its name.
+
 ## Default DKP values
 
 The defaults follow a published example setup (Raidium, "How to Build a Fair DKP System"). Your Guild Master should set your own values in the Settings tab.
@@ -109,7 +121,7 @@ Tickets are not part of the guild's shared log. They are sent by addon whisper o
 
 ## Privacy
 
-Blind Tiger sends **no data outside the game**. It has no website, server or database, and it collects no IP addresses, usage statistics or personal information. Guild records (DKP, raid sign-ups, roster history, summon requests, and each player's own readiness score, profession levels, known recipes and PvP rank) are shared only with your guildmates over World of Warcraft's addon message channel, and saved on your computer in `WTF\Account\<account>\SavedVariables\BlindTiger.lua`. Delete that file to remove the addon's data.
+Blind Tiger sends **no data outside the game**. It has no website, server or database, and it collects no IP addresses, usage statistics or personal information. Guild records (DKP, loot reserves and loot history, raid sign-ups, roster history, summon requests, and each player's own readiness score, profession levels, known recipes and PvP rank) are shared only with your guildmates over World of Warcraft's addon message channel, and saved on your computer in `WTF\Account\<account>\SavedVariables\BlindTiger.lua`. Delete that file to remove the addon's data.
 
 ## Commands
 
