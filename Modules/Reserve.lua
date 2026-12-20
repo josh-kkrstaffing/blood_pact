@@ -260,6 +260,23 @@ function V.Clear(ev, slot)
     return Log.New("RESERVE", { ev = ev, a = a, b = b })
 end
 
+-- A double reserve: both picks on one item, for two rolls on it. It uses
+-- both of the raider's two reserves, so a pick on another item has to go first.
+function V.PickDouble(ev, item)
+    local st, r = raidOf(ev)
+    if not st then return nil, "No guild data yet." end
+    local ok, why = V.CanReserve(st, r, ns.MyGUID(), ns.Now())
+    if not ok then return nil, why end
+    if st.hard[ev] and st.hard[ev][item] then return nil, "The raid leaders hold that item out (hard reserve)." end
+    if not V.ItemOK(st, r, item) then return nil, "That item isn't on this raid's loot list." end
+    local a, b = V.Picks(st, r, ns.MyGUID())
+    if a == item and b == item then return nil, "You already have both picks on it." end
+    if (a ~= 0 and a ~= item) or (b ~= 0 and b ~= item) then
+        return nil, "A double reserve uses both of your picks. Unreserve your other pick first."
+    end
+    return Log.New("RESERVE", { ev = ev, a = item, b = item })
+end
+
 -- Take one pick off an item. With both picks on it, one roll stays.
 function V.Unpick(ev, item)
     local st, r = raidOf(ev)
@@ -421,8 +438,10 @@ function V.CardRefresh()
     local mine = myCount(a, b, it.id)
     local can, why = V.CanReserve(st, r, me, ns.Now())
     local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
-    card.reserve:SetText(mine == 1 and "Reserve again (two rolls)" or "Reserve")
-    card.reserve:SetEnabled((can and not hard and (a == 0 or b == 0)) or false)
+    local used = (a ~= 0 and 1 or 0) + (b ~= 0 and 1 or 0)
+    card.reserve:SetEnabled((can and not hard and used < 2) or false)
+    -- The double needs both picks: free, or the one already on this item.
+    card.double:SetEnabled((can and not hard and mine < 2 and used == mine) or false)
     card.unreserve:SetEnabled((can and mine > 0) or false)
     local who = {}
     for _, row in ipairs(V.Board(st, r)) do
@@ -438,7 +457,8 @@ function V.CardRefresh()
     else
         line = "Nobody has reserved it yet."
     end
-    if mine > 0 then line = "|cff40ff40You reserved this" .. (mine > 1 and " twice" or "") .. ".|r  " .. line end
+    if mine > 0 then line = "|cff40ff40You reserved this" .. (mine > 1 and " twice (two rolls)" or "") .. ".|r  " .. line end
+    if can then line = line .. ("\nYou have used %d of your 2 reserves. A double reserve counts as both."):format(used) end
     if not can and why then line = line .. "\n|cffffd100" .. why .. "|r" end
     card.status:SetText(line)
 end
@@ -479,9 +499,24 @@ function V.ShowCard(item)
             card.modelNote:SetWidth(210)
         end
         card.status = W.Text(card, "", "GameFontHighlightSmall")
-        card.status:SetPoint("BOTTOMLEFT", 12, 40)
+        card.status:SetPoint("BOTTOMLEFT", 12, 42)
         card.status:SetWidth(536)
-        card.reserve = W.Button(card, "Reserve", 190, 24, function()
+        card.double = W.Button(card, "Reserve x2", 110, 24, function()
+            local it = V.Item(cardItem)
+            if it and selected then
+                ns.UI.Try("Both picks are on " .. U.Safe(it.n, 60) .. ": two rolls.", V.PickDouble, selected, it.id)
+                ns.UI.Refresh()
+            end
+        end)
+        card.double:SetPoint("BOTTOMLEFT", 128, 10)
+        card.double:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine("Double reserve")
+            GameTooltip:AddLine("Puts both of your picks on this item, for two rolls on it. It uses both of your 2 reserves.", 0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        card.double:HookScript("OnLeave", GameTooltip_Hide)
+        card.reserve = W.Button(card, "Reserve", 110, 24, function()
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id); ns.UI.Refresh() end
         end, "accent")
@@ -490,7 +525,7 @@ function V.ShowCard(item)
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Unreserved " .. U.Safe(it.n, 60) .. ".", V.Unpick, selected, it.id); ns.UI.Refresh() end
         end)
-        card.unreserve:SetPoint("BOTTOMLEFT", 210, 10)
+        card.unreserve:SetPoint("BOTTOMLEFT", 244, 10)
     end
     cardItem = item
     card:Show()
