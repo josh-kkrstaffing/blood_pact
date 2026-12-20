@@ -37,6 +37,9 @@ load("Modules/Professions.lua")
 load("Modules/Shop.lua")
 load("Modules/Market.lua")
 load("Modules/Kit.lua")
+load("Modules/RaidLoot.lua")
+ns.UI.When = function() end
+load("Modules/Reserve.lua")
 load("Modules/Caller.lua")
 ns.Listen = function() end
 load("Modules/Advert.lua")
@@ -2442,6 +2445,169 @@ test("reset: the Guild Master wipes DKP or orders; later records count again", f
 
     -- The records are still in the log: nothing is deleted.
     eq(g.log[award.id] ~= nil and g.log[order.id] ~= nil, true)
+end)
+
+
+---------------------------------------------------------------------------
+-- The Reserve loot system
+---------------------------------------------------------------------------
+local V, RL = ns.Reserve, ns.RaidLoot
+
+test("raid loot list: every item has a name, a raid and a boss; numbers are unique", function()
+    local n, seen = 0, {}
+    for raid, r in pairs(RL.raids) do
+        eq(#r.bosses > 0, true)
+        for _, it in ipairs(r.items) do
+            n = n + 1
+            eq(seen[it.id], nil, "duplicate number " .. it.id); seen[it.id] = true
+            eq(it.raid, raid); eq(#it.n > 0, true); eq(#it.b > 0, true)
+            for _, b in ipairs(it.b) do eq(r.bosses[b] ~= nil, true) end
+            eq(RL.items[it.id], it)
+        end
+    end
+    eq(n, 388)
+    for _, pr in ipairs(ns.Raids.PRESETS) do eq(RL.raids[pr.raid] ~= nil, true, pr.raid) end
+    eq(#V.Bosses("Hyjal Summit"), 14)                      -- 13 bosses and the trash
+    eq(#V.Items("Onyxia's Lair"), 26)
+    eq(#V.Items("Barrow Deeps", 1), 11)                    -- Chillhowl
+    eq(V.Items("Onyxia's Lair", nil, "deathbr")[1].n, "Deathbringer")
+end)
+
+local function reserveWorld()
+    local g = newStore()
+    local GM, OFF, CAPT, A, B, C = "Player-1-GM", "Player-1-OFFICER1", "Player-1-CAPT", "Player-1-MEM1", "Player-1-MEM2", "Player-1-VET"
+    local raid = author(g, CAPT, "RAID", { title = "Ony", raid = "Onyxia's Lair", at = NOW + 3600, size = 40 })
+    insertAll(g, { raid })
+    for _, who in ipairs({ A, B, C }) do
+        insertAll(g, { author(g, who, "SIGNUP", { ev = raid.id, st = "yes", role = "dps" }) })
+    end
+    insertAll(g, { author(g, CAPT, "RAID_PICK", { ev = raid.id, who = A, on = true }),
+        author(g, CAPT, "RAID_PICK", { ev = raid.id, who = B, on = true }) })
+    local items = V.Items("Onyxia's Lair")
+    return g, raid.id, items, { GM = GM, OFF = OFF, CAPT = CAPT, A = A, B = B, C = C }
+end
+
+test("loot system: only the Guild Master switches it; DKP is the default", function()
+    local g, _, _, w = reserveWorld()
+    eq(V.Mode(Red.Build(g)), "dkp")
+    eq(select(2, Log.Insert(g, author(g, w.OFF, "LOOT_MODE", { mode = "reserve" }), true)), "forbidden")
+    eq(select(2, Log.Insert(g, author(g, w.GM, "LOOT_MODE", { mode = "roll" }), true)), "payload")
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    eq(V.Mode(Red.Build(g)), "reserve")
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "dkp" }) })
+    eq(V.Mode(Red.Build(g)), "dkp")
+end)
+
+test("reserves: two picks, selected raiders only, stacking is two rolls, public board", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y, z = items[4].id, items[5].id, items[6].id
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = x, b = x }),       -- both picks on one item
+        author(g, w.B, "RESERVE", { ev = ev, a = x, b = y }),
+        author(g, w.C, "RESERVE", { ev = ev, a = z, b = 0 }) })                 -- signed up, not selected
+    local st = Red.Build(g)
+    local r = st.raids[ev]
+    eq(V.CanReserve(st, r, w.A, NOW), true)
+    eq(V.CanReserve(st, r, w.C, NOW), nil)                                      -- not selected yet
+    local a, b = V.Picks(st, r, w.A); eq(a, x); eq(b, x)
+    a, b = V.Picks(st, r, w.C); eq(a, 0); eq(b, 0)                              -- doesn't count until selected
+    local rows = V.Board(st, r)
+    eq(#rows, 3)
+    eq(rows[1].item, x); eq(rows[1].guid, w.A); eq(rows[1].rolls, 2); eq(rows[1].first, true); eq(rows[1].left, 2)
+    eq(rows[2].guid, w.B); eq(rows[2].rolls, 1); eq(rows[2].first, false)
+    eq(rows[3].item, y)
+    eq(V.Counts(st, r)[x], 2)
+    -- An item off another raid's list is dropped.
+    local other = V.Items("Barrow Deeps")[1].id
+    insertAll(g, { author(g, w.B, "RESERVE", { ev = ev, a = other, b = y }) })
+    st = Red.Build(g)
+    a, b = V.Picks(st, st.raids[ev], w.B); eq(a, y); eq(b, 0)
+end)
+
+test("hard reserve: optional, leaders only, takes the item off the reserves", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y = items[4].id, items[5].id
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = x, b = y }) })
+    eq(select(2, Log.Insert(g, author(g, w.A, "RESERVE_HARD", { ev = ev, item = x, on = true }), true)), "forbidden")
+    insertAll(g, { author(g, w.CAPT, "RESERVE_HARD", { ev = ev, item = x, on = true }) })
+    local st = Red.Build(g)
+    local r = st.raids[ev]
+    eq(V.ItemOK(st, r, x), false)
+    local a, b = V.Picks(st, r, w.A); eq(a, y); eq(b, 0)                         -- the pick on it is dropped
+    local rows = V.Board(st, r)
+    eq(rows[1].item, x); eq(rows[1].hard, true); eq(rows[1].guid, nil)
+    insertAll(g, { author(g, w.CAPT, "RESERVE_HARD", { ev = ev, item = x, on = false }) })
+    st = Red.Build(g)
+    a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)                    -- and comes back when it is lifted
+end)
+
+test("lock: the list travels in the lock, later picks don't count, no kit costs the second pick", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y, z = items[4].id, items[5].id, items[6].id
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = x, b = y }),
+        author(g, w.B, "RESERVE", { ev = ev, a = z, b = z }) })
+    local st = Red.Build(g)
+    local snap = V.Snapshot(st, st.raids[ev], function(guid) return guid == w.B end)   -- B has no flask
+    eq(#snap, 2)
+    eq(snap[1][1], w.A); eq(snap[1][2], x); eq(snap[1][3], y); eq(snap[1][4], 0)
+    eq(snap[2][1], w.B); eq(snap[2][2], z); eq(snap[2][3], 0); eq(snap[2][4], 1)       -- stacked picks keep one roll
+    eq(select(2, Log.Insert(g, author(g, w.A, "RESERVE_LOCK", { ev = ev, on = true, p = snap }), true)), "forbidden")
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = snap }) })
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = z, b = z }) })              -- too late
+    st = Red.Build(g)
+    local r = st.raids[ev]
+    eq(V.CanReserve(st, r, w.A, NOW), nil)
+    local a, b, pen, locked = V.Picks(st, r, w.A); eq(a, x); eq(b, y); eq(pen, false); eq(locked, true)
+    a, b, pen = V.Picks(st, r, w.B); eq(a, z); eq(b, 0); eq(pen, true)
+    -- After the lock the raid leader can still take a second pick for a missing kit.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_DROP", { ev = ev, who = w.A }) })
+    st = Red.Build(g)
+    a, b, pen = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, 0); eq(pen, true)
+    -- Unlocking opens the list again with the picks as they were made.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = false }) })
+    st = Red.Build(g)
+    eq(V.CanReserve(st, st.raids[ev], w.A, NOW), true)
+    a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)
+end)
+
+test("loot records: a winner is out for the second copy but keeps their other pick; undo; history", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y = items[4].id, items[5].id
+    local snap = { { w.A, x, y, 0 }, { w.B, x, 0, 0 } }
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = snap }) })
+    eq(select(2, Log.Insert(g, author(g, w.A, "LOOT", { ev = ev, li = x, to = w.A, how = "res" }), true)), "forbidden")
+    eq(select(2, Log.Insert(g, author(g, w.CAPT, "LOOT", { ev = ev, li = x, how = "res" }), true)), "payload")   -- only the bank has no winner
+    local first = author(g, w.CAPT, "LOOT", { ev = ev, li = x, to = w.A, how = "res" })
+    insertAll(g, { first })
+    local st = Red.Build(g)
+    local rows = V.Board(st, st.raids[ev])
+    eq(rows[1].guid, w.A); eq(rows[1].won, true); eq(rows[1].left, 1)             -- B is who is left for a second copy
+    eq(rows[2].guid, w.B); eq(rows[2].won, false)
+    eq(rows[3].item, y); eq(rows[3].guid, w.A); eq(rows[3].won, false)            -- A's other pick still stands
+    insertAll(g, { author(g, w.CAPT, "LOOT", { ev = ev, n = "Scale of Onyxia", how = "bank" }),
+        author(g, w.CAPT, "LOOT", { ev = ev, li = y, to = w.B, how = "need" }) })
+    st = Red.Build(g)
+    local entries = ns.Loot.Entries(st)
+    eq(#entries, 3)
+    local mine = ns.Loot.For(st, entries, w.A)
+    eq(#mine, 1); eq(mine[1].name, items[4].n); eq(mine[1].how, "res")
+    local nights = ns.Loot.Nights(entries, "guild bank", function(guid) return guid end, function() return nil end)
+    eq(#nights, 2); eq(nights[2].name, "Scale of Onyxia"); eq(nights[2].to, nil)
+    -- A raid leader's undo takes back a loot record, and can't touch DKP.
+    local award = author(g, w.OFF, "AWARD", { to = { w.A }, amt = 50, r = "manual" })
+    insertAll(g, { award })
+    insertAll(g, { author(g, w.CAPT, "LOOT_UNDO", { target = first.id }), author(g, w.CAPT, "LOOT_UNDO", { target = award.id }) })
+    st = Red.Build(g)
+    eq(#st.loot, 2); eq(st.pools[w.A].bal, 50)
+    eq(V.Board(st, st.raids[ev])[1].won, false)
+    -- Switching back to DKP keeps the loot history; a DKP wipe clears it.
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "dkp" }) })
+    eq(#ns.Loot.Entries(Red.Build(g)), 2)
+    insertAll(g, { author(g, w.GM, "RESET", { what = "dkp" }) })
+    eq(#ns.Loot.Entries(Red.Build(g)), 0)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

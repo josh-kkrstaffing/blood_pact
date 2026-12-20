@@ -24,6 +24,7 @@ R.DEFAULT_RANKMAP = { [0] = "gm", [1] = "officer", [2] = "captain", [3] = "veter
 R.ACTIONS = {
     devtools    = "admin",
     settings    = "gm",
+    lootmode    = "gm",           -- DKP or Reserve for the whole guild: The House only
     decay       = "gm",
     reset       = "gm",           -- wipe DKP or crafting orders and start fresh
     award       = "officer",

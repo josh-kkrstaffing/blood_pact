@@ -32,7 +32,7 @@ Red.Before = before
 -- What each kind of reset wipes. DKP takes its loot history and attendance
 -- with it; orders take the Wanted board with them.
 Red.RESET_KINDS = {
-    dkp = { AWARD = true, SPEND = true, VOID = true, DECAY = true, UNDECAY = true, ATTEND = true },
+    dkp = { AWARD = true, SPEND = true, VOID = true, DECAY = true, UNDECAY = true, ATTEND = true, LOOT = true, LOOT_UNDO = true },
     orders = { ORDER = true, ORDER_ST = true, ORDER_MAIL = true, ORDER_MOD = true },
     tickets = {},             -- tickets aren't in the log; Modules/Tickets.lua clears its own copies
 }
@@ -66,9 +66,11 @@ function Red.Build(g)
 
     -- A void cancels an award or a spend, whenever it arrives. An undo-decay
     -- (Guild Master only) cancels a decay the same way.
-    local undecayed = {}
+    -- A loot undo (raid leaders) cancels a loot record only, never DKP.
+    local undecayed, lootUndone = {}, {}
     for _, e in ipairs(list) do
         if e.k == "VOID" then voided[e.d.target] = true end
+        if e.k == "LOOT_UNDO" then lootUndone[e.d.target] = true end
         if e.k == "UNDECAY" then undecayed[e.d.target] = true end
     end
 
@@ -91,6 +93,11 @@ function Red.Build(g)
         partyLines = {},          -- [text] = { on, t }: the Party button's sound board, changes to the starter list
         calls = {},               -- [boss][id] = { when, v, what, text, who, mark, t }: Raid Caller plans
         statics = {},             -- [captain] = { members = { [guid] = role }, n, name, capRole }
+        lootMode = "dkp",         -- "dkp" or "reserve": The House picks one for the guild
+        reserves = {},            -- [raid id][guid] = { a, b }: picks while the list is open
+        hard = {},                -- [raid id][item] = true: held out by the raid leaders
+        locks = {},               -- [raid id] = { by, t, p = { [guid] = { a, b, x } } }: the locked list
+        loot = {},                -- LOOT records, oldest first (also in history)
     }
     local signups, picks, attIdem, rosterIdem = {}, {}, {}, {}
     local function mainOf(guid) return st.alts[guid] or guid end
@@ -106,7 +113,7 @@ function Red.Build(g)
 
     for _, e in ipairs(list) do
         local d, k = e.d, e.k
-        if voided[e.id] and (k == "AWARD" or k == "SPEND") then
+        if (voided[e.id] and (k == "AWARD" or k == "SPEND" or k == "LOOT")) or (k == "LOOT" and lootUndone[e.id]) then
             -- skipped
         elseif k == "SETTINGS" then
             for key, v in pairs(d) do st.settings[key] = v end
@@ -308,6 +315,34 @@ function Red.Build(g)
             st.tasks[d.id] = { st = d.st, by = e.a, t = e.t }
         elseif k == "RECRUIT_MSGS" then
             st.recruitMsgs = d.msgs
+        elseif k == "LOOT_MODE" then
+            st.lootMode = d.mode
+        elseif k == "RESERVE" then
+            -- A pick made after the lock doesn't count.
+            if not st.locks[d.ev] then
+                st.reserves[d.ev] = st.reserves[d.ev] or {}
+                st.reserves[d.ev][e.a] = { a = d.a, b = d.b }
+            end
+        elseif k == "RESERVE_HARD" then
+            st.hard[d.ev] = st.hard[d.ev] or {}
+            st.hard[d.ev][d.item] = d.on or nil
+        elseif k == "RESERVE_LOCK" then
+            if d.on then
+                local p = {}
+                for _, row in ipairs(d.p) do p[row[1]] = { a = row[2], b = row[3], x = row[4] == 1 } end
+                st.locks[d.ev] = { by = e.a, t = e.t, p = p }
+            else
+                st.locks[d.ev] = nil
+            end
+        elseif k == "RESERVE_DROP" then
+            local row = st.locks[d.ev] and st.locks[d.ev].p[d.who]
+            if row and not row.x then
+                row.x = true
+                if row.a ~= 0 then row.b = 0 end
+            end
+        elseif k == "LOOT" then
+            st.loot[#st.loot + 1] = e
+            st.history[#st.history + 1] = e
         elseif k == "RAID" then
             st.raids[e.id] = { id = e.id, title = d.title, raid = d.raid, at = d.at, size = d.size,
                 n = d.n, tz = d.tz, prog = d.prog or false, author = e.a, signups = {}, picked = {} }

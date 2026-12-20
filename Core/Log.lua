@@ -33,6 +33,10 @@ L.SIGNUP_STATUS = { yes = true, maybe = true, no = true }
 L.ROLES = { tank = true, healer = true, dps = true }
 L.ROSTER_EVENTS = { join = true, leave = true, kick = true, promote = true, demote = true }
 
+L.LOOT_MODES = { dkp = true, reserve = true }
+-- How an item was handed out: a reserve, a hard reserve, Need (main spec), Greed, or to the bank.
+L.LOOT_HOW = { res = true, hard = true, need = true, greed = true, bank = true }
+
 local function str(s, lo, hi) return type(s) == "string" and #s >= lo and #s <= hi end
 
 -- kind -> { action required, payload validator }
@@ -219,6 +223,41 @@ L.KINDS = {
     -- that kind from before this one stop counting in everyone's game; they
     -- stay in the log, so nothing is lost if a wipe was a mistake.
     RESET = { "reset", function(d) return d.what == "dkp" or d.what == "orders" or d.what == "tickets" end },
+    -- The Reserve loot system. LOOT_MODE picks DKP or Reserve for the guild.
+    LOOT_MODE = { "lootmode", function(d) return L.LOOT_MODES[d.mode] ~= nil end },
+    -- A raider's own two picks for one raid (numbers from Modules/RaidLoot.lua; 0 = none).
+    RESERVE = { "signup", function(d)
+        return str(d.ev, 1, 80) and isInt(d.a, 0, 100000) and isInt(d.b, 0, 100000)
+    end },
+    -- A raid leader holds an item out of the reserves (on = false gives it back).
+    RESERVE_HARD = { "schedule", function(d)
+        return str(d.ev, 1, 80) and isInt(d.item, 1, 100000) and type(d.on) == "boolean"
+    end },
+    -- The raid leader locks the reserves before the raid goes in. The lock
+    -- carries the whole list, { guid, pick, pick, kit penalty }, so every
+    -- raider holds the same copy inside the raid, where addons can't talk.
+    RESERVE_LOCK = { "schedule", function(d)
+        if not str(d.ev, 1, 80) or type(d.on) ~= "boolean" then return false end
+        if not d.on then return d.p == nil end
+        if type(d.p) ~= "table" or #d.p > 60 then return false end
+        for _, row in ipairs(d.p) do
+            if type(row) ~= "table" or not isGUID(row[1]) or not isInt(row[2], 0, 100000)
+                or not isInt(row[3], 0, 100000) or not isInt(row[4], 0, 1) then return false end
+        end
+        return true
+    end },
+    -- After the lock: a raider without a full kit loses their second pick.
+    RESERVE_DROP = { "schedule", function(d) return str(d.ev, 1, 80) and isGUID(d.who) end },
+    -- Who an item was assigned to. li = its number on the raid's loot list,
+    -- or n = its name when it isn't on the list. No "to" means the guild bank.
+    LOOT = { "schedule", function(d)
+        return (d.to == nil or isGUID(d.to)) and L.LOOT_HOW[d.how] ~= nil
+            and (d.ev == nil or str(d.ev, 1, 80))
+            and (d.li == nil or isInt(d.li, 1, 100000)) and (d.n == nil or str(d.n, 1, 60))
+            and (d.li ~= nil or d.n ~= nil) and (d.to ~= nil or d.how == "bank")
+    end },
+    -- A raid leader takes back a loot record written by mistake.
+    LOOT_UNDO = { "schedule", function(d) return str(d.target, 1, 80) end },
     RECRUIT_MSGS = { "recruitEdit", function(d)
         if type(d.msgs) ~= "table" or #d.msgs < 1 or #d.msgs > 3 then return false end
         for _, m in ipairs(d.msgs) do

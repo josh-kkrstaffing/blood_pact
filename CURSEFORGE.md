@@ -20,6 +20,8 @@ Everything syncs between guild members inside the game. There is no website, no 
 
 **Raid & Loot, and Standings.** DKP awarded and spent, logged for everyone to see. Mistakes are voided, never deleted.
 
+**Reserves, if your guild prefers them to DKP.** The Guild Master picks one loot system for the guild. Under Reserve each selected raider reserves two items off the raid's loot list, everyone sees the picks, and the raid leader locks the list before the raid goes in so every raider holds the same copy inside. The raid leader calls the rolls and records who got what; Blind Tiger never rolls or hands out loot for you.
+
 **Tickets.** Members can raise a concern privately with the guild's leaders.
 
 ## Get ready to raid

@@ -523,7 +523,10 @@ ns.UI.AddTab("kit", "Raid Kit", "view", function(p)
             row.charge:SetPoint("RIGHT", -4, 0)
         end
         local st = Red.State()
+        -- The DKP charge is for DKP guilds. Under Reserve the penalty is a lost
+        -- second pick, on the Reserves tab.
         local can = r.missing ~= nil and not showDay and RBAC.ICan("award") and st ~= nil
+            and not (ns.Reserve and ns.Reserve.On())
         row.charge:SetShown(can)
         if can then
             row.charge:SetText("Charge " .. (st.kitRules.charge or 0) .. " DKP")
