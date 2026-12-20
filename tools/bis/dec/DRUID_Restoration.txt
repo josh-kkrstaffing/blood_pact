@@ -1,0 +1,88 @@
+AUTHOR=Frankensteak|UPDATED=2026-12-16
+Head|BiS|Grovekeeper Cover|Onyxia (token)
+Head|Great|Living Crown|Leatherworking
+Head|Great|Headdress of Enduring Faith|Elder Minderel
+Head|Great|Circlet of Preserved Moments|Raid drop (unconfirmed)
+Head|Good|Hood of Twisted Renewal|Ancient of Decay
+Head|Good|Moonmist Mask|Well of Sorrow
+Neck|BiS|Umbrinoth's Heart|Umbrinoth
+Neck|Great|Animated Chain Necklace|Ramstein the Gorger (Stratholme)
+Neck|Great|Heart of the Fiend|Kirtonos the Herald (Scholomance)
+Neck|Great|Jeweled Amulet of Cainwyn|World drop
+Neck|Good|Dragon's Eye|Shade of Eranikus (Sunken Temple)
+Shoulder|BiS|Grovekeeper Pauldrons|Kathris (token)
+Shoulder|Great|Shoulders of the First Priestess|Anara Chillwind
+Shoulder|Great|Spritewing Mantle|Vaelorian
+Shoulder|Good|Feralheart Mantle|Tier 0.5 questline
+Shoulder|Good|Mooncloth Shoulders|Tailoring
+Shoulder|Good|Sunken Spaulders|Gharalis the Abyssal
+Back|BiS|Shroud of Vitality|Elder Minderel
+Back|Great|Cloak of Wild Majesty|The Wild King
+Back|Great|Hide of the Wild|Leatherworking
+Back|Good|Archivist Cape of Healing|Archivist Galford (Stratholme)
+Back|Good|Soulwoven Drape|Vectus (Scholomance)
+Chest|BiS|Grovekeeper Chestguard|The Wild King (token)
+Chest|Great|Robe of Unseen Whispers|Old Gloomlurker
+Chest|Great|Echoesworn Brigandine|Vaelorian
+Chest|Great|Embrace of the Wind Serpent|Shade of Hakkar (Sunken Temple)
+Chest|Good|Robes of the Exalted|Baron Rivendare (Stratholme)
+Wrist|BiS|Shackles of Lost Sisters|Kathris
+Wrist|Great|Specterskin Bracers|Gharalis the Abyssal
+Wrist|Great|Feralheart Bindings|Tier 0.5 questline
+Wrist|Good|Bleak Howler Armguards|Gizrul the Slavener (Blackrock Spire)
+Wrist|Good|Wyrmthalak's Shackles|Quest: Warlord's Command / Maxwell's Mission
+Hands|BiS|Grovekeeper Handguards|Raid token (unconfirmed)
+Hands|Great|Hands of the Ancestors|Elder Tangleclaw
+Hands|Good|Last Seer's Handwraps|Old Gloomlurker
+Hands|Good|Feralheart Gauntlets|Tier 0.5 questline
+Hands|Good|Hands of the Exalted Herald|Princess Moira Bronzebeard (Blackrock Depths)
+Hands|Good|Wildheart Gloves|The Unforgiven (Stratholme)
+Waist|BiS|Belt of Restorative Gales|Sylvestris Dusksong
+Waist|Great|Stagspeaker Sash|Gharalis the Abyssal
+Waist|Great|Sash of Mercy|World drop
+Waist|Good|Sash of the Broodmother|Onyxia
+Waist|Good|Caretaker's Cord|Pix Xizzix
+Waist|Good|Elderwild Waistcord|Leatherworking
+Legs|BiS|Grovekeeper Legguards|Raid token (unconfirmed)
+Legs|Great|Lucid Slumber Leggings|Dreambound Cache
+Legs|Great|Chaps of Faded Reverie|Raid drop (unconfirmed)
+Legs|Good|Leggings of Arcana|Quest: Leggings of Arcana
+Legs|Good|Elderwild Pants|Leatherworking
+Legs|Good|Devout Skirt|Baron Rivendare (Stratholme)
+Feet|BiS|Footpads of the Sisterhood|Mave Whisperwind
+Feet|Great|Footwraps of Serenity|Lady Starsong
+Feet|Great|Sayaadstep Sandals|Raid drop (unconfirmed)
+Feet|Great|Feralheart Sandals|Tier 0.5 questline
+Feet|Great|Blackthorne Boots|Elder Minderel
+Feet|Good|Ogreseer Tower Boots|Spirestone Lord Magus (Blackrock Spire)
+Ring|BiS|Astraea's Promise|Vaelorian
+Ring|BiS|Warden's Signet of Resolve|The Watchers, Exalted
+Ring|BiS|Votive Ring|Bandalar
+Ring|Great|Watcher's Signet of Resolve|The Watchers, Revered
+Ring|Great|Band of Mending|Sothos and Jarien (Stratholme)
+Ring|Great|Darkened Apotheosis Signet|The Wild King
+Trinket|BiS (HP)|Serenity Field|Pix Xizzix
+Trinket|BiS (MP5)|Darkmoon Card: Blue Dragon|Darkmoon Beast Deck
+Trinket|BiS (MP5)|Burst of Knowledge|Ambassador Flamelash (Blackrock Depths)
+Trinket|BiS (HP)|Royal Seal of Eldre'Thalas|Quest: The Emerald Dream
+Trinket|Great (MP5)|Mindtap Talisman|Magister Kalendris (Dire Maul)
+Trinket|Great (HP)|Dormant Heart of the Mountain|Enchanting
+Main hand|BiS|Fang of the Forlorn|Elder Minderel
+Main hand|Great|Matron's Call|Onyxia
+Main hand|Good|Gift of the Elven Magi|Grand Crusader Dathrohan (Stratholme)
+Main hand|Optional|Lorespinner|Quest: Lethtendris's Web
+Two-hand|BiS|Taldramir, the Whispering Wood|Legendary questline (Hyjal Summit)
+Two-hand|Great|Bough of the World Tree|Legendary questline (Hyjal Summit)
+Two-hand|Great|Twisted Bough of the World Tree|Nythus the Dreambound
+Two-hand|Great|Gallowsbough|Khalith the Dreadspinner
+Two-hand|Good|Glowing Brightwood Staff|World drop
+Two-hand|Good|Hammer of the Grand Crusader|Grand Crusader Dathrohan (Stratholme)
+Off hand|Great|Lei of the Lifegiver|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Great|Penelope's Rose|Kirtonos the Herald (Scholomance)
+Off hand|Good|Ancient Cornerstone Grimoire|Onyxia
+Off hand|Good|Thaurissan's Royal Scepter|Emperor Dagran Thaurissan (Blackrock Depths)
+Off hand|Optional|Despair's End|Nythus the Dreambound
+Idol|BiS|Idol of Swiftness|Enchanting
+Idol|Great|Idol of Synthesis|Pix Xizzix
+Idol|Good|Mystic Mushroom|Enchanting
+Idol|Optional|Idol of Rejuvenation|Mor Grayhoof (Blackrock Spire)

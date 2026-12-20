@@ -1,0 +1,56 @@
+AUTHOR=Lexolas|UPDATED=2026-12-14
+Head|BiS|Feralheart Cap|Tier 0.5 questline
+Head|Alternative BiS|Outlaw's Collar|Leatherworking
+Head|Alternative BiS|Eye of Rend|Warchief Rend Blackhand (Blackrock Spire)
+Head|Good|Ghostshroud|Chest of the Seven (Blackrock Depths)
+Head|Option|Ragefury Eyepatch|Hurley Blackbreath (Blackrock Depths)
+Shoulder|BiS|Darkspear Pauldrons=Theramore Pauldrons|Darkspear Raiders / Theramore, Exalted
+Shoulder|Great|Dark Warder's Pauldrons|Warder Stilgiss (Blackrock Depths)
+Shoulder|Good|Death's Clutch|Ras Frostwhisper (Scholomance)
+Shoulder|Good|Feralheart Epaulets|Tier 0.5 questline
+Back|BiS|Cape of the Black Baron|Baron Rivendare (Stratholme)
+Back|Great|Blackveil Cape|High Interrogator Gerstahn (Blackrock Depths)
+Back|Great|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Good|Shadow Prowler's Cloak|General Drakkisath (Blackrock Spire)
+Chest|BiS|Timbermaw Tunic|Leatherworking
+Chest|Alternative BiS|Dawn Armor|Leatherworking
+Chest|Great|Feralheart Tunic|Tier 0.5 questline
+Chest|Great|Defias Enforcer's Chest|Alcaz Prison
+Chest|Great|Tombstone Breastplate|Darkmaster Gandling (Scholomance)
+Wrist|BiS|Forest Stalker's Bracers|Warsong Outriders / Silverwing Sentinels, Exalted
+Wrist|Great|Warpwood Bracers|Quest: Lethtendris's Web
+Wrist|Great|Bracers of the Eclipse|Prince Tortheldrin (Dire Maul)
+Wrist|Great|Deepfury Bracers|World drop
+Wrist|Great|Wristguards of Renown|Emperor Dagran Thaurissan (Blackrock Depths)
+Hands|BiS|Raider Gloves=Theramore Gloves|Darkspear Raiders / Theramore, Exalted
+Hands|Alternative BiS|Timbermaw Brawlers|Leatherworking
+Hands|Great|Panic Hands|Quest: Deadliest Catch
+Waist|BiS|Shifter's Belt|Pix Xizzix
+Waist|Great|Might of the Timbermaw|Leatherworking
+Waist|Good|Cloudrunner Girdle|Quartermaster Zigris (Blackrock Spire)
+Waist|Good|Skulker's Leather Waistguard|Leatherworking
+Legs|BiS|Warbear Woolies|Leatherworking
+Legs|Great|Plaguehound Leggings|Stratholme trash
+Feet|BiS|Swiftwalker Boots|Princess Moira Bronzebeard (Blackrock Depths)
+Feet|Great|Mongoose Boots|Leatherworking
+Feet|Great|Sandstalker Ankleguards|Zerillis (Zul'Farrak)
+Neck|BiS|Amulet of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great|Mark of Fordring|Quest: In Dreams
+Neck|Good|Pendant of Celerity|Lord Valthalak (Blackrock Spire)
+Neck|Good|Skibi's Pendant|World drop
+Ring|BiS|Cutthroat's Signet|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Good|Magma Forged Band|Blackrock Depths secret safe
+Ring|Good|Myrmidon's Signet|World drop
+Trinket|BiS|Blackhand's Breadth|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|BiS|Behemoth Bones|Blackmaw Behemoth
+Trinket|Alternative BiS|Flamebreak Talisman|Unbound Spirit (Blackmaw Hold)
+Trinket|Alternative BiS|Heart of Wyrmthalak|Overlord Wyrmthalak (Blackrock Spire)
+Trinket|Alternative BiS|Counterattack Lodestone|Dire Maul tribute
+Two-hand|BiS|The Unstoppable Force|Frostwolf Clan / Stormpike Guard, Exalted
+Two-hand|Alternative BiS|Legionite Glaive|Blacksmithing
+Two-hand|Great|Ice Barbed Spear|Quest (Alterac Valley)
+Two-hand|Great|Bonecrusher|Quest: Treasure of the Shen'dralar
+Two-hand|Great|Beastslayer's Trident|Quest (Azshara)
+Idol|BiS|Idol of the Dream|Enchanting
+Idol|Great|Idol of Ferocity|Lord Roccor (Blackrock Depths)
+Idol|Great|Howling Idol|Pix Xizzix

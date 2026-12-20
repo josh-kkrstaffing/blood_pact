@@ -1,0 +1,79 @@
+AUTHOR=Riyani|UPDATED=2026-12-15
+Head|BiS|Stalwart Helm|Blacksmithing
+Head|Great|Enriched Thorium Helm|Blacksmithing
+Head|Good|Soulforge Faceguard|Tier 0.5 questline
+Head|Good|The Black Helm|Marduk Blackpool (Scholomance)
+Head|Option|Gyth's Skull|Gyth (Blackrock Spire)
+Shoulder|BiS|Stockade Pauldrons|World drop
+Shoulder|BiS Offensive|Soulforge Spaulders|Tier 0.5 questline
+Shoulder|Great|Soulforge Pauldrons|Tier 0.5 questline
+Shoulder|Good|Warder's Pauldrons|Blacksmithing
+Shoulder|Option|Spaulders of Valor|Warchief Rend Blackhand (Blackrock Spire)
+Back|BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Shifting Cloak|Leatherworking
+Back|Good|Redoubt Cloak|Mizzle the Crafty (Dire Maul)
+Back|Option|Stalwart Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Option|Regal Direhorn Drape|Direhorn Matriarch (Shaper's Terrace)
+Chest|BiS|Soulforge Chestguards|Tier 0.5 questline
+Chest|Great|Breastplate of the Chromatic Flight|Quest
+Chest|Great|Enriched Thorium Breastplate|Blacksmithing
+Chest|Great|Soulforge Breastplate|Tier 0.5 questline
+Chest|Good|Deathbone Chestplate|Scholomance
+Wrist|BiS|Soulforge Wristguards|Tier 0.5 questline
+Wrist|Great|Warder's Wristguards|Blacksmithing
+Wrist|Good|Soulforge Bracers|Quest: An Earnest Proposition
+Wrist|Option|Iron-Wrought Cuffs|Alcaz Prison
+Wrist|Option|Blessed Plate Bracers|Blacksmithing
+Hands|BiS|Soulforge Handguards|Tier 0.5 questline
+Hands|Great|Warder's Gloves|Blacksmithing
+Hands|Great|Soulforge Gauntlets|Tier 0.5 questline
+Hands|Good|Deathbone Gauntlets|Scholomance
+Hands|Option|Force Imbued Gauntlets|Illyanna Ravenoak (Dire Maul)
+Waist|BiS Defensive|Warder's Waistguard|Blacksmithing
+Waist|BiS Offensive|Vindicator's Belt|Pix Xizzix, 100 Tarnished Undermine Real
+Waist|Great|Deathbone Girdle|Scholomance
+Waist|Great|Soulforge Belt|Tier 0.5 questline
+Waist|Good|Soulforge Waistguard|Tier 0.5 questline
+Legs|Great|Soulforge Legguards|Tier 0.5 questline
+Legs|Great|Enriched Thorium Leggings|Blacksmithing
+Legs|Great|Legplates of Vigilance|Quest: Sothos and Jarien's Heirlooms
+Legs|Great|Deathbone Legguards|Scholomance
+Legs|Good|Legplates of the Eternal Guardian|Doom'rel (Blackrock Depths)
+Feet|BiS|Soulforge Warboots|Tier 0.5 questline
+Feet|Great|Warder's Sabatons|Blacksmithing
+Feet|Good|Deathbone Sabatons|Scholomance
+Feet|Good|Soulforge Sabatons|Tier 0.5 questline
+Feet|Option|Entrenching Boots|Grizzle (Blackrock Depths)
+Neck|BiS|Horn of Ve'han|Quest: Work Well Done
+Neck|Great|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Good|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Good|Beads of Ogre Mojo|Quest: Falrin's Vendetta
+Neck|Good|Medallion of Grand Marshal Morris|World drop
+Ring|BiS|Ring of Awareness|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Drakeclaw Band of the Defender|Weaver (Sunken Temple)
+Ring|Great|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Great|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Ring|Good|Naglering|Golem Lord Argelmach (Blackrock Depths)
+Ring|Option|Blood of the Martyr|Quest: Aurius' Reckoning
+Trinket|Defensive BiS|The Lion Horn of Stormwind|World drop
+Trinket|Offensive BiS|Adaptive Combat Assistant|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Defensive Great|Defender's Grip Stabilizer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|Offensive Great|Heart of Wyrmthalak|Overlord Wyrmthalak (Blackrock Spire)
+Trinket|Offensive Great|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
+Trinket|Defensive Good|Force of Will|General Angerforge (Blackrock Depths)
+Trinket|Offensive Good|Darkmoon Card: Maelstrom|Darkmoon Elementals Deck
+Main hand|BiS|Sageblade|Blacksmithing
+Main hand|BiS|Hand of Edward the Odd|World drop
+Main hand|Great|Flurry Axe|World drop
+Main hand|Good|Blade of Necromancy|Kormok (Scholomance)
+Main hand|Good|Iceblade Hacker|Ras Frostwhisper (Scholomance)
+Main hand|Good|Mastersmith's Hammer|Goraluk Anvilcrack (Blackrock Spire)
+Off hand|Offensive BiS|Blackskull Shield|World drop
+Off hand|Great|Draconian Deflector|General Drakkisath (Blackrock Spire)
+Off hand|Great|Draconian Aegis of the Legion|Lord Valthalak (Blackrock Spire)
+Off hand|Great|Skullflame Shield|World drop
+Off hand|Good|Intricately Runed Shield|Ras Frostwhisper (Scholomance)
+Libram|BiS|Libram of Fervor|World drop
+Libram|Great|Libram of Law|Pix Xizzix, 50 Tarnished Undermine Real
+Libram|Good|Steadfast Libram|Enchanting
+Libram|BiS vs Undead|Tenets of the Silver Hand|Enchanting

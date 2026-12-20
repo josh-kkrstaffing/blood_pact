@@ -1,0 +1,97 @@
+AUTHOR=Harreks|UPDATED=2026-12-16
+Head|BiS|Soulforge Crown|Tier 0.5 questline
+Head|Great|Living Crown|Leatherworking
+Head|Good|Justice Headpiece|Onyxia (token)
+Head|Good|Hood of Twisted Renewal|Ancient of Decay
+Head|Good|Headdress of Enduring Faith|Elder Minderel
+Head|Good|Bad Hat|Quest: Deadliest Catch
+Head|Good|Insightful Hood|Cho'Rush the Observer (Dire Maul)
+Shoulder|BiS|Justice Epaulets|Kathris (token)
+Shoulder|Great|Darkspear Mantle=Theramore Mantle|Darkspear Raiders / Theramore, Exalted
+Shoulder|Great|Sunken Spaulders|Gharalis the Abyssal
+Shoulder|Good|Soulforge Epaulets|Tier 0.5 questline
+Shoulder|Good|Gravesilk Mantle|Khalith the Dreadspinner
+Shoulder|Good|Patient Terror Pauldrons|Old Gloomlurker
+Shoulder|Good|Dawnbringer Shoulders|Blacksmithing
+Back|BiS|Hide of the Wild|Leatherworking
+Back|Great|Shroud of Vitality|Elder Minderel
+Back|Good|Sapphiron Drape|Onyxia
+Back|Good|Drape of Recovery|Pix Xizzix
+Back|Good|Battle Healer's Cloak=Caretaker's Cape|Warsong Outriders / Silverwing Sentinels, Honored
+Back|Option|Cloak of the Cosmos|Immol'thar (Dire Maul)
+Chest|BiS|Justice Tunic|The Wild King (token)
+Chest|Great|Gloomhide Chestguard|Old Gloomlurker
+Chest|Great|Crownroar Chestplate|Shaper's Terrace
+Chest|Good|Garb of Endless Gleam|Amethrax
+Chest|Good|Breastplate of Salvation|Blacksmithing
+Chest|Good|Robe of Unseen Whispers|Old Gloomlurker
+Chest|Option|Soulforge Embrace|Tier 0.5 questline
+Chest|Option|Robes of the Exalted|Baron Rivendare (Stratholme)
+Wrist|BiS|Snowdrift Bindings|Elder Minderel
+Wrist|Great|Deepwell Armguards|Chillhowl
+Wrist|Great|Rootsilk Cuffs|Barrow Deeps trash
+Wrist|Situational|Dawnbloom Bracers|Gharalis the Abyssal
+Wrist|Good|Loomguard Armbraces|Kirtonos the Herald (Scholomance)
+Wrist|Good|Spiritbound Wristguards|Vaelorian
+Wrist|Option|Bracers of Prosperity|King Gordok (Dire Maul)
+Wrist|Option|Soulforge Bindings|Tier 0.5 questline
+Hands|Great|Venomclasp Gauntlets|Khalith the Dreadspinner
+Hands|Great|Hands of the Ancestors|Elder Tangleclaw
+Hands|Good|Justice Gloves|Hyjal Summit (token)
+Hands|Good|Last Seer's Handwraps|Old Gloomlurker
+Hands|Good|Gauntlets of Lunar Resolve|Anara Chillwind
+Hands|Good|Harmonious Gauntlets|King Gordok (Dire Maul)
+Hands|Good|Soulforge Fists|Tier 0.5 questline
+Hands|Option|Gilded Gauntlets|Mother Smolderweb (Blackrock Spire)
+Waist|BiS|Belt of Restorative Gales|Sylvestris Dusksong
+Waist|Great|Sash of Mercy|Drop
+Waist|Great|Girdle of Soothing Winds|Sylvestris Dusksong
+Waist|Great|Redeemer's Waistcord|Pix Xizzix
+Waist|Good|Sash of the Broodmother|Onyxia
+Waist|Good|Soulforge Cord|Tier 0.5 questline
+Waist|Option|Whipvine Cord|Alzzin the Wildshaper (Dire Maul)
+Legs|BiS|Justice Legplates|Barrow Deeps (token)
+Legs|Great|Miststalker Leggings|Old Gloomlurker
+Legs|Great|Martyr's Legplates|Blacksmithing
+Legs|Good|Starfall Leggings|Anara Chillwind
+Legs|Good|Tanglemoss Leggings|Tendris Warpwood (Dire Maul)
+Legs|Good|Padre's Trousers|Illyanna Ravenoak (Dire Maul)
+Legs|Good|Ghoul Skin Leggings|Scholomance
+Legs|Option|Soulforge Leggings|Tier 0.5 questline
+Feet|BiS|Justice Treads|Tracker Stillwind (token)
+Feet|Great|Broodweaver's Sabatons|Khalith the Dreadspinner
+Feet|Good|Boots of Gentle Rain|Gharalis the Abyssal
+Feet|Good|Fallen Grove Sabatons|Ancient of Decay
+Feet|Option|Soulforge Treads|Tier 0.5 questline
+Feet|Option|Verdant Footpads|Stonespine (Stratholme)
+Feet|Option|Boots of the Full Moon|Captain Kromcrush (Dire Maul)
+Neck|BiS|Whisperchain Amulet|Kathris
+Neck|Great|Animated Chain Necklace|Ramstein the Gorger (Stratholme)
+Neck|Good|Jeweled Amulet of Cainwyn|Drop
+Neck|Good|Heart of the Fiend|Kirtonos the Herald (Scholomance)
+Neck|Option|Tooth of Gnarr|General Drakkisath (Blackrock Spire)
+Ring|BiS|Darkened Apotheosis Signet|The Wild King
+Ring|BiS|Warden's Signet of Resolve|The Watchers, Exalted
+Ring|Great|Votive Ring|Bandalar
+Ring|Great|Fordring's Seal|Quest: In Dreams
+Ring|Good|Band of Mending|Grand Crusader Dathrohan (Stratholme)
+Ring|Good|Blessed Band of Light|Pix Xizzix
+Ring|Option|Rosewine Circle|Urok Doomhowl (Blackrock Spire)
+Trinket|BiS|Serenity Field|Pix Xizzix
+Trinket|BiS|Royal Seal of Eldre'Thalas|Quest: The Light and How To Swing It
+Trinket|Great|Second Wind|Golem Lord Argelmach (Blackrock Depths)
+Trinket|Great|Burst of Knowledge|Ambassador Flamelash (Blackrock Depths)
+Main hand|BiS|Matron's Call|Onyxia
+Main hand|Great|Hammer of the Grand Crusader|Grand Crusader Dathrohan (Stratholme)
+Main hand|Good|Masterwork Crimson Hammer|Crimson Hammersmith (Stratholme)
+Main hand|Option|Hammer of Divine Might|Kormok (Scholomance)
+Off hand|BiS|Evergreen Shield|Blacksmithing
+Off hand|Great|Lei of the Lifegiver|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Great|Despair's End|Nythus the Dreambound
+Off hand|Great|Penelope's Rose|Kirtonos the Herald (Scholomance)
+Off hand|Great|Thaurissan's Royal Scepter|Emperor Dagran Thaurissan (Blackrock Depths)
+Off hand|Great|Brightly Glowing Stone|King Gordok (Dire Maul)
+Libram|BiS|Libram of Infusion|Enchanting
+Libram|Great|Libram of Economy|Pix Xizzix
+Libram|Good|Libram of Holy Alacrity|Enchanting
+Libram|Good|Libram of Divinity|Scholomance

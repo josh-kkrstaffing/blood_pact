@@ -1,0 +1,80 @@
+AUTHOR=Lucenia|UPDATED=2026-12-14
+Head|BiS|Starsong Circlet|Council of Thorns
+Head|BiS|Coif of The Five Thunders|Tier 0.5 questline
+Head|Great|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
+Head|Great|Blue Dragonscale Helm|Leatherworking
+Head|Good|Mask of the Unforgiven|The Unforgiven (Stratholme)
+Head|Good|Triumphant Skullcap of Magic|World drop
+Shoulder|BiS|Skyhowl Spaulder|Elder Tangleclaw
+Shoulder|BiS|Pauldrons of The Five Thunders|Tier 0.5 questline
+Shoulder|Great|Mantle of the Timbermaw|Tailoring
+Shoulder|Great|Argent Shoulders|Tailoring
+Shoulder|Great|Ironfeather Shoulders|Leatherworking
+Shoulder|Good|Masterwork Pauldrons of Magic|World drop
+Back|BiS|Decayer's Drape|Ancient of Decay
+Back|BiS|Arcanoweave Cloak|Pix Xizzix, 75 Tarnished Undermine Real
+Back|Great|Archivist Cape of Magic|Archivist Galford (Stratholme)
+Back|Great|Master's Cloak of Magic|World drop
+Back|Good|Hide of the Wild|Leatherworking
+Chest|BiS|Robe of Withered Boughs|Ancient of Decay
+Chest|BiS|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
+Chest|Great|Ironfeather Breastplate|Leatherworking
+Chest|Great|Alanna's Embrace|Ras Frostwhisper (Scholomance)
+Chest|Great|Vest of The Five Thunders|Tier 0.5 questline
+Wrist|BiS|Vambraces of Echoing Stone|Amethrax
+Wrist|BiS|Bindings of The Five Thunders|Tier 0.5 questline
+Wrist|Great|Masterwork Bracers of Magic|World drop
+Wrist|Great|Darkwater Bracers of Magic|Atal'alarion (Sunken Temple)
+Wrist|Good|Tearfall Bracers of Magic|The Unforgiven (Stratholme)
+Hands|BiS|Grips of Influence|Onyxia
+Hands|BiS|Gauntlets of The Five Thunders|Tier 0.5 questline
+Hands|Great|Skyfury Gauntlets|Quest: The Darkreaver Menace
+Hands|Great|Storm Gauntlets|Leatherworking
+Hands|Good|Slaghide Gauntlets of Magic|Urok Doomhowl (Blackrock Spire)
+Waist|BiS|Starcaller Cord|Vaelorian
+Waist|BiS|Cord of The Five Thunders|Tier 0.5 questline
+Waist|Great|Belt of the Archmage|Tailoring
+Waist|Great|Sash of the Windreaver|The Windreaver (Silithus)
+Waist|Great|Ban'thok Sash|Ok'thor the Breaker (Blackrock Depths)
+Legs|BiS|Miststalker Leggings|Old Gloomlurker
+Legs|BiS|Ironfeather Leggings|Leatherworking
+Legs|Great|Pristine Scorpid Leggings|Leatherworking
+Legs|Good|Kilt of The Five Thunders|Tier 0.5 questline
+Legs|Good|Masterwork Legplates of Magic|World drop
+Feet|BiS|Phasewalkers|Anara Chillwind
+Feet|BiS|Slippers of The Five Thunders|Tier 0.5 questline
+Feet|Great|Greaves of Withering Despair|High Interrogator Gerstahn (Blackrock Depths)
+Feet|Great|Masterwork Boots of Magic|World drop
+Feet|Great|Waterspout Boots|Hydrospawn (Dire Maul)
+Neck|BiS|King's Covenant|The Wild King
+Neck|BiS|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Great|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
+Neck|Great|Star of Mystaria|Balnazzar (Stratholme)
+Neck|Great|Chains of the Lich|Balzaphon (Stratholme)
+Ring|BiS|Band of the Bound Wyrm|Nythus the Dreambound
+Ring|BiS|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|BiS|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Great|Elemental Focus Band|Prince Skaldrenox (Silithus)
+Ring|Great|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Trinket|BiS|Prism of Duality|Anara Chillwind
+Trinket|BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
+Trinket|BiS|Royal Seal of Eldre'Thalas|Quest: Frost Shock and You
+Trinket|Great|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
+Trinket|Great|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Great|Smolderweb's Eye|Mother Smolderweb (Blackrock Spire)
+Trinket|Great|Frozen Heart of the Mountain|Enchanting
+Main hand|BiS|Bandalar's Grasp|Bandalar
+Main hand|Great|Hand of Edward the Odd|World drop
+Main hand|Great|Witchblade|Darkmaster Gandling (Scholomance)
+Main hand|Great|Mastersmith's Hammer|Goraluk Anvilcrack (Blackrock Spire)
+Two-hand|Great|Headmaster's Charge|Darkmaster Gandling (Scholomance)
+Two-hand|Great|Lord Valthalak's Staff of Command|Lord Valthalak (Blackrock Spire)
+Two-hand|Great|Staff of Sorrow|Mopes (Blackmaw Hold)
+Off hand|BiS|Crystalline Rampart|Amethrax
+Off hand|Great|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Great|Spirit of Aquementas|Quest: It's Dangerous to Go Alone
+Off hand|Great|Tome of the Lost|General Drakkisath (Blackrock Spire)
+Totem|BiS|Totem of the Storm|World drop
+Totem|Good|Totem of Thunder|Enchanting
+Totem|Good|Burning Totem|Pix Xizzix
+Totem|Good|Polished Driftwood Icon|Enchanting

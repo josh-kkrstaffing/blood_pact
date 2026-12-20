@@ -1,0 +1,65 @@
+AUTHOR=warstry|UPDATED=2026-12-01
+Head|BiS|Darkmantle Cap|Quest / vendor
+Head|Great|Mask of the Unforgiven|The Unforgiven (Stratholme)
+Head|Great|Eye of Rend|Warchief Rend Blackhand (Blackrock Spire)
+Head|Good|Shadowcraft Cap|Darkmaster Gandling (Scholomance)
+Shoulder|BiS|Darkspear Pauldrons=Theramore Pauldrons|Darkspear Raiders / Theramore, Exalted
+Shoulder|Great|Darkmantle Spaulders|Quest
+Shoulder|Great|Truestrike Shoulders|Pyroguard Emberseer (Blackrock Spire)
+Shoulder|Great|Shadowcraft Spaulders|Cannon Master Willey (Stratholme)
+Back|BiS|Howler's Furs|Pix Xizzix, 75 Tarnished Undermine Real
+Back|BiS|Cape of the Black Baron|Baron Rivendare (Stratholme)
+Back|Great|Deathguard's Cloak=Cloak of the Honor Guard|The Defilers / League of Arathor, Exalted
+Back|Great|Blackveil Cape|High Interrogator Gerstahn (Blackrock Depths)
+Chest|BiS|Dawn Armor|Leatherworking
+Chest|Great|Timbermaw Tunic|Leatherworking
+Chest|Great|Darkmantle Tunic|Quest / vendor
+Chest|Good|Shadowcraft Tunic|General Drakkisath (Blackrock Spire)
+Wrist|BiS|Bracers of the Eclipse|Prince Tortheldrin (Dire Maul)
+Wrist|Great|Darkmantle Bracers|Quest / vendor
+Wrist|Great|Deepfury Bracers|World drop
+Wrist|Good|Shadowcraft Bracers|Scholomance
+Hands|BiS|Devilsaur Gauntlets|Leatherworking
+Hands|BiS|Darkmantle Grips|Quest / vendor
+Hands|Great|Stormshroud Gloves|Leatherworking
+Hands|Good|Shadowcraft Gloves|Shadow Hunter Vosh'gajin (Blackrock Spire)
+Waist|BiS|Assassin's Waistguard|Pix Xizzix
+Waist|Great|Defiler's Leather Girdle=Highlander's Leather Girdle|The Defilers / League of Arathor, Honored
+Waist|Good|Might of the Timbermaw|Leatherworking
+Waist|Good|Darkmantle Belt|Quest
+Legs|BiS|Devilsaur Leggings|Leatherworking
+Legs|Great|Darkmantle Pants|Quest
+Legs|Good|Shadowcraft Pants|Baron Rivendare (Stratholme)
+Legs|Good|Stormshroud Pants|Leatherworking
+Feet|BiS|Darkmantle Footpads|Quest / vendor
+Feet|Great|Swiftwalker Boots|Princess Moira Bronzebeard (Blackrock Depths)
+Feet|Great|Shadowcraft Boots|Rattlegore (Scholomance)
+Feet|Great|Mongoose Boots|Leatherworking
+Neck|BiS|Mark of Fordring|Quest: In Dreams
+Neck|BiS|Beads of Ogre Might|Quest: Falrin's Vendetta
+Neck|Great|Pendant of Celerity|Lord Valthalak (Blackrock Spire)
+Neck|Good|Imperial Jewel|Emperor Dagran Thaurissan (Blackrock Depths)
+Ring|BiS|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|BiS|Cutthroat's Signet|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Great|Blackstone Ring|Princess Theradras (Maraudon)
+Ring|Great|Tarnished Elven Ring|Dire Maul tribute
+Trinket|BiS|Heart of Wyrmthalak|Overlord Wyrmthalak (Blackrock Spire)
+Trinket|BiS|Highborne Research Tablet|Quest: Your Final Reward
+Trinket|Great|Hand of Justice|Emperor Dagran Thaurissan (Blackrock Depths)
+Trinket|Great|Blackhand's Breadth|Quest: For The Horde! / General Drakkisath's Demise
+Trinket|Great|Behemoth Bones|Blackmaw Behemoth
+Main hand|BiS|Teebu's Blazing Longsword|World drop
+Main hand|BiS|Persuader|Blacksmithing
+Main hand|BiS|Ironfoe|Emperor Dagran Thaurissan (Blackrock Depths)
+Main hand|BiS (dagger)|Felstriker|Warchief Rend Blackhand (Blackrock Spire)
+Main hand|Great|Sword of Zeal|World drop
+Main hand|Great|Dal'Rend's Sacred Charge|Warchief Rend Blackhand (Blackrock Spire)
+Off hand|BiS|Flurry Axe|World drop
+Off hand|BiS|Felstriker|Warchief Rend Blackhand (Blackrock Spire)
+Off hand|Great|Alcor's Sunrazor|World drop
+Off hand|Great|Talon of Tor'Rel|Tor'Rel (Shaper's Terrace)
+Off hand|Great|Distracting Dagger|Prince Tortheldrin (Dire Maul)
+Ranged|BiS|Precisely Calibrated Boomstick|World drop
+Ranged|BiS|Satyr's Bow|Zevrim Thornhoof (Dire Maul)
+Ranged|Great|Deep Jungle Rifle|Thunderhoof (Shaper's Terrace)
+Ranged|Great|Blackcrow|Shadow Hunter Vosh'gajin (Blackrock Spire)
