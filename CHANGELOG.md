@@ -1,11 +1,18 @@
 # Changelog
 
+## 2.14.0
+
+- Reserves: clicking an item on the loot list now opens its item card, a pop-out beside the window. It shows the item's icon, the game's own tooltip with every stat, your character wearing the item, and who has reserved it. Rings, necks, trinkets and tokens have nothing to show on the character
+- The card has three buttons. Reserve takes one of your picks. Reserve x2 puts both picks on the item for two rolls. Unreserve takes a pick back
+- Two reserves in all: two different items, or one double. A double uses both, so it is refused while you hold a pick on another item
+- Clicking a row in the reserve list opens that item's card too, and loot list rows now show the item's icon and quality colour and the game's tooltip on hover
+- All 388 items on the raid loot lists now carry the game's item number, from the item links in Method's Phase 1 raid loot guide. Icons, stats and the preview come from the game itself; nothing is bundled
+
 ## 2.13.0
 
 - New loot system: Reserve. In Settings the Guild Master ticks DKP or Reserve for the whole guild, and every guild member's tabs follow once it syncs. Under Reserve the Standings tab goes, a Reserves tab appears, and Raid & Loot shows the loot history. Nothing is deleted by switching: DKP balances and loot history stay
-- Reserves tab: pick a raid, then click an item on its loot list to open its item card, and press Reserve, or Reserve x2 to put both picks on it for two rolls. Two reserves in all: two different items, or one double. Unreserve takes a pick back. Anyone can sign up on the Raids tab, and you can reserve once a Team Captain or above selects you. Everyone in the guild sees every pick
-- Loot lists for Hyjal Summit, Barrow Deeps and Onyxia's Lair ship with the addon: 388 items by boss, as listed in Method's Phase 1 raid loot guide (updated Dec 19), each with the game's item number
-- Item card: a pop-out beside the window with the item's icon, the game's own tooltip with every stat, your character wearing the item, who has reserved it, and the Reserve and Unreserve buttons. The icon, stats and preview come from the game itself; nothing is bundled. Rings, necks, trinkets and tokens have nothing to show on the character
+- Reserves tab: pick a raid, then click an item on its loot list to reserve it. Two picks each; both on one item is two rolls. Anyone can sign up on the Raids tab, and you can reserve once a Team Captain or above selects you. Everyone in the guild sees every pick
+- Loot lists for Hyjal Summit, Barrow Deeps and Onyxia's Lair ship with the addon: 388 items by boss, as listed in Method's Phase 1 raid loot guide (updated Dec 19). Item names and slots only, so rows have no game tooltip
 - Hard reserves are there for raid leaders who want them and can be left alone: a Team Captain or above can hold an item out, and picks on it stop counting
 - Lock reserves: the raid leader presses it before the raid goes in. The lock carries the whole list, so every raider holds the same copy inside the raid, where the game stops addons talking. Have raiders check they see LOCKED before they zone in
 - Raid Kit rule: a raider whose ready check that day showed no flask or no food loses their second pick at the lock. After the lock the raid leader can take it with one button. A raider with both picks on one item keeps one roll
