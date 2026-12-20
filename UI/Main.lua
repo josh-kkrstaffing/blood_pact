@@ -31,6 +31,9 @@ end
 
 local function allowed(tab) return RBAC.ICan(tab.action) and (not tab.when or tab.when()) end
 
+-- The main window, for pop-outs that sit beside it. nil until it has been opened.
+function UI.Frame() return frame end
+
 function UI.Say(msg)
     ns.Print(msg)
     if frame and frame.feedback then frame.feedback:SetText(U.Safe(msg, 200)) end
