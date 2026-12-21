@@ -3665,6 +3665,16 @@ run(member, "reserve: history", function()
     member.ns.UI.Refresh()
     check(not tabShown(member, "Raid & Loot"), "under Reserve there is no separate Raid & Loot tab")
     clickText(member, "Reserves")
+    clock = clock + 1
+    check(clickText(member, "Help"), "the Reserves tab has a Help button for every guild member")
+    local helpShown, leaderPart = false, false
+    for _, w in ipairs(member.widgets) do
+        if w:IsVisible() and type(w._.text) == "string" then
+            if w._.text:find("Two reserves per raid", 1, true) then helpShown = true end
+            if w._.text:find("For raid leaders", 1, true) then leaderPart = true end
+        end
+    end
+    check(helpShown and not leaderPart, "it opens the rules in the game, without the raid leader's part for a raider")
     local sawLoot, sawBonus, sawList = false, false, false
     for _ = 1, 3 do
         clock = clock + 1

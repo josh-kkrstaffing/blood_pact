@@ -2667,6 +2667,25 @@ test("loot chat line: who and what, in the game's own wording", function()
     eq(V.LootTarget(st, "Deathbringer", NOW + 14 * 3600), nil)                  -- the raid is long over
 end)
 
+test("help: the Reserve rules in the game, with the leader's part for leaders only", function()
+    local st = Red.Build(newStore())
+    local kit = V.KitLines(st)
+    eq(#kit, 6)
+    eq(kit[1], "  Tank: Elixir of the Phalanx, Major Troll's Blood Elixir, Elixir of Brute Force")
+    local raider, leader = V.HelpText(false, kit), V.HelpText(true, kit)
+    local function has(lines, words)
+        for _, l in ipairs(lines) do if l:find(words, 1, true) then return true end end
+        return false
+    end
+    eq(has(raider, "Two reserves per raid"), true)
+    eq(has(raider, "one +1 for each progression night"), true)
+    eq(has(raider, "Tank: Elixir of the Phalanx"), true)             -- the guild's own kit lists
+    eq(has(raider, "For raid leaders"), false)
+    eq(has(leader, "For raid leaders"), true)
+    eq(#leader > #raider, true)
+    eq(raider[#raider] ~= " ", true)
+end)
+
 test("one role per raider: limited to the class, and the sign-up and loot filter follow it", function()
     local K = ns.Kit
     eq(K.RoleAllowed("MAGE", "caster"), true); eq(K.RoleAllowed("MAGE", "hunter"), false)   -- no picking Hunter for one elixir

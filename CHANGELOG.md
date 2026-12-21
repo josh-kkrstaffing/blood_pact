@@ -12,6 +12,7 @@ Raid night in fewer steps.
 - Recording loot: when an item on the raid's list is handed out, the raid leader's Blind Tiger reads the game's "receives loot" line and offers it at the bottom of the leader tools. One click records how it was won: Reserve, Need, Greed or Bank, or Skip. It only reads the line. It doesn't roll, choose a winner or hand anything out
 - Item card: Reserve is always there. Reserve x2, Reserve +1 and Unreserve only show when you can use them
 - The title bar says "records waiting for Officer confirmation" where it said "provisional"
+- Reserves has a Help button for every guild member. It opens "How Reserve works" beside the window: the steps for raiders, the rules, the +1 reserve and the kit rule, with each role's elixirs taken from the guild's own Raid Kit lists. Team Captains and above also see the raid leader's steps
 
 ## 2.17.0
 

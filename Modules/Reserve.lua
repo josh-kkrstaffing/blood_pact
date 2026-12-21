@@ -748,6 +748,7 @@ end
 function V.ShowCard(item)
     local main = ns.UI.Frame and ns.UI.Frame()
     if not (main and V.Item(item)) then return end
+    if V.HideHelp then V.HideHelp() end
     if not card then
         card = CreateFrame("Frame", nil, main)
         card:SetSize(560, 430)
@@ -848,8 +849,110 @@ function V.HideCard()
     if card then card:Hide() end
 end
 
+---------------------------------------------------------------------------
+-- Help: how Reserve works, inside the game. A pop-out beside the window,
+-- opened from the Help button on the Reserves tab. The kit lines are built
+-- from the guild's own Raid Kit lists, so they follow any change made there.
+---------------------------------------------------------------------------
+V.HELP = {
+    { "For raiders", {
+        "1. Set your role once: the Role button on the Raids tab, from the roles your class can play. Your sign-up, kit list, kit check and loot filter follow it.",
+        "2. Sign up on the Raids tab. Anyone can. A Team Captain or above selects who goes, and only selected raiders can reserve.",
+        "3. Press Reserves for this raid. Click an item for its card (stats, a try-on preview, what you wear now), then Reserve.",
+        "4. Bring your full kit to the ready check.",
+        "5. Before you zone in, check this tab says LOCKED. That is the list the raid leader rolls from.",
+    } },
+    { "The rules", {
+        "Two reserves per raid: two different items, or both on one item for two rolls (Reserve x2). Everyone in the guild can see them. Change them freely until the list is locked.",
+        "Reserved by one raider: it is theirs. Reserved by several: they roll, and ties roll again. Reserved by nobody: Need for main spec, then Greed, then the guild bank.",
+        "If an item drops twice, the raiders still in line roll for it and the first winner is out. Winning one reserve doesn't cost you the other.",
+        "The raid leader calls the rolls and hands out the loot. Blind Tiger doesn't roll or hand out anything.",
+    } },
+    { "The +1 reserve", {
+        "You earn one +1 for each progression night you attend. It is an extra pick on a later raid, on top of your two: Reserve +1 on the item card, one per raid. It is used up when that list is locked.",
+    } },
+    { "The kit rule", {
+        "At the ready check you need everything on your role's list: flask, food, every elixir, and a weapon buff where the list has one.",
+        "Missing anything costs a +1 if you hold one, and you keep both picks. With no +1, you lose your second pick.",
+    } },
+}
+V.HELP_LEADER = { "For raid leaders", {
+    "Schedule the raid and tick Progression night if it is one. Select raiders in the roster. Run a ready check outside the raid, then press Lock reserves and do the pull timer.",
+    "Call the rolls from the locked list. When you hand out an item it shows at the bottom of the leader tools: click Reserve, Need, Greed or Bank. Boss kills take attendance, which is what pays the +1 on a progression night.",
+} }
+
+-- The help text as lines, for this player. Pure but for the kit lists it is given.
+function V.HelpText(leader, kitLines)
+    local out = {}
+    local function section(s)
+        out[#out + 1] = "|cffffd100" .. s[1] .. "|r"
+        for _, line in ipairs(s[2]) do out[#out + 1] = line end
+        if s[1] == "The kit rule" then
+            for _, line in ipairs(kitLines or {}) do out[#out + 1] = line end
+        end
+        out[#out + 1] = " "
+    end
+    for _, s in ipairs(V.HELP) do section(s) end
+    if leader then section(V.HELP_LEADER) end
+    out[#out] = nil
+    return out
+end
+
+-- "Tank: elixir, elixir, elixir" for each role, from the guild's kit lists.
+function V.KitLines(st)
+    local K, out = ns.Kit, {}
+    if not (K and st) then return out end
+    for _, role in ipairs(K.ROLES) do
+        local elixirs = K.Elixirs(K.List(st, role))
+        if #elixirs > 0 then out[#out + 1] = "  " .. K.ROLE_LABEL[role] .. ": " .. U.Safe(table.concat(elixirs, ", "), 160) end
+    end
+    return out
+end
+
+local help
+function V.ToggleHelp()
+    local main = ns.UI.Frame and ns.UI.Frame()
+    if not main then return end
+    if help and help:IsShown() then help:Hide() return end
+    if not help then
+        help = CreateFrame("Frame", nil, main)
+        help:SetSize(560, 600)
+        help:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, 0)
+        help:SetFrameStrata("DIALOG")
+        help:SetClampedToScreen(true)
+        help:EnableMouse(true)
+        W.Glass(help, true)
+        W.Button(help, "X", 22, 20, function() help:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+        local title = W.Text(help, "How Reserve works", "GameFontNormalLarge")
+        title:SetPoint("TOPLEFT", 14, -12)
+        help.text = W.Text(help, "", "GameFontHighlightSmall")
+        help.text:SetPoint("TOPLEFT", 14, -40)
+        help.text:SetWidth(530)
+        if help.text.SetSpacing then help.text:SetSpacing(2) end
+    end
+    V.HideCard()
+    help.text:SetText(table.concat(V.HelpText(RBAC.ICan("schedule"), V.KitLines(Red.State())), "\n"))
+    -- As tall as the text needs.
+    local h = help.text.GetStringHeight and help.text:GetStringHeight()
+    if type(h) == "number" and h > 0 then help:SetHeight(h + 56) end
+    help:Show()
+end
+
+function V.HideHelp()
+    if help then help:Hide() end
+end
+
 ns.UI.AddTab("reserve", "Reserves", "view", function(p)
-    p:SetScript("OnHide", V.HideCard)
+    p:SetScript("OnHide", function() V.HideCard(); V.HideHelp() end)
+    p.helpBtn = W.Button(p, "Help", 60, 22, V.ToggleHelp)
+    p.helpBtn:SetPoint("TOPRIGHT", -4, 0)
+    p.helpBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("How Reserve works")
+        GameTooltip:AddLine("The rules for raiders, the +1 reserve, the kit rule, and what raid leaders do.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.helpBtn:HookScript("OnLeave", GameTooltip_Hide)
     p.raidBtn = W.Button(p, "", 250, 22, function()
         local st = Red.State()
         local list = V.Raids(st, ns.Now())
@@ -862,7 +965,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     p.raidBtn:SetPoint("TOPLEFT", 0, 0)
     p.status = W.Text(p, "", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", 260, -5)
-    p.status:SetPoint("RIGHT", -4, 0)
+    p.status:SetPoint("RIGHT", -70, 0)
     p.status:SetWordWrap(false)
     p.mine = W.Text(p, "", "GameFontHighlightSmall")
     p.mine:SetPoint("TOPLEFT", 0, -32)
