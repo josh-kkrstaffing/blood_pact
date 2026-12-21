@@ -125,6 +125,11 @@ local function selectTab(key)
     UI.FitWindow()
 end
 
+-- Open a tab from code (a button on one tab that leads to another).
+function UI.Go(key)
+    if frame and tabs[key] and tabs[key].button and tabs[key].button:IsShown() then selectTab(key) end
+end
+
 function UI.Refresh()
     if not frame or not frame:IsShown() then return end
     local role = RBAC.RoleOf(ns.MyGUID())
@@ -133,7 +138,7 @@ function UI.Refresh()
     local status = ns.Sync.Status()
     if g then
         local _, provisional = ns.Log.Count(g)
-        if provisional > 0 then status = status .. "  |  " .. provisional .. " provisional" end
+        if provisional > 0 then status = status .. "  |  " .. provisional .. " records waiting for Officer confirmation" end
     end
     statusText:SetText(status)
     local x, firstAllowed = 12, nil

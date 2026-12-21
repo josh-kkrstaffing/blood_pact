@@ -19,9 +19,32 @@ local U, RBAC, Red = ns.U, ns.RBAC, ns.Reducer
 K.ROLES = { "tank", "str", "agi", "hunter", "caster", "healer" }
 K.ROLE_LABEL = { tank = "Tank", str = "Melee, Strength", agi = "Melee, Agility", hunter = "Hunter",
     caster = "Caster DPS", healer = "Healer" }
+K.ROLE_SHORT = { tank = "Tank", str = "Melee Str", agi = "Melee Agi", hunter = "Hunter", caster = "Caster", healer = "Healer" }
 K.CLASS_ROLE = { WARRIOR = "str", ROGUE = "agi", HUNTER = "hunter", MAGE = "caster", WARLOCK = "caster",
     PRIEST = "healer", PALADIN = "healer", SHAMAN = "healer", DRUID = "healer" }
+-- One role per raider. They pick it once (Raids or Raid Kit) from the roles
+-- their class can play, and everything follows it: the sign-up, the kit
+-- list, the kit check, and the Reserves role filter.
+K.CLASS_ROLES = {
+    WARRIOR = { "tank", "str" }, ROGUE = { "agi" }, HUNTER = { "hunter" }, MAGE = { "caster" },
+    WARLOCK = { "caster" }, PRIEST = { "healer", "caster" }, PALADIN = { "healer", "tank", "str" },
+    SHAMAN = { "healer", "caster", "str", "agi" }, DRUID = { "healer", "tank", "caster", "str", "agi" },
+}
+K.RAID_ROLE = { tank = "tank", healer = "healer", str = "dps", agi = "dps", hunter = "dps", caster = "dps" }
+K.LOOT_ROLE = { tank = "tank", healer = "healer", str = "mdps", agi = "mdps", hunter = "rdps", caster = "caster" }
 K.RAIDS = { "Barrow Deeps", "Hyjal Summit", "Onyxia's Lair" }
+
+-- The roles a class may pick. An unknown class may pick any. Pure.
+function K.RolesFor(class)
+    return K.CLASS_ROLES[class or ""] or K.ROLES
+end
+
+function K.RoleAllowed(class, role)
+    for _, r in ipairs(K.RolesFor(class)) do
+        if r == role then return true end
+    end
+    return false
+end
 K.KEEP_DAYS = 90
 
 -- The lists from the guild's Raid Prep sheet, "Consumables by role".
@@ -202,14 +225,11 @@ function K.MissingKit(c, list)
     return table.concat(m, ", ", 1, #m - 1) .. " and " .. m[#m]
 end
 
--- What a raider's ready check is missing under the guild's loot system:
--- the full kit for Reserve, the flask and food for DKP.
+-- What a raider's ready check is missing: the full kit for their role,
+-- whichever loot system the guild uses.
 function K.MissingFor(st, guid, c, raid)
-    if st and st.lootMode == "reserve" then
-        local kit = st.kit and st.kit[guid]
-        return K.MissingKit(c, K.List(st, kit and kit.role, raid))
-    end
-    return K.Missing(c)
+    local kit = st and st.kit and st.kit[guid]
+    return K.MissingKit(c, K.List(st or {}, kit and kit.role, raid))
 end
 
 -- The raid a player's kit should be ready for: the soonest raid they said yes
@@ -276,14 +296,26 @@ end
 
 function K.MyRole()
     local c = charStore()
-    if c and c.kitRole and K.DEFAULT[c.kitRole] then return c.kitRole end
     local _, class = UnitClass("player")
+    if c and c.kitRole and K.DEFAULT[c.kitRole] and K.RoleAllowed(class, c.kitRole) then return c.kitRole end
     return K.CLASS_ROLE[class or ""] or "str"
 end
 
 function K.SetRole(role)
     local c = charStore()
-    if c and K.DEFAULT[role] then c.kitRole = role end
+    local _, class = UnitClass("player")
+    if c and K.DEFAULT[role] and K.RoleAllowed(class, role) then c.kitRole = role end
+end
+
+-- Step to the next role this character's class can play, and tell the guild.
+function K.NextRole()
+    local _, class = UnitClass("player")
+    local roles, mine = K.RolesFor(class), K.MyRole()
+    local at = 1
+    for i, r in ipairs(roles) do if r == mine then at = i end end
+    K.SetRole(roles[at % #roles + 1])
+    K.Publish(true)
+    return K.MyRole()
 end
 
 -- Bags and bank together (the guild counts the bank).
@@ -369,8 +401,7 @@ function K.OnReadyCheck()
     local c = K.CheckSelf()
     if not c then return end
     local st = Red.State()
-    local missing = K.Missing(c)
-    if st and st.lootMode == "reserve" then missing = K.MissingKit(c, K.List(st, K.MyRole())) end
+    local missing = K.MissingKit(c, K.List(st or {}, K.MyRole()))
     if missing then
         ns.Print(("Raid Kit: you're missing your %s. The kit is required: buy from a guildmate or the auction house now."):format(missing))
     end
@@ -479,10 +510,7 @@ end
 
 ns.UI.AddTab("kit", "Raid Kit", "view", function(p)
     p.role = W.Button(p, "", 190, 22, function()
-        local roles = {}
-        for _, r in ipairs(K.ROLES) do roles[#roles + 1] = { key = r } end
-        K.SetRole(nextOf(roles, K.MyRole()).key)
-        K.Publish(true)
+        K.NextRole()
         ns.UI.Refresh()
     end)
     p.role:SetPoint("TOPLEFT", 8, -8)

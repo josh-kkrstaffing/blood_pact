@@ -1004,7 +1004,7 @@ test("kit: buffs, what is missing, the next raid and the ready-check rows", func
         ["2026-08-01"] = { x = { f = true, fd = true, w = true, e = 0 } } } }
     eq(K.NextRaid(st, "me", 70000), st.raids.b); eq(K.NextRaid(st, "you", 70000), nil)
     local rows = K.CheckRows(st, "2026-12-09", { "x", "y", "z" }, function(g) return g:upper() end)
-    eq(rows[1].guid, "y"); eq(rows[1].missing, "flask"); eq(rows[2].guid, "z"); eq(rows[2].check, nil); eq(rows[3].guid, "x")
+    eq(rows[1].guid, "y"); eq(rows[1].missing, "flask and elixir"); eq(rows[2].guid, "z"); eq(rows[2].check, nil); eq(rows[3].guid, "x")
     local days = K.Days(st, "2026-12-10")
     eq(#days, 1); eq(days[1], "2026-12-09")                 -- older than 90 days is not shown
     assert(K.ScoreText({ have = 6, need = 6 }):find("kit 6/6", 1, true)); assert(K.ScoreText(nil):find("no kit yet", 1, true))
@@ -2631,13 +2631,73 @@ test("full kit under Reserve: flask, food, an elixir, and a weapon buff where th
     eq(K.ElixirsUp({}, { "Elixir of the Phalanx" }, spell), 0)
     eq(K.MissingKit({ f = true, fd = true, w = false, e = 0 }, nil), "elixir")          -- role unknown: flask, food, elixir
     eq(K.MissingKit(nil, caster), nil)                                                  -- no report, no penalty
-    -- DKP guilds keep the flask-and-food rule; Reserve guilds use the full kit.
     local c = { f = true, fd = true, w = false, e = 0 }
-    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), nil)
+    -- One rule for both loot systems.
+    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), "elixir")
     st.lootMode = "reserve"
     st.kit["Player-1-MEM1"] = { role = "caster" }
     eq(K.MissingFor(st, "Player-1-MEM1", c), "elixirs (0 of 3 up) and weapon buff")
     eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
+end)
+
+test("loot chat line: who and what, in the game's own wording", function()
+    local who, item = V.ParseLoot("Pip receives loot: |cffa335ee|Hitem:17068::::::::60:::::|h[Deathbringer]|h|r.")
+    eq(who, "Pip"); eq(item, "Deathbringer")
+    who, item = V.ParseLoot("You receive loot: |cffa335ee|Hitem:17068|h[Vis'kag the Bloodletter]|h|r.")
+    eq(who, nil); eq(item, "Vis'kag the Bloodletter")
+    who, item = V.ParseLoot("Pip-Realm receives loot: [Ring of Binding].")
+    eq(who, "Pip-Realm"); eq(item, "Ring of Binding")
+    eq(V.ParseLoot("Pip has come online."), nil)
+    eq(V.ParseLoot("Pip creates: [Major Mana Potion]."), nil)
+    eq(V.ParseLoot(nil), nil)
+    -- Another language's wording, as the game gives it.
+    who, item = V.ParseLoot("Pip bekommt Beute: [Deathbringer].", "%s bekommt Beute: %s.", "Ihr erhaltet Beute: %s.")
+    eq(who, "Pip"); eq(item, "Deathbringer")
+    -- Only for a raid with a locked list that is on now, and only gear on its list.
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local st = Red.Build(g)
+    eq(V.LootTarget(st, "Deathbringer", NOW + 3600), nil)                       -- not locked yet
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = { { w.A, items[4].id, 0, 0 } } }) })
+    st = Red.Build(g)
+    local r, it = V.LootTarget(st, "Deathbringer", NOW + 3600)
+    eq(r.id, ev); eq(it.n, "Deathbringer")
+    eq(V.LootTarget(st, "Head of Onyxia", NOW + 3600), nil)                     -- a quest item
+    eq(V.LootTarget(st, "Hearthstone", NOW + 3600), nil)                        -- not on the list
+    eq(V.LootTarget(st, "Deathbringer", NOW + 14 * 3600), nil)                  -- the raid is long over
+end)
+
+test("help: the Reserve rules in the game, with the leader's part for leaders only", function()
+    local st = Red.Build(newStore())
+    local kit = V.KitLines(st)
+    eq(#kit, 6)
+    eq(kit[1], "  Tank: Elixir of the Phalanx, Major Troll's Blood Elixir, Elixir of Brute Force")
+    local raider, leader = V.HelpText(false, kit), V.HelpText(true, kit)
+    local function has(lines, words)
+        for _, l in ipairs(lines) do if l:find(words, 1, true) then return true end end
+        return false
+    end
+    eq(has(raider, "Two reserves per raid"), true)
+    eq(has(raider, "one +1 for each progression night"), true)
+    eq(has(raider, "Tank: Elixir of the Phalanx"), true)             -- the guild's own kit lists
+    eq(has(raider, "For raid leaders"), false)
+    eq(has(leader, "For raid leaders"), true)
+    eq(#leader > #raider, true)
+    eq(raider[#raider] ~= " ", true)
+end)
+
+test("one role per raider: limited to the class, and the sign-up and loot filter follow it", function()
+    local K = ns.Kit
+    eq(K.RoleAllowed("MAGE", "caster"), true); eq(K.RoleAllowed("MAGE", "hunter"), false)   -- no picking Hunter for one elixir
+    eq(K.RoleAllowed("ROGUE", "agi"), true); eq(K.RoleAllowed("ROGUE", "tank"), false)
+    eq(K.RoleAllowed("DRUID", "tank"), true); eq(K.RoleAllowed("PALADIN", "caster"), false)
+    eq(K.RoleAllowed(nil, "caster"), true)                                                  -- unknown class: any
+    for class, roles in pairs(K.CLASS_ROLES) do
+        eq(K.RoleAllowed(class, K.CLASS_ROLE[class]), true, class)                          -- the default is always allowed
+        for _, r in ipairs(roles) do eq(K.DEFAULT[r] ~= nil, true); eq(K.RAID_ROLE[r] ~= nil, true); eq(V.ROLE_LABEL[K.LOOT_ROLE[r]] ~= nil, true) end
+    end
+    eq(K.RAID_ROLE.str, "dps"); eq(K.RAID_ROLE.tank, "tank"); eq(K.RAID_ROLE.healer, "healer")
+    eq(K.LOOT_ROLE.str, "mdps"); eq(K.LOOT_ROLE.agi, "mdps"); eq(K.LOOT_ROLE.hunter, "rdps"); eq(K.LOOT_ROLE.caster, "caster")
 end)
 
 test("rank names: the guild's own names replace Officer, Team Captain and the rest", function()

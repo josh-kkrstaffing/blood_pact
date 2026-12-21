@@ -75,7 +75,9 @@ There are no raid lists yet: the raid loot tables aren't published. Item matchin
 
 ## Reserve loot (instead of DKP)
 
-A guild runs one loot system. In Settings the Guild Master ticks **DKP** or **Reserve**, and every member's Blind Tiger follows it once it syncs: under Reserve the Standings tab is hidden, a Reserves tab appears, and Raid & Loot becomes the loot history. Switching deletes nothing.
+A guild runs one loot system. In Settings the Guild Master ticks **DKP** or **Reserve**, and every member's Blind Tiger follows it once it syncs: under Reserve the Standings and Raid & Loot tabs are hidden and a Reserves tab appears, with the reserve list, the loot history and the +1 balances behind one button.
+
+Each raider has one role, picked once on Raids or Raid Kit from the roles their class can play. The sign-up, the Raid Kit list, the kit check and the Reserves loot filter all follow it. Switching deletes nothing.
 
 Under Reserve, anyone signs up for a raid and a Team Captain or above selects who goes, as before. Each selected raider then opens Reserves and clicks an item on that raid's loot list. That opens the item card beside the window: the item's icon, the game's own tooltip with every stat, your character wearing it, who has reserved it, and the Reserve, Reserve x2 and Unreserve buttons. Each raider has two reserves in all: two different items, or a double on one item for two rolls, which uses both. Every guild member sees every pick. A raid leader can hold an item out (a hard reserve); nobody has to use that.
 
@@ -85,7 +87,7 @@ Progression nights pay a +1. A raider earns one +1 reserve for each progression 
 
 The loot list has a role filter: Tank, Melee DPS, Ranged DPS, Caster (Balance Druid, Mage, Warlock, Shadow Priest, Elemental Shaman) and Healer. Each item is tagged ahead of time from the main stats listed on ConquestCapped's WoW Forever raid loot pages; the rules, the stats they were read from and the hand corrections are in `tools/loot` (`tag.py`, `tags.tsv`). Items for everyone, or with no published stats, show under every role.
 
-Rolls are called by the raid leader out loud, on Discord or in raid chat. Blind Tiger does not read rolls, roll for anyone or hand out loot. The raid leader gives the item out in the game, then clicks the winner in the reserve list and records it, or types an item and a name for Need, Greed or the guild bank. A winner is out of line if the same item drops again, and their other pick still stands. Every record goes to the loot history.
+Rolls are called by the raid leader out loud, on Discord or in raid chat. Blind Tiger does not read rolls, roll for anyone or hand out loot. The raid leader gives the item out in the game. Blind Tiger reads the game's own "receives loot" chat line for items on the raid's list and offers each one to record with a click (Reserve, Need, Greed, Bank or Skip); the leader can also click the winner in the reserve list, or type an item and a name. A winner is out of line if the same item drops again, and their other pick still stands. Every record goes to the loot history.
 
 The loot lists (Hyjal Summit, Barrow Deeps, Onyxia's Lair: 388 items by boss) are item names, slots, bosses and item numbers as listed in Method's "All WoW Forever Phase 1 Raid Loot" guide, updated December 19, 2026. They are facts copied from that page, with no text, art or game files; the rows and the build script are in `tools/loot`. Icons, stats and the try-on preview are not stored: Blind Tiger asks the game for them by item number when it shows them, as the game's own tooltips do. Blizzard changes loot between patches, so an item missing from the list can still be recorded by typing its name.
 

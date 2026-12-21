@@ -532,6 +532,7 @@ G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
 G.GuildControlGetRankName = function() return nil end
+G.LOOT_ITEM, G.LOOT_ITEM_SELF = "%s receives loot: %s.", "You receive loot: %s."
 G.GetItemSpell = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
@@ -2192,6 +2193,7 @@ run(member, "the plan runs on my own addon", function()
     local rows = C.Rows(st.calls.Onyxia)
     check(#rows == 5 and C.When(rows[1]) == "0:05" and C.When(rows[3]) == "At 65%" and C.Speech(rows[4]) == "Move to green"
         and C.Speech(rows[5]) == "Tanks. Bob taunts", "the plan reaches the member in fight order")
+    member.class = "DRUID"      -- a class that can play caster (a role must fit the class)
     member.ns.Kit.SetRole("caster")
     SPOKEN[member.guid] = {}
     GROUPS[member.guid] = { gm.guid }
@@ -3255,7 +3257,8 @@ run(officer, "the ready check and the charge", function()
     local c = st.kitChecks[day] and st.kitChecks[day][MEMBER]
     check(c and c.f == true and c.fd == false and c.w == false and c.e == 1, "a ready check reports the player's own flask, food, weapon buff and elixirs")
     local rows = K.CheckRows(st, day, { officer.guid, MEMBER }, officer.ns.NameForGUID)
-    check(rows[1].guid == MEMBER and rows[1].missing == "food" and rows[2].check == nil, "missing food sorts first; no report is shown as such")
+    check(rows[1].guid == MEMBER and rows[1].missing == "elixirs (1 of 3 up) and weapon buff" and rows[2].check == nil,
+        "anything missing from the role's kit list sorts first (food came off the list, so it isn't asked for); no report is shown as such")
     local before = officer.ns.Reducer.Balance(MEMBER)
     assert(K.Charge(MEMBER))
     K.Charge(MEMBER)
@@ -3568,17 +3571,19 @@ run(member, "reserve: two picks", function()
     check(clickText(member, "Hide what I'm wearing"), "the card compares with what you are wearing, and that can be switched off")
     clock = clock + 1
     check(clickText(member, "Compare with mine"), "and back on")
-    check(clickText(member, "All roles  >"), "the loot list has a role filter")
-    local tankButton = false
-    for _, w in ipairs(member.widgets) do if w._.text == "Tank" and w:IsVisible() then tankButton = true end end
-    check(tankButton, "one click filters to Tank")
-    for _, label in ipairs({ "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }) do
+    clock = clock + 1
+    local mineLabel = V.ROLE_LABEL[member.ns.Kit.LOOT_ROLE[member.ns.Kit.MyRole()]]
+    local order = { "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }
+    local at
+    for i, label in ipairs(order) do if label == mineLabel then at = i end end
+    check(at ~= nil and clickText(member, mineLabel), "the loot list opens filtered to the raider's own role (" .. tostring(mineLabel) .. ")")
+    for i = (at or 0) + 1, #order do
         clock = clock + 1
-        check(clickText(member, label), "the role button steps on from " .. label)
+        check(clickText(member, order[i]), "the role button steps on to " .. order[i])
     end
     local back = false
     for _, w in ipairs(member.widgets) do if w._.text == "All roles  >" and w:IsVisible() then back = true end end
-    check(back, "and comes back round to all roles")
+    check(back, "and comes round to all roles")
     check(type(ony[4].g) == "number" and ony[4].g > 0, "every item carries the game's item number for its icon, stats and preview")
 end)
 advance(5)
@@ -3614,6 +3619,28 @@ run(member, "reserve: locked", function()
     local a2, b2 = V.Picks(st, st.raids[resRaid], MEMBER)
     check(a2 == a and b2 == b, "and clicking around a locked list changes nothing")
 end)
+run(officer, "reserve: loot read from the game's chat line", function()
+    local V = officer.ns.Reserve
+    local line = "Pip receives loot: |cffa335ee|Hitem:" .. ony[6].g .. "::::::::60:::::|h[" .. ony[6].n .. "]|h|r."
+    fire(officer, "CHAT_MSG_LOOT", line)
+    fire(officer, "CHAT_MSG_LOOT", line)                                       -- the game can show a line twice
+    fire(officer, "CHAT_MSG_LOOT", "Pip receives loot: |cffffffff|Hitem:6948::::::::60:::::|h[Hearthstone]|h|r.")
+    local seen = V.SeenLoot()
+    check(#seen == 1 and seen[1].item == ony[6].id and seen[1].who == MEMBER and seen[1].ev == resRaid,
+        "the raid leader's Blind Tiger picks an item on the raid's list out of the loot chat, once, and ignores the rest")
+    check(select(2, V.RecordSeen("nope")) ~= nil and #V.SeenLoot() == 1, "it waits until the leader says how it was won")
+    assert(V.RecordSeen("need"))
+    local st = officer.ns.Reducer.State()
+    local last = st.loot[#st.loot]
+    check(#V.SeenLoot() == 0 and last.d.li == ony[6].id and last.d.to == MEMBER and last.d.how == "need", "one click records who got it and how")
+    fire(officer, "CHAT_MSG_LOOT", line)
+    assert(V.RecordSeen("skip"))
+    check(#V.SeenLoot() == 0 and #officer.ns.Reducer.State().loot == #st.loot, "Skip drops a line without recording it")
+end)
+run(member, "reserve: loot chat is for the raid leader", function()
+    fire(member, "CHAT_MSG_LOOT", "You receive loot: |cffa335ee|Hitem:1|h[" .. ony[6].n .. "]|h|r.")
+    check(#member.ns.Reserve.SeenLoot() == 0, "a raider's Blind Tiger doesn't queue loot")
+end)
 run(officer, "reserve: record the loot", function()
     local V = officer.ns.Reserve
     assert(V.Assign(resRaid, ony[4].id, MEMBER, "res"))
@@ -3635,7 +3662,35 @@ run(member, "reserve: history", function()
     local found = false
     for _, e in ipairs(mine) do if e.name == ony[4].n and e.how == "res" then found = true end end
     check(found, "what a raider was assigned shows in their loot history")
-    clickText(member, "Raid & Loot")
+    member.ns.UI.Refresh()
+    check(not tabShown(member, "Raid & Loot"), "under Reserve there is no separate Raid & Loot tab")
+    clickText(member, "Reserves")
+    clock = clock + 1
+    check(clickText(member, "Help"), "the Reserves tab has a Help button for every guild member")
+    local helpShown, leaderPart = false, false
+    for _, w in ipairs(member.widgets) do
+        if w:IsVisible() and type(w._.text) == "string" then
+            if w._.text:find("Two reserves per raid", 1, true) then helpShown = true end
+            if w._.text:find("For raid leaders", 1, true) then leaderPart = true end
+        end
+    end
+    check(helpShown and not leaderPart, "it opens the rules in the game, without the raid leader's part for a raider")
+    local sawLoot, sawBonus, sawList = false, false, false
+    for _ = 1, 3 do
+        clock = clock + 1
+        local _ = clickText(member, "Reserve list  >") or clickText(member, "Loot history  >") or clickText(member, "+1 balances  >")
+        for _, w in ipairs(member.widgets) do
+            if w:IsVisible() and type(w._.text) == "string" then
+                if w._.text:find("items given out", 1, true) then sawLoot = true end
+                if w._.text == "One +1 per progression night attended" then sawBonus = true end
+                if w._.text:find("raiders with picks", 1, true) then sawList = true end
+            end
+        end
+    end
+    check(sawList and sawLoot and sawBonus, "one button on Reserves steps through the reserve list, the loot history and the +1 balances")
+    clickText(member, "Raids")
+    clock = clock + 1
+    check(clickText(member, "Reserves for this raid"), "a raid has a button straight to its reserves")
     pressEverything(member)
 end)
 run(gm, "reserve: the leader's screens", function()
@@ -3647,8 +3702,6 @@ run(gm, "reserve: the leader's screens", function()
     end
     check(plain and not dkpWording, "under Reserve the progression box doesn't talk about DKP")
     clickText(gm, "Reserves")
-    pressEverything(gm)
-    clickText(gm, "Raid & Loot")
     pressEverything(gm)
     clickText(gm, "Settings")
 end)

@@ -20,6 +20,9 @@ local Log, Red, RBAC, U = ns.Log, ns.Reducer, ns.RBAC, ns.U
 local Data = ns.RaidLoot
 local date = date or os.date   -- WoW global; os.date in tests
 
+-- The raid the Reserves tab is showing.
+local selected
+
 V.HOW = { res = "Reserve", hard = "Hard reserve", need = "Need", greed = "Greed", bank = "Guild bank" }
 
 ---------------------------------------------------------------------------
@@ -506,10 +509,96 @@ function V.UndoMine()
 end
 
 ---------------------------------------------------------------------------
+-- Loot from the game's own chat line. When someone in the raid is given an
+-- item, the game prints "<name> receives loot: [item]." The raid leader's
+-- Blind Tiger reads that line and offers the item to record, so nobody has
+-- to look it up and type the winner. It only reads the line: it doesn't
+-- roll, pick a winner or hand anything out.
+---------------------------------------------------------------------------
+local function toPattern(fmt)
+    return "^" .. fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%%d?%$?s", "(.+)"):gsub("%%%d?%$?d", "(%%d+)") .. "$"
+end
+
+-- -> who (nil = me), item name; or nothing when the line isn't a loot line. Pure.
+-- other, self = the game's own wording for the two lines.
+function V.ParseLoot(msg, other, self)
+    if type(msg) ~= "string" then return nil end
+    local who, link = msg:match(toPattern(other or "%s receives loot: %s."))
+    if not who then
+        link = msg:match(toPattern(self or "You receive loot: %s."))
+        if not link then return nil end
+    end
+    local name = link:match("|h%[(.-)%]|h") or link:match("%[(.-)%]")
+    if not name or name == "" then return nil end
+    return who, name
+end
+
+-- The raid a looted item belongs to: a raid with a locked list, on now (in
+-- the twelve hours after the lock, or from two hours before the raid's start
+-- to eight after), whose loot list has the item.
+-- Tokens of no fixed slot that every boss drops are left out. Pure.
+local SKIP_KIND = { [""] = true, Miscellaneous = true, ["Quest Item"] = true }
+function V.LootTarget(st, itemName, now, prefer)
+    local best, bestItem
+    for ev, lock in pairs(st.locks) do
+        local r = st.raids[ev]
+        local on = lock and r and not r.cancelled and ((now >= lock.t and now <= lock.t + 12 * 3600)
+            or (now >= r.at - 2 * 3600 and now <= r.at + 8 * 3600))
+        if on then
+            for _, it in ipairs(V.Items(r.raid)) do
+                if it.n == itemName and not SKIP_KIND[it.t] and (not best or ev == prefer) then best, bestItem = r, it end
+            end
+        end
+    end
+    return best, bestItem
+end
+
+local seenLoot = {}        -- waiting to be recorded, oldest first: { ev, item, who (guid), name, t }
+function V.SeenLoot() return seenLoot end
+
+function V.OnLootChat(msg)
+    local st = Red.State()
+    if not st or V.Mode(st) ~= "reserve" or not RBAC.ICan("schedule") then return end
+    local who, itemName = V.ParseLoot(msg, LOOT_ITEM, LOOT_ITEM_SELF)
+    if not itemName then return end
+    local now = ns.Now()
+    local r, it = V.LootTarget(st, itemName, now, selected)
+    if not r then return end
+    local guid = who and ns.GUIDForName(who) or (not who and ns.MyGUID()) or nil
+    local name = who and U.ShortName(who) or (ns.NameForGUID(ns.MyGUID()) or "You")
+    for _, seen in ipairs(seenLoot) do
+        if seen.item == it.id and seen.name == name and now - seen.t < 3 then return end   -- the same line twice
+    end
+    seenLoot[#seenLoot + 1] = { ev = r.id, item = it.id, who = guid, name = name, t = now }
+    while #seenLoot > 40 do table.remove(seenLoot, 1) end
+    ns.UI.Refresh()
+end
+ns.On("CHAT_MSG_LOOT", function(msg) V.OnLootChat(msg) end)
+
+-- Record the oldest waiting item as won this way, or drop it ("skip").
+function V.RecordSeen(how)
+    local seen = seenLoot[1]
+    if not seen then return nil, "Nothing is waiting to be recorded." end
+    if how == "skip" then
+        table.remove(seenLoot, 1)
+        return true
+    end
+    if how ~= "bank" and not seen.who then return nil, U.Safe(seen.name, 40) .. " isn't on the guild roster. Record it by hand below, or skip it." end
+    local ok, why = V.Assign(seen.ev, seen.item, how ~= "bank" and seen.who or nil, how)
+    if not ok then return nil, why end
+    table.remove(seenLoot, 1)
+    return ok
+end
+
+---------------------------------------------------------------------------
 -- Reserves tab (shown while the guild's loot system is Reserve)
 ---------------------------------------------------------------------------
 local W = ns.W
-local selected, boss, filter, role = nil, nil, "", nil
+local boss, filter, role, roleChosen = nil, "", nil, false
+-- What the right-hand side shows: the reserve list, the loot history, or the +1 balances.
+local VIEWS = { "list", "loot", "bonus" }
+local VIEW_LABEL = { list = "Reserve list  >", loot = "Loot history  >", bonus = "+1 balances  >" }
+local view = "list"
 
 local function nameOf(guid)
     local st = Red.State()
@@ -590,11 +679,24 @@ function V.CardRefresh()
     local can, why = V.CanReserve(st, r, me, ns.Now())
     local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
     local used = (a ~= 0 and 1 or 0) + (b ~= 0 and 1 or 0)
+    -- Reserve is always there. The others show only when they can be used,
+    -- so the card has one or two buttons most of the time, laid out left to right.
     card.reserve:SetEnabled((can and not hard and used < 2) or false)
     -- The double needs both picks: free, or the one already on this item.
     card.double:SetEnabled((can and not hard and mine < 2 and used == mine) or false)
     card.unreserve:SetEnabled((can and mine > 0) or false)
     card.bonus:SetEnabled((can and not hard and c == 0 and free > 0) or false)
+    card.double:SetShown((can and not hard and mine < 2 and used == mine) or false)
+    card.bonus:SetShown((can and not hard and c == 0 and free > 0) or false)
+    card.unreserve:SetShown(mine > 0)
+    local x = 12
+    for _, b in ipairs({ card.reserve, card.double, card.bonus, card.unreserve }) do
+        if b == card.reserve or b:IsShown() then
+            b:ClearAllPoints()
+            b:SetPoint("BOTTOMLEFT", x, 10)
+            x = x + (b:GetWidth() or 100) + 4
+        end
+    end
     -- Compare: what you are wearing in that slot, in the game's own tooltips.
     local showCompare = ns.db.reserveCompare ~= false
     card.compare:SetText(showCompare and "Hide what I'm wearing" or "Compare with mine")
@@ -646,6 +748,7 @@ end
 function V.ShowCard(item)
     local main = ns.UI.Frame and ns.UI.Frame()
     if not (main and V.Item(item)) then return end
+    if V.HideHelp then V.HideHelp() end
     if not card then
         card = CreateFrame("Frame", nil, main)
         card:SetSize(560, 430)
@@ -746,8 +849,110 @@ function V.HideCard()
     if card then card:Hide() end
 end
 
+---------------------------------------------------------------------------
+-- Help: how Reserve works, inside the game. A pop-out beside the window,
+-- opened from the Help button on the Reserves tab. The kit lines are built
+-- from the guild's own Raid Kit lists, so they follow any change made there.
+---------------------------------------------------------------------------
+V.HELP = {
+    { "For raiders", {
+        "1. Set your role once: the Role button on the Raids tab, from the roles your class can play. Your sign-up, kit list, kit check and loot filter follow it.",
+        "2. Sign up on the Raids tab. Anyone can. A Team Captain or above selects who goes, and only selected raiders can reserve.",
+        "3. Press Reserves for this raid. Click an item for its card (stats, a try-on preview, what you wear now), then Reserve.",
+        "4. Bring your full kit to the ready check.",
+        "5. Before you zone in, check this tab says LOCKED. That is the list the raid leader rolls from.",
+    } },
+    { "The rules", {
+        "Two reserves per raid: two different items, or both on one item for two rolls (Reserve x2). Everyone in the guild can see them. Change them freely until the list is locked.",
+        "Reserved by one raider: it is theirs. Reserved by several: they roll, and ties roll again. Reserved by nobody: Need for main spec, then Greed, then the guild bank.",
+        "If an item drops twice, the raiders still in line roll for it and the first winner is out. Winning one reserve doesn't cost you the other.",
+        "The raid leader calls the rolls and hands out the loot. Blind Tiger doesn't roll or hand out anything.",
+    } },
+    { "The +1 reserve", {
+        "You earn one +1 for each progression night you attend. It is an extra pick on a later raid, on top of your two: Reserve +1 on the item card, one per raid. It is used up when that list is locked.",
+    } },
+    { "The kit rule", {
+        "At the ready check you need everything on your role's list: flask, food, every elixir, and a weapon buff where the list has one.",
+        "Missing anything costs a +1 if you hold one, and you keep both picks. With no +1, you lose your second pick.",
+    } },
+}
+V.HELP_LEADER = { "For raid leaders", {
+    "Schedule the raid and tick Progression night if it is one. Select raiders in the roster. Run a ready check outside the raid, then press Lock reserves and do the pull timer.",
+    "Call the rolls from the locked list. When you hand out an item it shows at the bottom of the leader tools: click Reserve, Need, Greed or Bank. Boss kills take attendance, which is what pays the +1 on a progression night.",
+} }
+
+-- The help text as lines, for this player. Pure but for the kit lists it is given.
+function V.HelpText(leader, kitLines)
+    local out = {}
+    local function section(s)
+        out[#out + 1] = "|cffffd100" .. s[1] .. "|r"
+        for _, line in ipairs(s[2]) do out[#out + 1] = line end
+        if s[1] == "The kit rule" then
+            for _, line in ipairs(kitLines or {}) do out[#out + 1] = line end
+        end
+        out[#out + 1] = " "
+    end
+    for _, s in ipairs(V.HELP) do section(s) end
+    if leader then section(V.HELP_LEADER) end
+    out[#out] = nil
+    return out
+end
+
+-- "Tank: elixir, elixir, elixir" for each role, from the guild's kit lists.
+function V.KitLines(st)
+    local K, out = ns.Kit, {}
+    if not (K and st) then return out end
+    for _, role in ipairs(K.ROLES) do
+        local elixirs = K.Elixirs(K.List(st, role))
+        if #elixirs > 0 then out[#out + 1] = "  " .. K.ROLE_LABEL[role] .. ": " .. U.Safe(table.concat(elixirs, ", "), 160) end
+    end
+    return out
+end
+
+local help
+function V.ToggleHelp()
+    local main = ns.UI.Frame and ns.UI.Frame()
+    if not main then return end
+    if help and help:IsShown() then help:Hide() return end
+    if not help then
+        help = CreateFrame("Frame", nil, main)
+        help:SetSize(560, 600)
+        help:SetPoint("TOPLEFT", main, "TOPRIGHT", 6, 0)
+        help:SetFrameStrata("DIALOG")
+        help:SetClampedToScreen(true)
+        help:EnableMouse(true)
+        W.Glass(help, true)
+        W.Button(help, "X", 22, 20, function() help:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+        local title = W.Text(help, "How Reserve works", "GameFontNormalLarge")
+        title:SetPoint("TOPLEFT", 14, -12)
+        help.text = W.Text(help, "", "GameFontHighlightSmall")
+        help.text:SetPoint("TOPLEFT", 14, -40)
+        help.text:SetWidth(530)
+        if help.text.SetSpacing then help.text:SetSpacing(2) end
+    end
+    V.HideCard()
+    help.text:SetText(table.concat(V.HelpText(RBAC.ICan("schedule"), V.KitLines(Red.State())), "\n"))
+    -- As tall as the text needs.
+    local h = help.text.GetStringHeight and help.text:GetStringHeight()
+    if type(h) == "number" and h > 0 then help:SetHeight(h + 56) end
+    help:Show()
+end
+
+function V.HideHelp()
+    if help then help:Hide() end
+end
+
 ns.UI.AddTab("reserve", "Reserves", "view", function(p)
-    p:SetScript("OnHide", V.HideCard)
+    p:SetScript("OnHide", function() V.HideCard(); V.HideHelp() end)
+    p.helpBtn = W.Button(p, "Help", 60, 22, V.ToggleHelp)
+    p.helpBtn:SetPoint("TOPRIGHT", -4, 0)
+    p.helpBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("How Reserve works")
+        GameTooltip:AddLine("The rules for raiders, the +1 reserve, the kit rule, and what raid leaders do.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.helpBtn:HookScript("OnLeave", GameTooltip_Hide)
     p.raidBtn = W.Button(p, "", 250, 22, function()
         local st = Red.State()
         local list = V.Raids(st, ns.Now())
@@ -760,7 +965,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     p.raidBtn:SetPoint("TOPLEFT", 0, 0)
     p.status = W.Text(p, "", "GameFontHighlightSmall")
     p.status:SetPoint("TOPLEFT", 260, -5)
-    p.status:SetPoint("RIGHT", -4, 0)
+    p.status:SetPoint("RIGHT", -70, 0)
     p.status:SetWordWrap(false)
     p.mine = W.Text(p, "", "GameFontHighlightSmall")
     p.mine:SetPoint("TOPLEFT", 0, -32)
@@ -780,6 +985,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         local at = 0
         for i, r in ipairs(V.ROLES) do if r == role then at = i end end
         role = V.ROLES[at + 1]
+        roleChosen = true
         ns.UI.Refresh()
     end)
     p.roleBtn:SetPoint("TOPLEFT", 134, -58)
@@ -848,8 +1054,41 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     p.roleNote:SetWordWrap(false)
 
     -- Right: the reserve list everyone sees.
+    p.viewBtn = W.Button(p, VIEW_LABEL.list, 130, 20, function()
+        local at = 1
+        for i, v in ipairs(VIEWS) do if v == view then at = i end end
+        view = VIEWS[at % #VIEWS + 1]
+        ns.UI.Refresh()
+    end)
+    p.viewBtn:SetPoint("TOPLEFT", 350, -58)
+    p.viewBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Reserve list, loot history, +1 balances")
+        GameTooltip:AddLine("Click to step through them: who reserved what, who was given what, and who holds a +1 reserve from progression nights.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.viewBtn:HookScript("OnLeave", GameTooltip_Hide)
+    -- Loot history: every loot record, newest first.
+    p.loot = W.List(p, 340, 200, 18, function(row, e)
+        local info = e.item and ns.Loot.Item(e.item)
+        p.loot.Col(row, 1, 4, 138):SetText(U.Safe(e.name or (info and info.name) or (e.item and ("Item " .. e.item)) or "?", 60))
+        p.loot.Col(row, 2, 146, 88):SetText(e.to and U.Safe(nameOf(e.to), 40) or "Guild bank")
+        p.loot.Col(row, 3, 238, 58):SetText("|cff909090" .. (ns.Loot.HOW[e.how] or (e.amt and (e.amt .. " DKP")) or "") .. "|r")
+        p.loot.Col(row, 4, 298, 40, "RIGHT"):SetText("|cff909090" .. date("%m/%d", e.t) .. "|r")
+    end)
+    p.loot.key = "id"
+    -- +1 balances: one line per raider who has earned one.
+    p.bonus = W.List(p, 340, 200, 18, function(row, e)
+        local head = e.header
+        p.bonus.Col(row, 1, 4, 120):SetText(head and "|cffffd100Raider|r" or U.Safe(nameOf(e.guid), 40))
+        p.bonus.Col(row, 2, 128, 50, "RIGHT"):SetText(head and "|cffffd100Earned|r" or e.earned)
+        p.bonus.Col(row, 3, 182, 44, "RIGHT"):SetText(head and "|cffffd100Used|r" or e.used)
+        p.bonus.Col(row, 4, 230, 50, "RIGHT"):SetText(head and "|cffffd100Placed|r" or e.held)
+        p.bonus.Col(row, 5, 284, 50, "RIGHT"):SetText(head and "|cffffd100To use|r" or e.free)
+    end)
+    p.bonus.key = "guid"
     p.boardHead = W.Text(p, "", "GameFontNormalSmall")
-    p.boardHead:SetPoint("TOPLEFT", 350, -62)
+    p.boardHead:SetPoint("TOPLEFT", 488, -62)
     p.boardHead:SetPoint("RIGHT", -4, 0)
     p.boardHead:SetWordWrap(false)
     p.board = W.List(p, 340, 200, 18, function(row, e)
@@ -880,11 +1119,13 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         local below = can and (p.fold:Height() + 8) or 0
         p.items:Stretch(0, -84, nil, below)
         p.board:Stretch(350, -84, nil, below)
+        p.loot:Stretch(350, -84, nil, below)
+        p.bonus:Stretch(350, -84, nil, below)
     end
-    p.fold = W.Accordion(p, "Raid leader: lock the list and record loot", 700, 112, "reserveLeader", function() p.place(); ns.UI.Refresh() end)
+    p.fold = W.Accordion(p, "Raid leader: lock the list and record loot", 700, 140, "reserveLeader", function() p.place(); ns.UI.Refresh() end)
     local s = CreateFrame("Frame", nil, p.fold.body)
     s:SetPoint("TOPLEFT", 0, 0)
-    s:SetSize(700, 112)
+    s:SetSize(700, 140)
     p.tools = s
     s.lock = W.Button(s, "Lock reserves", 130, 22)
     s.lock:SetPoint("TOPLEFT", 0, -2)
@@ -973,6 +1214,26 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     s.greed:SetPoint("TOPLEFT", 492, -86)
     s.bank = W.Button(s, "Guild bank", 90, 22, other("bank"))
     s.bank:SetPoint("TOPLEFT", 566, -86)
+    -- Items the game's loot line showed being given out, one at a time.
+    s.seen = W.Text(s, "", "GameFontHighlightSmall")
+    s.seen:SetPoint("TOPLEFT", 0, -120)
+    s.seen:SetWidth(330)
+    s.seen:SetWordWrap(false)
+    s.seenBtns = {}
+    local SEEN = { { "res", "Reserve", 70 }, { "need", "Need", 56 }, { "greed", "Greed", 56 }, { "bank", "Bank", 56 }, { "skip", "Skip", 50 } }
+    local x = 336
+    for _, b in ipairs(SEEN) do
+        local btn = W.Button(s, b[2], b[3], 22, function()
+            local seen = seenLoot[1]
+            if not seen then return end
+            local label = U.Safe(V.ItemName(seen.item) or "?", 60)
+            ns.UI.Try(b[1] == "skip" and ("Skipped " .. label .. ".") or (label .. " recorded: " .. V.HOW[b[1]] .. "."), V.RecordSeen, b[1])
+            ns.UI.Refresh()
+        end, b[1] == "res" and "accent" or nil)
+        btn:SetPoint("TOPLEFT", x, -116)
+        x = x + b[3] + 4
+        s.seenBtns[b[1]] = btn
+    end
     p.place()
 end, function(p)
     local st = Red.State()
@@ -993,6 +1254,8 @@ end, function(p)
         p.mine:SetText("")
         p.bossBtn:SetText("All bosses")
         p.boardHead:SetText("")
+        p.loot:SetItems({})
+        p.bonus:SetItems({})
         p.empty:SetText("")
         p.items:SetItems({})
         p.board:SetItems({})
@@ -1029,6 +1292,8 @@ end, function(p)
     local names = V.Bosses(r.raid)
     if boss and boss > #names then boss = nil end
     p.bossBtn:SetText(boss and U.Safe(names[boss], 18) or "All bosses  >")
+    -- The list opens on your own role; the button still steps through the rest.
+    if not roleChosen and ns.Kit then role = ns.Kit.LOOT_ROLE[ns.Kit.MyRole()] end
     p.roleBtn:SetText(role and V.ROLE_LABEL[role] or "All roles  >")
     local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
     for _, it in ipairs(V.Items(r.raid, boss, filter)) do
@@ -1043,10 +1308,33 @@ end, function(p)
     for _, e in ipairs(board) do if e.guid then people[e.guid] = true end end
     local n = 0
     for _ in pairs(people) do n = n + 1 end
-    p.boardHead:SetText(("Reserve list%s: %d raiders with picks"):format(lock and " (locked)" or "", n))
+    p.viewBtn:SetText(VIEW_LABEL[view])
+    p.board.scroll:SetShown(view == "list")
+    p.loot.scroll:SetShown(view == "loot")
+    p.bonus.scroll:SetShown(view == "bonus")
     p.board:SetItems(board)
-    p.empty:SetShown(#board == 0)
-    p.empty:SetText("No reserves yet. Selected raiders click an item on the left, then Reserve.")
+    if view == "loot" then
+        local entries = ns.Loot.Entries(st)
+        table.sort(entries, function(x, y)
+            if x.t ~= y.t then return x.t > y.t end
+            return x.id > y.id
+        end)
+        p.loot:SetItems(entries)
+        p.boardHead:SetText(("%d items given out"):format(#entries))
+        p.empty:SetShown(#entries == 0)
+        p.empty:SetText("No loot recorded yet. It shows here when the raid leader records who got an item.")
+    elseif view == "bonus" then
+        local rows = V.Balances(st, ns.Now())
+        p.boardHead:SetText("One +1 per progression night attended")
+        p.empty:SetShown(#rows == 0)
+        p.empty:SetText("Nobody has earned a +1 reserve yet. The raid has to be scheduled as a progression night, with attendance taken that night.")
+        if #rows > 0 then table.insert(rows, 1, { guid = "header", header = true }) end
+        p.bonus:SetItems(rows)
+    else
+        p.boardHead:SetText(("%s%d raiders with picks"):format(lock and "Locked. " or "", n))
+        p.empty:SetShown(#board == 0)
+        p.empty:SetText("No reserves yet. Selected raiders click an item on the left, then Reserve.")
+    end
     V.CardRefresh()
 
     if can then
@@ -1065,6 +1353,19 @@ end, function(p)
             line = "Click a winner in the reserve list, or an item in the loot list, then record it."
         end
         s.what:SetText(line)
+        local seen = seenLoot[1]
+        for _, btn in pairs(s.seenBtns) do btn:SetShown(seen ~= nil) end
+        if seen then
+            local reserved = false
+            for _, row in ipairs(V.Board(st, st.raids[seen.ev] or r)) do
+                if row.item == seen.item and row.guid == seen.who and not row.won then reserved = true end
+            end
+            s.seenBtns.res:SetEnabled(reserved)
+            s.seen:SetText(("Looted: |cffffd100%s|r got %s%s. How?"):format(U.Safe(seen.name, 30), U.Safe(V.ItemName(seen.item) or "?", 40),
+                #seenLoot > 1 and (" (+" .. (#seenLoot - 1) .. " more)") or ""))
+        else
+            s.seen:SetText("|cff808080Loot handed out in the raid shows here to record with one click.|r")
+        end
     end
 end)
 
@@ -1075,4 +1376,6 @@ end)
 if ns.UI.When then
     ns.UI.When("reserve", function() return V.On() or V.WaitingForSwitch() end)
     ns.UI.When("standings", function() return not V.On() end)
+    -- Under Reserve, loot history and +1 balances live on the Reserves tab.
+    ns.UI.When("raid", function() return not V.On() end)
 end
