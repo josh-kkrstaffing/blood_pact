@@ -73,6 +73,12 @@ The BiS Check tab picks your list from your talents, sorts your slots by the big
 
 There are no raid lists yet: the raid loot tables aren't published. Item matching is by name, so English clients only for now.
 
+## Builds
+
+A leveling talent order for every class and spec: 27 in all, one point a level from 10 to 60. The tab opens on the class you are playing and marks off the talents you already have, names the next point, and says where any waiting points should go. It only shows the order; you spend the points in the game's talent window. If the game's talent list has no talent an order names, or you have points the order never takes, it says so.
+
+The orders are talent names, levels and ranks from classicwowforever.com (https://classicwowforever.com/talents/), which licenses its guides and data under CC BY 4.0. Each order shows the game build and date the site checked it against. The site's explanations are not copied. The rows and the build script, which refuses an order that doesn't add up to 51 points and the stated split, are in `tools/builds`.
+
 ## Reserve loot (instead of DKP)
 
 A guild runs one loot system. In Settings the Guild Master ticks **DKP** or **Reserve**, and every member's Blind Tiger follows it once it syncs: under Reserve the Standings and Raid & Loot tabs are hidden and a Reserves tab appears, with the reserve list, the loot history and the +1 balances behind one button.
@@ -144,4 +150,4 @@ Blind Tiger sends **no data outside the game**. It has no website, server or dat
 
 ## Credits and licenses
 
-Made by Kitch. All code is original to Blind Tiger and released under the MIT License (see LICENSE). It bundles no third-party libraries, images, sounds or game files. The logo is the author's own, and the games art (cards, wheel, reels, felt, chips) is drawn by `tools/art.py`, with letters and suit marks set in the freely licensed DejaVu fonts; window frames and icons are the game's own built-in UI textures, referenced by path.
+Made by Kitch. All code is original to Blind Tiger and released under the MIT License (see LICENSE). The leveling talent orders on the Builds tab are data from classicwowforever.com, used under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) with only names, levels and ranks taken. It bundles no third-party libraries, images, sounds or game files. The logo is the author's own, and the games art (cards, wheel, reels, felt, chips) is drawn by `tools/art.py`, with letters and suit marks set in the freely licensed DejaVu fonts; window frames and icons are the game's own built-in UI textures, referenced by path.

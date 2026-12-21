@@ -42,6 +42,8 @@ ns.UI.When = function() end
 ns.Listen = ns.Listen or function() end
 load("Modules/Reserve.lua")
 load("Modules/Caller.lua")
+load("Modules/BuildData.lua")
+load("Modules/Builds.lua")
 ns.Listen = function() end
 load("Modules/Advert.lua")
 load("Modules/Statics.lua")
@@ -2836,6 +2838,67 @@ test("loot records: a winner is out for the second copy but keeps their other pi
     eq(#ns.Loot.Entries(Red.Build(g)), 2)
     insertAll(g, { author(g, w.GM, "RESET", { what = "dkp" }) })
     eq(#ns.Loot.Entries(Red.Build(g)), 0)
+end)
+
+test("builds: every class has three orders of 51 points, one a level from 10 to 60", function()
+    local B, n = ns.Builds, 0
+    for _, token in ipairs(B.Classes()) do
+        local c = B.Class(token)
+        eq(#c.builds, 3, token)
+        for _, b in ipairs(c.builds) do
+            local pts, per = B.Points(b), { 0, 0, 0 }
+            eq(#pts, 51, token .. " " .. b.key)
+            for i, p in ipairs(pts) do
+                eq(p.level, 9 + i, token .. " " .. b.key .. " level")
+                local info = c.talents[p.talent]
+                eq(info ~= nil, true, p.talent .. " is in the class list")
+                eq(p.rank >= 1 and p.rank <= info[2], true, p.talent .. " rank in range")
+                per[info[1]] = per[info[1]] + 1
+            end
+            eq(per[1], b.split[1]); eq(per[2], b.split[2]); eq(per[3], b.split[3])
+            n = n + 1
+        end
+    end
+    eq(n, 27)
+end)
+
+test("builds: marks what is taken, names the next point, and flags points off the order", function()
+    local B = ns.Builds
+    local c = B.Class("PRIEST")
+    local b = B.Build("PRIEST", "shadow")
+    eq(b.name, "Shadow")
+    eq(B.Build("PRIEST", "nope").key, c.builds[1].key, "unknown key falls back to the first build")
+    -- Nothing spent: the first step is next.
+    local rows, sum = B.Progress(c, b, { ["Spirit Tap"] = { rank = 0, max = 5, tab = 3 } }, 14)
+    eq(sum.done, 0); eq(sum.next.talent, "Spirit Tap"); eq(sum.next.rank, 1); eq(rows[1].state, "next")
+    eq(B.RunText(B.Points(b), sum.next.index, 5), "Spirit Tap x5")
+    eq(B.RunText(B.Points(b), sum.next.index, 7), "Spirit Tap x5, Improved Shadow Word: Pain x2")
+    -- Part way through a step, with two points somewhere the order never goes.
+    local known = { ["Spirit Tap"] = { rank = 5, max = 5, tab = 3 }, ["Improved Shadow Word: Pain"] = { rank = 1, max = 2, tab = 3 },
+        ["Blackout"] = { rank = 2, max = 5, tab = 3 } }
+    for name in pairs(c.talents) do known[name] = known[name] or { rank = 0, max = 5, tab = 1 } end
+    rows, sum = B.Progress(c, b, known, 17)
+    eq(sum.done, 6); eq(sum.other, 2); eq(#sum.missing, 0)
+    eq(rows[1].state, "done"); eq(rows[2].state, "part"); eq(rows[2].have, 1)
+    eq(sum.next.talent, "Improved Shadow Word: Pain"); eq(sum.next.rank, 2)
+    -- A talent taken twice in the order (Shadow Focus 2/5, later 5/5).
+    known["Improved Shadow Word: Pain"].rank = 2
+    known["Shadow Focus"].rank = 3
+    rows = B.Progress(c, b, known, 30)
+    local first, second
+    for _, r in ipairs(rows) do
+        if r.talent == "Shadow Focus" then if first then second = r else first = r end end
+    end
+    eq(first.state, "done"); eq(second.state, "part")
+    -- The game's list lacks a talent of the order.
+    known["Shadowform"] = nil
+    local _, s2 = B.Progress(c, b, known, 30)
+    eq(s2.missing[1], "Shadowform")
+    -- No talent list from the game: by level only, nothing marked.
+    rows, sum = B.Progress(c, b, nil, 20)
+    eq(sum.next.level, 21); eq(sum.next.talent, "Improved Mind Flay"); eq(rows[1].state, "")
+    local _, done = B.Progress(c, b, nil, 60)
+    eq(done.next, nil)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

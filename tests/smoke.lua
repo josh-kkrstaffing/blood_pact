@@ -508,6 +508,16 @@ G.GetTalentTabInfo = function(i)
     local t = (TALENTS[ctx.class] or {})[i]
     if t then return t[1], nil, t[2] end
 end
+-- Talents one by one, the older way: name, icon, tier, column, rank, top rank.
+local MYTALENTS = {}   -- MYTALENTS[guid] = { { { name, rank, max }, ... } per tab }, nil = the client has none
+G.GetNumTalents = function(tab) local t = MYTALENTS[ctx.guid]; return t and t[tab] and #t[tab] or 0 end
+G.GetTalentInfo = function(tab, i)
+    local t = MYTALENTS[ctx.guid]
+    local e = t and t[tab] and t[tab][i]
+    if e then return e[1], nil, 1, 1, e[2], e[3] end
+end
+local UNSPENT = {}
+G.UnitCharacterPoints = function() return UNSPENT[ctx.guid] or 0 end
 local LEADERS = {}   -- LEADERS[guid] = the guid leading that player's group
 G.UnitIsGroupLeader = function(unit)
     local lead = LEADERS[ctx.guid]
@@ -3769,6 +3779,50 @@ run(officer, "relayed: confirmed", function()
     check(officer.ns.Reducer.State().raids[relayedRaid] ~= nil, "and the Officer sees the raid")
     check(officer.ns.Reserve.On() and not officer.ns.Reserve.WaitingForSwitch(), "and the guild's switch to Reserve")
 end)
+
+---------------------------------------------------------------------------
+-- Builds: a leveling talent order for every class, with your own points marked off.
+local function seen(c, text)
+    for _, w in ipairs(c.widgets) do
+        if type(w._.text) == "string" and w._.text:find(text, 1, true) and w:IsVisible() then return true end
+    end
+    return false
+end
+do
+    local wasClass, wasLevel = member.class, member.level
+    member.class, member.level = "PRIEST", 14
+    open(member)
+    run(member, "builds: open", function() member.ns.Builds.ShowClass(nil); member.ns.UI.Refresh() end)
+    check(tabShown(member, "Builds"), "every rank gets the Builds tab")
+    check(clickText(member, "Builds"), "and can open it")
+    check(seen(member, "Class: Priest"), "it opens on the class you are playing")
+    check(seen(member, "doesn't tell addons which talents you have"), "with no talent list from the game it says nothing is marked off")
+    -- The game reports talents: nothing spent, five points waiting.
+    local c = member.ns.Builds.Class("PRIEST")
+    local tabs = { {}, {}, {} }
+    for name, info in pairs(c.talents) do tabs[info[1]][#tabs[info[1]] + 1] = { name, 0, info[2] } end
+    MYTALENTS[member.guid], UNSPENT[member.guid] = tabs, 5
+    clock = clock + 1
+    for _ = 1, 3 do
+        if seen(member, "Spec: Shadow") then break end
+        local name
+        run(member, "builds: which spec", function() name = member.ns.Builds.ShownBuild().name end)
+        clickText(member, "Spec: " .. name)
+        clock = clock + 1
+    end
+    check(seen(member, "Spec: Shadow"), "the spec button steps through the three specs")
+    check(seen(member, "You have 5 points to spend. Next: Spirit Tap x5."), "it names where the waiting points go")
+    for _, t in ipairs(tabs[3]) do if t[1] == "Spirit Tap" then t[2] = 5 end end
+    UNSPENT[member.guid] = 0
+    run(member, "builds: after spending", function() member.ns.UI.Refresh() end)
+    check(seen(member, "5 of 51 taken. Next: Improved Shadow Word: Pain (rank 1)."), "and moves on once they are spent")
+    check(seen(member, "classicwowforever.com (CC BY 4.0)"), "the source is credited on the tab")
+    clock = clock + 1
+    check(clickText(member, "Class: Priest"), "the class button shows other classes")
+    check(seen(member, "Showing another class"), "and says the marks are for your own class only")
+    MYTALENTS[member.guid], UNSPENT[member.guid] = nil, nil
+    member.class, member.level = wasClass, wasLevel
+end
 
 ---------------------------------------------------------------------------
 local unknown = {}

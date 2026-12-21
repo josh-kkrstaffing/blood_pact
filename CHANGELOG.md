@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.19.0
+
+A first version of Builds, to try out.
+
+- New Builds tab, open to every rank: a leveling talent order for every class and spec (27 in all), one point a level from 10 to 60. It opens on the class you are playing; the Class and Spec buttons step through the rest
+- Your own talents are marked off. Each step shows taken, how far you are through it, or next, and the line at the top says where the points you have waiting should go
+- It tells you when the game's talent list has no talent the order names (the game changed since the order was checked), and when you have points on talents the order never takes
+- It only shows the order. Blind Tiger doesn't spend a talent point: you do that in the game's talent window
+- The orders are from classicwowforever.com, which licenses its guides and data CC BY 4.0. Each one shows the game build and date it was checked against. Only the talent names, levels and ranks are used, not the site's explanations
+- Not yet checked in the game: whether WoW Forever tells addons your talents the way older clients do. If it doesn't, the tab says so and goes by your level
+
 ## 2.18.0
 
 Raid night in fewer steps.
