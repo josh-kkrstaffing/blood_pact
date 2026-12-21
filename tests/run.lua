@@ -2487,6 +2487,33 @@ local function reserveWorld()
     return g, raid.id, items, { GM = GM, OFF = OFF, CAPT = CAPT, A = A, B = B, C = C }
 end
 
+test("role filter: items are sorted by their own stats; unknown items show everywhere", function()
+    local function roles(stats, kind)
+        local r, out = V.RolesFor(stats, kind), {}
+        if not r then return "all" end
+        for _, role in ipairs(V.ROLES) do if r[role] then out[#out + 1] = role end end
+        return table.concat(out, " ")
+    end
+    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 24, ITEM_MOD_STAMINA_SHORT = 12, ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = 6 }, "Plate Hands"), "tank")
+    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 20, ITEM_MOD_CRIT_RATING_SHORT = 1 }, "Plate Chest"), "mdps")             -- plate is not for ranged
+    eq(roles({ ITEM_MOD_AGILITY_SHORT = 18, ITEM_MOD_STAMINA_SHORT = 10 }, "Mail Legs"), "mdps rdps")
+    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 18 }, "Mail Legs"), "mdps")                                              -- Strength alone
+    eq(roles({ ITEM_MOD_RANGED_ATTACK_POWER_SHORT = 30 }, "Bow Ranged"), "mdps rdps")
+    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPELL_POWER_SHORT = 23 }, "Cloth Head"), "caster healer")
+    eq(roles({ ITEM_MOD_SPELL_POWER_SHORT = 23, ITEM_MOD_HIT_SPELL_RATING_SHORT = 1 }, "Cloth Head"), "caster")   -- spell hit is no use to a healer
+    eq(roles({ ITEM_MOD_SPELL_HEALING_DONE_SHORT = 40 }, "Leather Chest"), "healer")
+    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPIRIT_SHORT = 8 }, "Cloth Wrist"), "caster healer")
+    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Wand Ranged"), "caster healer")
+    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Finger"), "all")                                                   -- nothing to go on
+    eq(roles({}, "Miscellaneous"), "all")
+    eq(roles(nil, "Trinket"), "all")
+    -- No stats from the game (not loaded, or no such call): the item is shown, and counted as unknown.
+    local shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], "tank")
+    eq(shown, true); eq(known, false)
+    shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], nil)
+    eq(shown, true); eq(known, true)
+end)
+
 test("loot system: only the Guild Master switches it; DKP is the default", function()
     local g, _, _, w = reserveWorld()
     eq(V.Mode(Red.Build(g)), "dkp")

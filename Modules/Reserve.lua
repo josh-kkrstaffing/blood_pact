@@ -53,6 +53,75 @@ function V.Items(raid, boss, filter)
     return out
 end
 
+-- Role filter. An item is sorted by its own stats, as the game reports them
+-- (GetItemStats), plus its type on the loot list. These are rules of thumb,
+-- not a guide: an item the rules can't place, or one the game hasn't loaded
+-- yet, shows under every role, so the filter never hides one for lack of data.
+V.ROLES = { "tank", "mdps", "rdps", "caster", "healer" }
+V.ROLE_LABEL = { tank = "Tank", mdps = "Melee DPS", rdps = "Ranged DPS", caster = "Caster", healer = "Healer" }
+
+-- stats = the game's stat table for the item (keys like ITEM_MOD_STRENGTH_SHORT),
+-- kind = its type on the loot list ("Plate Head", "Bow Ranged"). Pure.
+-- -> { role = true }, or nil when the item fits no rule (show it everywhere)
+function V.RolesFor(stats, kind)
+    if type(stats) ~= "table" then return nil end
+    local f = {}
+    for key, value in pairs(stats) do
+        if type(key) == "string" and type(value) == "number" and value > 0 then
+            if key:find("DEFENSE") or key:find("DODGE") or key:find("PARRY") or key:find("BLOCK") then f.def = true end
+            if key:find("HEALING") then f.heal = true end
+            if key:find("SPELL_POWER") or key:find("SPELL_DAMAGE") then f.sp = true end
+            if key:find("HIT_SPELL") or key:find("CRIT_SPELL") or key:find("SPELL_PENETRATION") then f.spellHit = true end
+            if key:find("MANA_REGEN") or key:find("POWER_REGEN") then f.regen = true end
+            if key:find("STRENGTH") then f.str = true end
+            if key:find("AGILITY") then f.agi = true end
+            if key:find("INTELLECT") or key:find("SPIRIT") then f.mind = true end
+            if key:find("ATTACK_POWER") then f.ap = true end
+            if key:find("RANGED_ATTACK_POWER") then f.rap = true end
+            if (key:find("HIT_RATING") or key:find("CRIT_RATING")) and not key:find("SPELL") then f.hit = true end
+        end
+    end
+    kind = (kind or ""):lower()
+    local wand = kind:find("wand", 1, true) ~= nil
+    local magic = f.sp or f.heal or f.spellHit or wand
+    local physical = (f.str or f.agi or f.ap or f.hit) and not magic
+    local out, any = {}, false
+    local function put(role) out[role] = true; any = true end
+    if f.def then put("tank") end
+    if f.heal or wand or ((f.sp or f.regen) and not f.spellHit) then put("healer") end
+    if f.sp or f.spellHit or wand then put("caster") end
+    if not magic and not physical and not f.def and (f.mind or f.regen) then put("caster"); put("healer") end
+    if physical and not f.def then
+        put("mdps")
+        -- Ranged DPS wear mail and leather and don't build on Strength alone.
+        if not kind:find("plate", 1, true) and (f.agi or f.rap or f.ap or f.hit) then put("rdps") end
+    end
+    return any and out or nil
+end
+
+-- The game's stats for a loot-list item, or nil while it has none to give.
+local statCache = {}
+function V.Stats(it)
+    if statCache[it.id] then return statCache[it.id] end
+    local info = ns.Loot.Item(it.g)                 -- also asks the game to load it
+    if not (info and info.name and GetItemStats) then return nil end
+    local ok, stats = pcall(GetItemStats, "item:" .. it.g)
+    if ok and type(stats) == "table" then
+        statCache[it.id] = stats
+        return stats
+    end
+    return nil
+end
+
+-- Does this item show under this role? Unknown items always do. -> shown, known
+function V.FitsRole(it, role)
+    if not role then return true, true end
+    local stats = V.Stats(it)
+    if not stats then return true, false end
+    local roles = V.RolesFor(stats, it.t)
+    return roles == nil or roles[role] == true, true
+end
+
 function V.Bosses(raid)
     local r = Data.raids[raid]
     return r and r.bosses or {}
@@ -378,7 +447,7 @@ end
 -- Reserves tab (shown while the guild's loot system is Reserve)
 ---------------------------------------------------------------------------
 local W = ns.W
-local selected, boss, filter = nil, nil, ""
+local selected, boss, filter, role = nil, nil, "", nil
 
 local function nameOf(guid)
     local st = Red.State()
@@ -569,7 +638,22 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     end
 
     -- Left: the raid's loot list. A click reserves the item.
-    p.bossBtn = W.Button(p, "All bosses", 190, 20, function()
+    p.roleBtn = W.Button(p, "All roles  >", 100, 20, function()
+        local at = 0
+        for i, r in ipairs(V.ROLES) do if r == role then at = i end end
+        role = V.ROLES[at + 1]
+        ns.UI.Refresh()
+    end)
+    p.roleBtn:SetPoint("TOPLEFT", 134, -58)
+    p.roleBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Show items for one role")
+        GameTooltip:AddLine("Tank, Melee DPS, Ranged DPS, Caster or Healer. Caster is Balance Druids, Mages, Warlocks, Shadow Priests and Elemental Shamans.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine("Items are sorted by their own stats, so treat it as a first pass. Items without stats, like tokens and most trinkets, show under every role.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.roleBtn:HookScript("OnLeave", GameTooltip_Hide)
+    p.bossBtn = W.Button(p, "All bosses", 130, 20, function()
         local st = Red.State()
         local r = st and selected and st.raids[selected]
         local n = r and #V.Bosses(r.raid) or 0
@@ -578,8 +662,8 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         ns.UI.Refresh()
     end)
     p.bossBtn:SetPoint("TOPLEFT", 0, -58)
-    p.search = W.Edit(p, 130, 30)
-    p.search:SetPoint("TOPLEFT", 196, -58)
+    p.search = W.Edit(p, 90, 30)
+    p.search:SetPoint("TOPLEFT", 238, -58)
     p.search:SetScript("OnTextChanged", function(self)
         filter = (self:GetText() or ""):lower()
         ns.UI.Refresh()
@@ -619,6 +703,11 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         ns.UI.Refresh()
     end)
     p.items.key = "id"
+
+    p.roleNote = W.Text(p, "", "GameFontDisableSmall")
+    p.roleNote:SetPoint("TOPLEFT", 0, -44)
+    p.roleNote:SetWidth(330)
+    p.roleNote:SetWordWrap(false)
 
     -- Right: the reserve list everyone sees.
     p.boardHead = W.Text(p, "", "GameFontNormalSmall")
@@ -783,12 +872,18 @@ end, function(p)
 
     local names = V.Bosses(r.raid)
     if boss and boss > #names then boss = nil end
-    p.bossBtn:SetText(boss and U.Safe(names[boss], 28) or "All bosses  >")
-    local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
+    p.bossBtn:SetText(boss and U.Safe(names[boss], 18) or "All bosses  >")
+    p.roleBtn:SetText(role and V.ROLE_LABEL[role] or "All roles  >")
+    local counts, hard, rows, loading = V.Counts(st, r), st.hard[r.id] or {}, {}, 0
     for _, it in ipairs(V.Items(r.raid, boss, filter)) do
-        rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, g = it.g, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false }
+        local shown, known = V.FitsRole(it, role)
+        if not known then loading = loading + 1 end
+        if shown then rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, g = it.g, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false } end
     end
     p.items:SetItems(rows)
+    p.roleNote:SetShown(role ~= nil and loading > 0)
+    p.roleNote:SetText(GetItemStats and ("%d items the game hasn't loaded yet are shown too."):format(loading)
+        or "This game client doesn't report item stats, so every item is shown.")
 
     local board = V.Board(st, r)
     local people = {}

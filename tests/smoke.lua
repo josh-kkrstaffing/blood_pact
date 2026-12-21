@@ -531,6 +531,8 @@ local itemsAsked = {}
 G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
+-- Item stats as the game reports them: only for items it has "loaded" (GetItemInfo knows them).
+G.GetItemStats = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
     if id == 1002 and itemsAsked[id] then return "Test Cloak", "|Hitem:1002|h[Test Cloak]|h", 2, 30, 25, "Armor", "Cloth", 1, "INVTYPE_CLOAK", 133762 end
@@ -3560,6 +3562,17 @@ run(member, "reserve: two picks", function()
         "with two picks made, a double on a third item is refused: two reserves in all")
     check(select(2, V.PickDouble(resRaid, ony[4].id)) == "A double reserve uses both of your picks. Unreserve your other pick first.",
         "and so is doubling one of them while the other pick stands")
+    check(clickText(member, "All roles  >"), "the loot list has a role filter")
+    local tankButton = false
+    for _, w in ipairs(member.widgets) do if w._.text == "Tank" and w:IsVisible() then tankButton = true end end
+    check(tankButton, "one click filters to Tank")
+    for _, label in ipairs({ "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }) do
+        clock = clock + 1
+        check(clickText(member, label), "the role button steps on from " .. label)
+    end
+    local back = false
+    for _, w in ipairs(member.widgets) do if w._.text == "All roles  >" and w:IsVisible() then back = true end end
+    check(back, "and comes back round to all roles")
     check(type(ony[4].g) == "number" and ony[4].g > 0, "every item carries the game's item number for its icon, stats and preview")
 end)
 advance(5)
