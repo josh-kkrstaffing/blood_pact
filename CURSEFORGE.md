@@ -28,6 +28,8 @@ Everything syncs between guild members inside the game. There is no website, no 
 
 **BiS Check.** Pre-raid best-in-slot lists for every class and spec, taken from Wowhead's WoW Forever guides. It shows what you own, what to get next and where it drops.
 
+**Builds.** A leveling talent order for every class and spec, one point a level from 10 to 60, with your own talents marked off and the next point named. It shows the order; you spend the points. Talent orders from classicwowforever.com (CC BY 4.0).
+
 **Upgrades for sale.** At the auction house, scan for items on your list that beat what you wear, set a gold range, and buy with one click per item. With the Pawn addon installed it can also find other usable upgrades.
 
 **Raid Kit.** The guild sets what consumables a raider should bring. The addon counts what is in your bags and bank and tells you what is missing before the ready check.
