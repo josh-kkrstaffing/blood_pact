@@ -532,6 +532,9 @@ end, function(p)
     p.list.selected = found
     p.list:SetItems(list)
     p.place()
+    -- Progression DKP belongs to DKP guilds. A Reserve guild only marks the night.
+    p.sched.prog.label:SetText((ns.Reserve and ns.Reserve.On()) and "Progression night"
+        or "Progression (boss kills pay progression DKP)")
     local open = found ~= nil and found.at >= ns.Now() - 6 * 3600
     for _, b in ipairs(p.signButtons) do b:SetEnabled(open) end
     if not found then

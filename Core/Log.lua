@@ -44,7 +44,7 @@ local function str(s, lo, hi) return type(s) == "string" and #s >= lo and #s <= 
 -- the recipes they know. These count as soon as they arrive, from whoever relays them, so a crafter's
 -- list shows without waiting for the crafter or an Officer to be online. Everything else (DKP, loot,
 -- chips, ranks) still counts only when it comes from its author or an Officer vouches for it.
-L.OPEN = { PROF = true, RECIPES = true }
+L.OPEN = { PROF = true, RECIPES = true, NOOP = true }
 
 L.KINDS = {
     AWARD = { "award", function(d)
@@ -256,6 +256,9 @@ L.KINDS = {
             and (d.li == nil or isInt(d.li, 1, 100000)) and (d.n == nil or str(d.n, 1, 60))
             and (d.li ~= nil or d.n ~= nil) and (d.to ~= nil or d.how == "bank")
     end },
+    -- An empty record. Its author writes one into a number they skipped, so
+    -- everyone's copy of their history has no hole in it (see L.FillHoles).
+    NOOP = { "signup", function(d) return next(d) == nil end },
     -- A raid leader takes back a loot record written by mistake.
     LOOT_UNDO = { "schedule", function(d) return str(d.target, 1, 80) end },
     RECRUIT_MSGS = { "recruitEdit", function(d)
@@ -398,13 +401,51 @@ function L.Build(g, author, kind, data, now)
     return e
 end
 
+-- The numbers an author skipped: below their highest record, with nothing
+-- stored. Sync counts an author's history up to the first hole, so one hole
+-- stops everything after it from being passed on by anyone but the author.
+function L.Holes(g, author)
+    local top = 0
+    for _, e in pairs(g.log) do
+        if e.a == author and e.s > top then top = e.s end
+    end
+    local holes = {}
+    for s = (g.vv[author] or 0) + 1, top - 1 do
+        if not g.log[author .. ":" .. s] then holes[#holes + 1] = s end
+    end
+    return holes
+end
+
+-- Write an empty record into each number this player skipped. Only the
+-- author can: the number is theirs. Returns the records written.
+function L.FillHoles()
+    local g = ns.G()
+    if not g then return {} end
+    local me, out = ns.MyGUID(), {}
+    for _, s in ipairs(L.Holes(g, me)) do
+        local e = { id = me .. ":" .. s, a = me, s = s, L = (g.lamport or 0) + 1, t = ns.Now(), k = "NOOP", d = {} }
+        local before = g.log[me .. ":" .. (s - 1)]
+        e.prev = before and before.h or nil
+        e.h = L.Hash(e)
+        if L.Insert(g, e, true) == "new" then out[#out + 1] = e end
+    end
+    if #out > 0 then ns.Fire("LOG_CHANGED") end
+    return out
+end
+
 -- Author a new event as the current player.
 function L.New(kind, data)
     local g = ns.G()
     if not g then return nil, "no guild" end
-    local e = L.Build(g, ns.MyGUID(), kind, data, ns.Now())
+    local me = ns.MyGUID()
+    local e = L.Build(g, me, kind, data, ns.Now())
     local res, why = L.Insert(g, e, true)
-    if res ~= "new" then return nil, why or res end
+    if res ~= "new" then
+        -- Nothing was written, so the number isn't used up. A skipped number
+        -- would leave a hole in this player's history for everyone.
+        if not g.log[e.id] then g.mySeq[me] = e.s - 1 end
+        return nil, why or res
+    end
     ns.Fire("LOG_CHANGED")
     if ns.Sync then ns.Sync.Broadcast(e) end
     return e

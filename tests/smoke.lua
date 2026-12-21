@@ -531,6 +531,8 @@ local itemsAsked = {}
 G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
+-- Item stats as the game reports them: only for items it has "loaded" (GetItemInfo knows them).
+G.GetItemStats = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
     if id == 1002 and itemsAsked[id] then return "Test Cloak", "|Hitem:1002|h[Test Cloak]|h", 2, 30, 25, "Armor", "Cloth", 1, "INVTYPE_CLOAK", 133762 end
@@ -3560,6 +3562,17 @@ run(member, "reserve: two picks", function()
         "with two picks made, a double on a third item is refused: two reserves in all")
     check(select(2, V.PickDouble(resRaid, ony[4].id)) == "A double reserve uses both of your picks. Unreserve your other pick first.",
         "and so is doubling one of them while the other pick stands")
+    check(clickText(member, "All roles  >"), "the loot list has a role filter")
+    local tankButton = false
+    for _, w in ipairs(member.widgets) do if w._.text == "Tank" and w:IsVisible() then tankButton = true end end
+    check(tankButton, "one click filters to Tank")
+    for _, label in ipairs({ "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }) do
+        clock = clock + 1
+        check(clickText(member, label), "the role button steps on from " .. label)
+    end
+    local back = false
+    for _, w in ipairs(member.widgets) do if w._.text == "All roles  >" and w:IsVisible() then back = true end end
+    check(back, "and comes back round to all roles")
     check(type(ony[4].g) == "number" and ony[4].g > 0, "every item carries the game's item number for its icon, stats and preview")
 end)
 advance(5)
@@ -3620,6 +3633,13 @@ run(member, "reserve: history", function()
     pressEverything(member)
 end)
 run(gm, "reserve: the leader's screens", function()
+    clickText(gm, "Raids")
+    local dkpWording, plain = false, false
+    for _, w in ipairs(gm.widgets) do
+        if w._.text == "Progression (boss kills pay progression DKP)" then dkpWording = true end
+        if w._.text == "Progression night" then plain = true end
+    end
+    check(plain and not dkpWording, "under Reserve the progression box doesn't talk about DKP")
     clickText(gm, "Reserves")
     pressEverything(gm)
     clickText(gm, "Raid & Loot")
@@ -3637,6 +3657,47 @@ run(gm, "loot system: back to DKP keeps the history", function()
     check(tabShown(gm, "Standings") and not tabShown(gm, "Reserves"), "and the tabs follow the choice")
 end)
 advance(5)
+
+---------------------------------------------------------------------------
+-- History that reached an Officer second-hand. The GM writes while the
+-- Officer is offline; the Officer then catches up from a plain member, so
+-- every one of those events is provisional (hidden). When the GM is next
+-- on, all of it must be confirmed in one go, not 40 per quarter hour.
+---------------------------------------------------------------------------
+officer.online = false
+local relayedRaid
+run(gm, "relayed: the GM writes while the Officer is away", function()
+    local L, g, me = gm.ns.Log, gm.ns.G(), gm.ns.MyGUID()
+    gm.ns.Sync.FillHoles()
+    check(#L.Holes(g, me) == 0, "a player's own skipped numbers are closed with empty records")
+    check(L.New("LOOT_MODE", { mode = "nope" }) == nil, "a record that fails its checks isn't written")
+    assert(L.New("NOOP", {}))
+    check(#L.Holes(g, me) == 0, "and it doesn't use up a number, so no hole is left behind")
+    local e = assert(gm.ns.Raids.Create("Relayed night", "Barrow Deeps", os.date("!%Y-%m-%d", gm.ns.Now() + 3 * 86400), "8pm", 10, nil, "CT", false))
+    relayedRaid = e.id
+    for i = 1, 90 do assert(gm.ns.Raids.SignUp(relayedRaid, i % 2 == 1 and "yes" or "maybe", "dps")) end
+end)
+advance(400)              -- 91 records take a while to go out
+run(member, "relayed: the member has it first-hand", function()
+    check(member.ns.Reducer.State().raids[relayedRaid] ~= nil, "a member online at the time holds the new raid")
+end)
+gm.online = false
+officer.online = true
+run(member, "relayed: the member says hello", function() member.ns.Sync.SendHello() end)
+advance(600)
+run(officer, "relayed: provisional", function()
+    local _, provisional = officer.ns.Log.Count(officer.ns.G())
+    check(provisional >= 91, "an Officer who caught up from a member holds that history as provisional (" .. provisional .. ")")
+    check(officer.ns.Reducer.State().raids[relayedRaid] == nil, "so the raid is hidden from them")
+end)
+gm.online = true
+run(gm, "relayed: the GM says hello", function() gm.ns.Sync.SendHello() end)
+advance(120)
+run(officer, "relayed: confirmed", function()
+    local _, provisional = officer.ns.Log.Count(officer.ns.G())
+    check(provisional == 0, "two minutes after the author is back, all of it is confirmed (" .. provisional .. " left)")
+    check(officer.ns.Reducer.State().raids[relayedRaid] ~= nil, "and the Officer sees the raid")
+end)
 
 ---------------------------------------------------------------------------
 local unknown = {}
