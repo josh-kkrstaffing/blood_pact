@@ -2626,7 +2626,7 @@ test("+1 reserve: one per progression night attended, used when a +1 pick is loc
     local r = st.raids[ev]
     eq(V.BonusPick(st, r, w.A), z); eq(V.BonusPick(st, r, w.B), 0)
     earned, used, held, free = V.Bonus(st, w.A, NOW)
-    eq(held, 1); eq(free, 0)                                            -- placed, so not free for another raid
+    eq(earned, 1); eq(used, 0); eq(held, 1); eq(free, 0)                -- placed, so not free for another raid
     local rows = V.Board(st, r)
     eq(#rows, 4); eq(rows[4].item, z); eq(rows[4].guid, w.A)
     -- Someone with no +1 earned can't claim one: C is selected but GM never attended.
@@ -2651,7 +2651,7 @@ test("+1 reserve: one per progression night attended, used when a +1 pick is loc
     insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = false }) })
     st = Red.Build(g)
     earned, used, held = V.Bonus(st, w.A, NOW)
-    eq(used, 0); eq(held, 1)
+    eq(earned, 1); eq(used, 0); eq(held, 1)
     local g2 = newStore()
     insertAll(g2, { author(g2, w.CAPT, "RAID", { title = "Prog", raid = "Barrow Deeps", at = NOW, size = 10, prog = true }),
         author(g2, w.CAPT, "ATTEND", { who = { w.A, w.B }, day = day, idem = "boss1:" .. day }) })
