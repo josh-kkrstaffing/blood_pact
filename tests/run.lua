@@ -2487,31 +2487,36 @@ local function reserveWorld()
     return g, raid.id, items, { GM = GM, OFF = OFF, CAPT = CAPT, A = A, B = B, C = C }
 end
 
-test("role filter: items are sorted by their own stats; unknown items show everywhere", function()
-    local function roles(stats, kind)
-        local r, out = V.RolesFor(stats, kind), {}
-        if not r then return "all" end
-        for _, role in ipairs(V.ROLES) do if r[role] then out[#out + 1] = role end end
-        return table.concat(out, " ")
+test("role filter: every item carries role tags; untagged items show under every role", function()
+    local byName = {}
+    for _, it in pairs(RL.items) do byName[it.n] = it end
+    local function roles(name) return byName[name].roles end
+    eq(roles("Chillhowl's Dominion"), "t")                 -- strength, stamina, defense
+    eq(roles("Deepwell Armguards"), "h")                   -- plate with healing
+    eq(roles("Crown of the Hollow Queen"), "c")            -- spell hit and penetration: not for healers
+    eq(roles("Snowrunners"), "ch")                         -- spell damage and healing, no hit
+    eq(roles("Dynastic Breastplate"), "m")                 -- plate is never Ranged DPS
+    eq(roles("Kindred Bands"), "mr")                       -- mail with Agility
+    eq(roles("Girdle of the Drowned"), "m")                -- Strength with spell damage is a melee hybrid, not a Caster
+    eq(roles("Corrupted Helm of the Warden"), "")          -- tier token: everyone
+    eq(V.FitsRole(byName["Chillhowl's Dominion"], "tank"), true)
+    eq(V.FitsRole(byName["Chillhowl's Dominion"], "caster"), false)
+    eq(V.FitsRole(byName["Corrupted Helm of the Warden"], "caster"), true)
+    eq(V.FitsRole(byName["Deepwell Armguards"], nil), true)
+    eq(V.RoleText(byName["Kindred Bands"]), "Melee DPS, Ranged DPS")
+    eq(V.RoleText(byName["Head of Onyxia"]), nil)
+    -- Every role has a real list, and no tag is anything but t m r c h.
+    local n = { t = 0, m = 0, r = 0, c = 0, h = 0 }
+    for _, it in pairs(RL.items) do
+        eq(it.roles:match("^[tmrch]*$") ~= nil, true, it.n)
+        for tag in it.roles:gmatch(".") do n[tag] = n[tag] + 1 end
     end
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 24, ITEM_MOD_STAMINA_SHORT = 12, ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = 6 }, "Plate Hands"), "tank")
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 20, ITEM_MOD_CRIT_RATING_SHORT = 1 }, "Plate Chest"), "mdps")             -- plate is not for ranged
-    eq(roles({ ITEM_MOD_AGILITY_SHORT = 18, ITEM_MOD_STAMINA_SHORT = 10 }, "Mail Legs"), "mdps rdps")
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 18 }, "Mail Legs"), "mdps")                                              -- Strength alone
-    eq(roles({ ITEM_MOD_RANGED_ATTACK_POWER_SHORT = 30 }, "Bow Ranged"), "mdps rdps")
-    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPELL_POWER_SHORT = 23 }, "Cloth Head"), "caster healer")
-    eq(roles({ ITEM_MOD_SPELL_POWER_SHORT = 23, ITEM_MOD_HIT_SPELL_RATING_SHORT = 1 }, "Cloth Head"), "caster")   -- spell hit is no use to a healer
-    eq(roles({ ITEM_MOD_SPELL_HEALING_DONE_SHORT = 40 }, "Leather Chest"), "healer")
-    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPIRIT_SHORT = 8 }, "Cloth Wrist"), "caster healer")
-    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Wand Ranged"), "caster healer")
-    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Finger"), "all")                                                   -- nothing to go on
-    eq(roles({}, "Miscellaneous"), "all")
-    eq(roles(nil, "Trinket"), "all")
-    -- No stats from the game (not loaded, or no such call): the item is shown, and counted as unknown.
-    local shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], "tank")
-    eq(shown, true); eq(known, false)
-    shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], nil)
-    eq(shown, true); eq(known, true)
+    for tag, count in pairs(n) do eq(count >= 40, true, tag .. " " .. count) end
+    -- The Caster filter on Barrow Deeps leaves out the tank and melee pieces.
+    local shown = 0
+    for _, it in ipairs(V.Items("Barrow Deeps")) do if V.FitsRole(it, "caster") then shown = shown + 1 end end
+    eq(shown < #V.Items("Barrow Deeps"), true)
+    eq(shown > 20, true)
 end)
 
 test("loot system: only the Guild Master switches it; DKP is the default", function()

@@ -98,6 +98,8 @@ function Red.Build(g)
         hard = {},                -- [raid id][item] = true: held out by the raid leaders
         locks = {},               -- [raid id] = { by, t, p = { [guid] = { a, b, x } } }: the locked list
         loot = {},                -- LOOT records, oldest first (also in history)
+        attendReserve = {},       -- [raid day] = true: attendance taken while the guild was on Reserve
+        bonus = {},               -- [guid] = { earned, used }: +1 reserves from progression nights
     }
     local signups, picks, attIdem, rosterIdem = {}, {}, {}, {}
     local function mainOf(guid) return st.alts[guid] or guid end
@@ -321,7 +323,7 @@ function Red.Build(g)
             -- A pick made after the lock doesn't count.
             if not st.locks[d.ev] then
                 st.reserves[d.ev] = st.reserves[d.ev] or {}
-                st.reserves[d.ev][e.a] = { a = d.a, b = d.b }
+                st.reserves[d.ev][e.a] = { a = d.a, b = d.b, c = d.c or 0 }
             end
         elseif k == "RESERVE_HARD" then
             st.hard[d.ev] = st.hard[d.ev] or {}
@@ -329,7 +331,7 @@ function Red.Build(g)
         elseif k == "RESERVE_LOCK" then
             if d.on then
                 local p = {}
-                for _, row in ipairs(d.p) do p[row[1]] = { a = row[2], b = row[3], x = row[4] == 1 } end
+                for _, row in ipairs(d.p) do p[row[1]] = { a = row[2], b = row[3], x = row[4] == 1, c = row[5] or 0 } end
                 st.locks[d.ev] = { by = e.a, t = e.t, p = p }
             else
                 st.locks[d.ev] = nil
@@ -358,6 +360,7 @@ function Red.Build(g)
             picks[d.ev] = picks[d.ev] or {}
             picks[d.ev][d.who] = d.on and e.a or nil
         elseif k == "ATTEND" then
+            if st.lootMode == "reserve" then st.attendReserve[d.day] = true end
             if not attIdem[d.idem] then
                 attIdem[d.idem] = true
                 local day = st.attendDays[d.day] or {}
@@ -404,6 +407,40 @@ function Red.Build(g)
             if not seen[main] then
                 seen[main] = true
                 st.attendance[main] = (st.attendance[main] or 0) + 1
+            end
+        end
+    end
+    -- +1 reserves. One is earned for each progression night a raider was at
+    -- while the guild was on Reserve, and one is used by each +1 pick on a
+    -- locked reserve list. Worked out from the records, so everyone agrees.
+    local progDays = {}
+    for _, r in pairs(st.raids) do
+        if r.prog and not r.cancelled then progDays[ns.Time.RaidDay(r.at)] = true end
+    end
+    local function bonusOf(guid)
+        local b = st.bonus[guid]
+        if not b then
+            b = { earned = 0, used = 0 }
+            st.bonus[guid] = b
+        end
+        return b
+    end
+    for day in pairs(progDays) do
+        if st.attendReserve[day] then
+            for guid in pairs(st.attendDays[day] or {}) do
+                local b = bonusOf(guid)
+                b.earned = b.earned + 1
+            end
+        end
+    end
+    for ev, lock in pairs(st.locks) do
+        local r = st.raids[ev]
+        if r and not r.cancelled then
+            for guid, row in pairs(lock.p) do
+                if (row.c or 0) ~= 0 then
+                    local b = bonusOf(guid)
+                    b.used = b.used + 1
+                end
             end
         end
     end

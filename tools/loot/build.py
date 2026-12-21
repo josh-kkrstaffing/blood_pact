@@ -58,6 +58,13 @@ def main():
         n, num = line.rstrip("\n").rsplit("|", 1)
         game[n] = int(num)
 
+    # Role tags per item, from tools/loot/tag.py (t m r c h; "-" = every role).
+    tags = {}
+    for line in open(os.path.join(HERE, "tags.tsv"), encoding="utf-8"):
+        if not line.startswith("#"):
+            n, t = line.rstrip("\n").split("\t")[:2]
+            tags[n] = "" if t == "-" else t
+
     ids = {}
     if os.path.exists(IDS):
         for line in open(IDS, encoding="utf-8"):
@@ -91,14 +98,15 @@ def main():
         out.append("D.raids[%s] = { bosses = { %s }, items = {" % (q(raid), ", ".join(q(b) for b in r["bosses"])))
         for name in r["order"]:
             it = r["items"][name]
-            out.append("    { %d, %s, %s, { %s }, %d }," % (ids[raid + "|" + name], q(name), q(it["t"]), ", ".join(str(b) for b in it["b"]), game[name]))
+            out.append("    { %d, %s, %s, { %s }, %d, %s }," % (ids[raid + "|" + name], q(name), q(it["t"]), ", ".join(str(b) for b in it["b"]), game[name], q(tags[name])))
             total += 1
         out.append("} }")
     out.append("")
-    out.append("-- [id] = { id, n = name, t = type, raid, b = { boss numbers }, g = the game's item number }")
+    out.append("-- [id] = { id, n = name, t = type, raid, b = { boss numbers }, g = the game's item number,")
+    out.append("--          roles = who it is for: t Tank, m Melee DPS, r Ranged DPS, c Caster, h Healer; \"\" = everyone }")
     out.append("for raid, r in pairs(D.raids) do")
     out.append("    for i, row in ipairs(r.items) do")
-    out.append("        local it = { id = row[1], n = row[2], t = row[3], raid = raid, b = row[4], g = row[5], i = i }")
+    out.append("        local it = { id = row[1], n = row[2], t = row[3], raid = raid, b = row[4], g = row[5], roles = row[6], i = i }")
     out.append("        r.items[i] = it")
     out.append("        D.items[it.id] = it")
     out.append("    end")

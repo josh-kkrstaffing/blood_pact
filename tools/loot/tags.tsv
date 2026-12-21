@@ -1,0 +1,389 @@
+# item	tags	from	main stats
+Dreamcaller's Visage	h	rule	stamina, intellect, mana regeneration, healing
+Mantle of the Greatstag	t	rule	strength, agility, stamina, defense
+Drape of the Black Thorn	mr	rule	stamina, crit, attack power
+Vest of the Lightless Sky	mr	rule	strength, agility, stamina, crit, hit
+Ironoak Breastplate	t	rule	strength, stamina, bonus armor, defense
+Moonwake Bands	c	rule	stamina, spirit, hit, spell damage and healing
+Stormroot Bindings	ch	rule	stamina, intellect, spirit, nature resistance, spell damage and healing
+Longwatch Handguards	mr	rule	agility, intellect, crit
+Starbreaker Gauntlets	m	rule	strength, stamina, intellect, crit, nature spell damage
+Wildkeeper's Cord	c	rule	stamina, intellect, hit, mana regeneration, spell damage and healing
+Belt of Fallen Kingdoms	t	rule	strength, stamina, defense, parry
+Moonwoven Leggings	h	rule	stamina, intellect, mana regeneration, healing
+Grovewalker Treads	mr	rule	strength, agility, hit
+Rootbreaker Boots	m	rule	strength, agility, stamina, nature resistance, attack power
+Votive Ring	h	rule	stamina, intellect, spirit, healing
+Seed of Eternity	t	by hand: defense; more healing received	stamina, defense; use: healing received
+Bandalar's Grasp	c	rule	stamina, hit, spell damage and healing
+Dreampiercer	m	rule	strength, stamina, spirit; chance on hit dispel
+Eskhandar's Left Claw	mr	rule	strength, agility; slow and bleed
+Undying Leaf	-	no stats listed	
+Hood of Twisted Renewal	h	rule	intellect, spirit, crit, healing
+Shawl of the Seventh Vision	c	rule	stamina, spirit, hit, shadow spell damage
+Mask of Festering Madness	mr	rule	agility, stamina, hit, attack power
+Seed of Unreason	mr	rule	intellect, crit, attack power
+Decayer's Drape	c	rule	stamina, hit, spell penetration, spell damage and healing
+Robe of Withered Boughs	c	rule	stamina, intellect, hit, spell damage and healing
+Blightbark Hauberk	c	rule	stamina, intellect, spirit, hit, spell damage and healing
+Dynastic Breastplate	m	rule	strength, stamina, crit, hit
+Sporebloom Bracers	h	rule	stamina, intellect, nature resistance, healing
+Gloves of Unbound Thought	ch	rule	stamina, intellect, crit, spell damage and healing
+Grips of Fading Life	m	rule	strength, crit, health regeneration
+Cord of Ancient Burden	t	rule	strength, agility, stamina, defense
+Rootbound Girdle	t	rule	stamina, defense, hit, spell damage and healing
+Valiant's Waistguard	m	rule	strength, agility, stamina; warriors only
+Leggings of Forgotten Duty	t	rule	strength, stamina, defense, expertise
+Kaldorei Resistance Leggings	mr	rule	strength, agility, stamina, intellect, attack power
+Thornrot Treads	h	rule	stamina, intellect, bonus armor, healing
+Fallen Grove Sabatons	h	rule	stamina, intellect, spirit, healing
+Wyr'raendor, the Rotcleaver	m	rule	strength, stamina, attack power; nature damage proc
+Bulwark of Lost Seasons	t	rule	stamina, defense; damage on block
+Greathelm of the Colossus	t	rule	strength, stamina, bonus armor, hit
+Spritewing Mantle	h	rule	stamina, intellect, crit, healing
+Pauldrons of Zin-Azshari	m	rule	strength, stamina, intellect, expertise, spell damage and healing
+Astral Veil	c	rule	stamina, intellect, hit, spell damage and healing
+Phantom Commander Cloak	mr	rule	agility, attack power
+Echoesworn Brigandine	h	rule	stamina, intellect, spirit, healing
+Spiritbound Wristguards	h	rule	stamina, intellect, spirit, healing
+Vaelorian's Clutches	mr	rule	strength, agility, stamina, fire resistance, hit, attack power
+Belt of Endless Marches	mr	rule	agility, stamina, intellect, spirit
+Starcaller Cord	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Girdle of Living Granite	h	rule	intellect, attack and casting speed, healing
+Moonscribe Trousers	c	rule	stamina, intellect, hit, spell damage and healing
+Legguards of the Last Stand	t	rule	stamina, intellect, defense, block, spell damage and healing
+Footwraps of the Fallen Watch	ch	rule	stamina, intellect, spirit, spell damage and healing
+Legionstriders	mr	rule	stamina, intellect, attack power
+Astraea's Promise	h	rule	stamina, intellect, spirit, healing
+Basaltus' Seal	t	rule	strength, stamina, block value, defense
+Rumination	m	rule	attack power; extra strike
+Wraithfang Knives	m	rule	stamina, hit, attack power
+Tempestwing Circlet	ch	rule	stamina, intellect, spirit, crit, spell damage and healing
+Roostkeeper's Visage	t	rule	strength, stamina, nature resistance, defense, expertise
+Shockseed Amulet	c	rule	stamina, crit, spell penetration, spell damage and healing
+Skywarden Pendant	mr	rule	agility, stamina, hit, crit
+Thundercrest Pauldrons	t	rule	strength, agility, stamina, defense, expertise
+Cuirass of the Broken Oath	mr	rule	agility, stamina, intellect, crit
+Aerieguard Breastplate	h	rule	stamina, intellect, spirit, healing
+Kindred Bands	mr	rule	agility, stamina, intellect, hit
+Great-Horn Gauntlets	m	rule	strength, stamina, hit, crit, attack power
+Huntmaster's Gauntlets	m	rule	strength, stamina, intellect, expertise, spell damage and healing
+Belt of Restorative Gales	h	rule	intellect, spirit, healing
+Girdle of Soothing Winds	h	rule	stamina, intellect, crit, healing
+Dusksong Dungarees	mr	rule	agility, stamina, shadow resistance, crit, expertise
+Summitrider Footpads	c	rule	stamina, intellect, spirit, hit, spell damage and healing
+Nighthunt Signet	mr	rule	strength, agility, stamina, intellect, spell damage and healing
+Eskhandar's Right Claw	m	rule	chance on hit: attack speed
+Stormwraith's Talon	mr	rule	agility, stamina, crit, expertise
+Featherstorm Longbow	r	by hand: bow	chance on hit: nature damage shot
+Libram of the Wild Sky	tm	by hand: paladin Judgement and Holy Strike	judgement lowers holy strike cooldown
+Helm of the Murkwatch	c	rule	stamina, intellect, spirit, spell hit, spell damage and healing
+Spaulders of Lost Paths	mr	rule	agility, stamina, nature resistance, hit, attack power
+Patient Terror Pauldrons	h	rule	stamina, intellect, crit, healing
+Shroud of Bygone Thrones	mr	rule	strength, agility, stamina, intellect
+Robe of Unseen Whispers	h	rule	stamina, intellect, spirit, healing
+Gloomhide Chestguard	ch	rule	intellect, spirit, spell crit, healing
+Last Seer's Handwraps	h	rule	stamina, intellect, spirit, healing
+Mirewoven Mitts	c	rule	stamina, intellect, spirit, hit, shadow spell damage
+Thunderwake Handguards	c	rule	stamina, intellect, spell hit, spell damage and healing
+Suffocating Gauntlets	t	rule	strength, stamina, defense, block
+Belt of Faded Steps	m	rule	strength, stamina, intellect, crit
+Girdle of the Drowned	m	rule	strength, stamina, intellect, hit, spell damage and healing
+Miststalker Leggings	ch	rule	intellect, spell crit, spell damage and healing
+Boots of Hidden Tracks	mr	rule	agility, stamina, stealth
+Gloomrunner's Ring	mr	rule	agility, stamina, hit
+Old Gloomlurker Eye	c	rule	nature resistance, spell damage
+Dreadmire Hatchet	m	rule	strength, stamina, attack power
+Wand of Forgotten Wails	ch	rule	stamina, intellect, spell damage and healing
+Helm of the Empty Vessel	m	rule	strength, stamina, intellect, expertise, spell damage and healing
+Gharalis' Nightmare	mrc	rule	attack power and spell damage against undead
+Sunken Spaulders	ch	rule	stamina, intellect, spell crit, healing
+Pauldrons of the Hollow God	c	rule	stamina, intellect, spell hit, spell damage and healing
+Specterskin Bracers	h	rule	stamina, intellect, spirit, shadow resistance, healing
+Bands of the Abyss	mr	rule	agility, stamina, attack power
+Dawnbloom Bracers	h	rule	stamina, intellect, healing
+Rothide Handguards	h	rule	stamina, intellect, shadow resistance, healing
+Soulwake Gauntlets	h	rule	stamina, intellect, spirit, crit, healing
+Cincture of Possession	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Stagspeaker Sash	h	rule	stamina, intellect, spirit, healing
+Leggings of Borrowed Flesh	mr	rule	agility, intellect, crit
+Boots of Gentle Rain	h	rule	stamina, intellect, mana regeneration, healing
+Monolith Sabatons	t	rule	strength, stamina, shadow resistance, defense, hit
+Loop of Lingering Echoes	mr	rule	intellect, crit, attack power
+Abysswalker Greathammer	m	rule	strength, stamina, attack power; holy damage proc
+Halberd of Regret	t	rule	strength, agility, stamina, shadow resistance, defense
+Totem of The Undergrove	m	by hand: enhancement shaman: Stormstrike	shock spells lower stormstrike cooldown
+Corrupted Pauldrons of the Harbinger	-	no stats listed	
+Corrupted Pauldrons of the Sentinel	-	no stats listed	
+Corrupted Pauldrons of the Warden	-	no stats listed	
+Phantomspeaker Mask	h	rule	stamina, intellect, spirit, crit, healing
+Whisperchain Amulet	ch	rule	stamina, shadow resistance, spell crit, healing
+Tunic of the Restless	mr	rule	agility, stamina, shadow resistance, hit, attack power
+Shackles of Lost Sisters	h	rule	stamina, spirit, healing
+Vambraces of Bound Spirit	t	rule	strength, stamina, defense, parry
+Legplates of Mourning	h	rule	stamina, intellect, mana regeneration, healing
+Shriekstep Slippers	c	rule	intellect, hit, shadow spell damage
+Soulrip Staff	ch	rule	stamina, intellect, crit, spell damage and healing
+Crown of the Crescent Hunt	mr	rule	agility, stamina, intellect, hit
+Moon Guard Warhelm	mr	rule	stamina, crit, attack power
+Oath of Elune	t	rule	strength, stamina, defense, dodge
+Shoulders of the First Priestess	h	rule	stamina, intellect, spirit, healing
+Robe of Veiled Stars	h	rule	stamina, intellect, healing, less threat
+Starshaper Vestments	ch	rule	stamina, intellect, crit, spell damage and healing
+Convergence Plate	m	rule	strength, stamina, intellect, expertise, holy spell damage
+Astral Bindings	t	rule	strength, stamina, defense, expertise
+Gauntlets of Lunar Resolve	h	rule	stamina, intellect, spirit, healing
+Moonsplitter Cord	mr	rule	agility, intellect, hit, crit
+Shattering Star Girdle	m	rule	strength, stamina, hit, crit
+Starfall Leggings	h	rule	stamina, intellect, spirit, arcane resistance, healing
+Moonstep Slippers	h	rule	stamina, intellect, mana regeneration, healing
+Phasewalkers	c	rule	intellect, spell damage and healing, spell penetration
+Ring of Last Light	m	rule	strength, stamina, crit, hit
+Prism of Duality	c	rule	hit; harmful spells deal extra damage
+Eventide Blade	ch	rule	crit, spell damage and healing
+Starlight Throwing Knives	t	rule	strength, defense, more threat
+Wand of Pale Light	h	by hand: healing wand	stamina, healing
+Headdress of Enduring Faith	h	rule	stamina, intellect, spirit, healing
+Cowl of Winter's Grace	h	rule	stamina, intellect, frost resistance, crit, healing
+Helm of the Unbreakable	t	rule	strength, stamina, frost resistance, defense, expertise
+Great Bear's Mark	t	rule	strength, stamina, defense, expertise
+Frozen Shoulderpads	c	rule	stamina, intellect, frost resistance, frost spell damage
+Shroud of Vitality	h	rule	stamina, intellect, spirit, healing
+Vest of Unshackled Beasts	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Chain of the Dark Elder	mr	rule	strength, agility, intellect, spell damage and healing
+Wildfang Chainmail	mr	rule	agility, stamina, intellect, hit, attack power
+Dreamsap Wristguards	c	rule	stamina, intellect, spirit, hit, spell damage and healing
+Snowdrift Bindings	h	rule	stamina, intellect, crit, healing
+Bearclaw Bracers	m	rule	strength, stamina, crit
+Waistband of Ala'ro	c	rule	stamina, intellect, hit, spell damage and healing
+Leggings of the White Summit	m	rule	strength, stamina, frost resistance, crit, hit
+Blackthorne Boots	h	rule	stamina, intellect, spirit, healing
+Foreststalker Treads	mr	rule	agility, stamina, crit, stealth
+Froststride Sabatons	h	rule	stamina, intellect, healing
+Beastbreaker	m	rule	stamina, maces skill, attack power
+Fang of the Forlorn	h	rule	stamina, spirit, healing
+Corrupted Boots of the Harbinger	-	no stats listed	
+Corrupted Boots of the Sentinel	-	no stats listed	
+Corrupted Boots of the Warden	-	no stats listed	
+Crown of Vigilance	h	rule	stamina, intellect, crit, healing
+Spaulders of the King's Hunt	mr	rule	agility, stamina, intellect, hit
+Cloak of the Unerring	mr	rule	strength, agility, stamina, hit
+Stillwind's Bindings	mr	rule	agility, stamina, hit, swords skill
+Godhunter Grips	mr	rule	strength, agility, stamina, hit
+Primeval Beast Girdle	t	rule	stamina, intellect, defense, holy spell damage
+Wildweave Pants	c	rule	stamina, intellect, fire resistance, hit, spell damage and healing
+Legplates of Predatory Instinct	m	rule	strength, stamina, intellect, hit, spell damage and healing
+Yjn'raathma, Sword of the Still Wind	mr	rule	agility, stamina, hit; frost proc
+Tome of Tranquilizing Shot	r	by hand: hunter spell	
+Starsong Circlet	c	rule	stamina, intellect, hit, spell damage and healing, spell penetration
+Vanguard Greathelm	t	rule	stamina, intellect, defense, spell damage and healing
+Cloak of the Verdant Conclave	t	rule	strength, stamina, defense, expertise
+Bracers of Natural Order	m	rule	strength, stamina, intellect, spell damage and healing
+Gloves of Flourishing Grace	h	rule	stamina, intellect, crit, healing
+Grovemender's Cinch	h	rule	stamina, intellect, crit, healing
+Chaps of Faded Reverie	h	rule	intellect, mana regeneration, healing
+Nightsaber Leggings	mr	rule	agility, stamina, hit, stealth
+Leggings of Ancient Council	ch	rule	stamina, intellect, crit, spell damage and healing
+Footwraps of Serenity	h	rule	stamina, intellect, spirit, crit, healing
+Ashleaf Treads	t	rule	strength, stamina, defense, hit
+Footpads of the Sisterhood	h	rule	stamina, intellect, spirit, healing
+Rootbinder's Boots	h	rule	stamina, intellect, healing
+Direclaw Greaves	m	rule	strength, intellect, crit, holy spell damage
+Ring of Root and Star	t	rule	strength, stamina, defense, expertise
+Astralthorn Dagger	c	rule	stamina, spell damage and healing, spell penetration
+Sacred Glade Talwar	mr	rule	strength, agility, stamina, swords skill
+Idol of the Wild Court	c	by hand: balance druid: Wrath and Insect Swarm	wrath crits extend insect swarm
+Gorget of Remorse	m	rule	strength, stamina, hit, expertise
+Dreamless Sky Epaulets	c	rule	stamina, intellect, hit, spell damage and healing
+Drake Root Pauldrons	m	rule	strength, agility, stamina
+Dreambound Husk	t	rule	strength, agility, stamina, defense
+Sky-Shorn Bracers	mr	rule	agility, stamina, intellect
+Dream Prison Shackles	t	rule	stamina, defense, hit, spell damage and healing
+Gloves of Bitter Service	t	rule	strength, stamina, defense, hit, expertise
+Lucid Slumber Leggings	h	rule	stamina, intellect, spirit, healing
+Boots of Emerald Lightning	mr	rule	agility, stamina, intellect, hit
+Band of the Bound Wyrm	c	rule	stamina, hit, spell damage and healing
+Bark of the Scale	c	rule	nature resistance, spell damage against dragonkin
+Bough of the World Tree	-	no stats listed	
+Secare'alas, Edge of Shattering Skies	m	rule	stamina, hit; nature proc
+Twisted Bough of the World Tree	h	by hand: healing staff: priest, shaman, druid only	stamina, intellect, spirit, healing; priest, shaman, druid only
+Despair's End	h	rule	stamina, intellect, healing
+Corrupted Chestguard of the Harbinger	-	no stats listed	
+Corrupted Chestguard of the Sentinel	-	no stats listed	
+Corrupted Chestguard of the Warden	-	no stats listed	
+Thaloruun, Crown of the Wild King	mr	rule	strength, agility, stamina, crit, expertise
+King's Covenant	c	rule	intellect, hit, spell damage and healing
+Mantle of Malignant Ascension	ch	rule	stamina, intellect, crit, spell damage and healing
+Final Bloom Spaulders	h	rule	intellect, mana regeneration, healing
+Cloak of Wild Majesty	h	rule	stamina, intellect, spirit, attack and casting speed, healing
+Ritualforged Breastplate	m	rule	strength, stamina, intellect, hit, spell damage and healing
+Bracers of the Unmade King	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Bracers of Borrowed Power	m	rule	strength, agility, stamina, intellect, holy spell damage
+Gloves of Stolen Divinity	mr	rule	strength, agility, stamina, crit
+Mortal King Legguards	m	rule	strength, agility, stamina, crit, expertise
+Band of Fallen Ambition	mr	rule	strength, agility, hit
+Darkened Apotheosis Signet	h	rule	stamina, intellect, healing
+Wild God's Blessing	c	rule	nature resistance, spell damage against beasts
+Wild God's Favor	mr	rule	nature resistance, attack power against beasts
+Amalgamation Splitter	mr	rule	agility, stamina; shadow damage on hit
+Sorlandris, Branch of a Thousand Shapes	tm	by hand: Feral Combat skill: a feral druid staff	strength, agility, stamina, intellect, feral combat skill
+Temerabor, Greatsword of Reckoning	mr	rule	strength, agility, stamina, attack power
+Worldspine Maul	m	rule	strength, stamina, crit, spell damage and healing
+Howling Peak Helm	mr	rule	agility, stamina, intellect, frost resistance
+Springtide Sash	h	rule	stamina, intellect, mana regeneration, healing
+Frost Giant Belt	m	rule	strength, stamina, frost resistance, crit
+Overgrowth Leggings	c	rule	stamina, intellect, hit, spell damage and healing
+Nordrassil's Ward	t	rule	strength, stamina, armor, defense
+Dream's Divide	c	rule	stamina, intellect, hit, spell damage and healing
+Gift of Cenarius	-	no stats listed	
+Crown of the Hollow Queen	c	rule	stamina, intellect, hit, spell damage and healing, spell penetration
+Auroral Epaulets	c	rule	intellect, hit, spell damage and healing
+Eskhandar's Pelt	mr	rule	stamina, hit, crit
+Deepwell Armguards	h	rule	stamina, intellect, attack and casting speed, healing
+Chillhowl's Dominion	t	rule	strength, stamina, defense, more threat
+Winterhide Cinch	m	rule	strength, stamina, intellect, avoidance, crit
+Legguards of Bitter Cold	m	rule	strength, stamina, intellect, crit
+Snowrunners	ch	rule	stamina, intellect, spell damage and healing
+Deepscar Knucklebreaker	m	rule	stamina, crit, attack power
+Crystalstring Hornbow	mr	rule	stamina, hit, attack power
+Corrupted Chillhowl Shard	-	no stats listed	
+Crown of the Blackmaw	m	rule	strength, stamina, crit, attack power
+Skyhowl Spaulder	c	rule	intellect, hit, spell damage and healing, spell penetration
+Omenfur Pelt	mr	rule	agility, stamina, hit
+Hands of the Ancestors	h	rule	intellect, spirit, healing
+Warbelt of the Wildlord	m	rule	strength, stamina, intellect, hit, spell damage and healing
+Greatbear Legguards	t	rule	strength, agility, stamina, defense, avoidance
+Earthshaker Sabatons	m	rule	strength, stamina, fire and nature resistance, avoidance
+Blackmaw Chopper	mr	rule	agility, stamina, intellect, hit
+The Tangleclaw	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Totem of Elders	c	by hand: elemental shaman: Fire Nova and Flame Shock	fire nova extends flame shock
+Corrupted Tangleclaw Shard	-	no stats listed	
+Mask of the Dreadmother	t	rule	strength, agility, stamina, defense
+Twin Fang Mantle	mr	rule	strength, agility, stamina, intellect, hit
+Gravesilk Mantle	h	rule	stamina, intellect, mana regeneration, healing
+Scarletfang Vest	mr	rule	agility, hit, avoidance
+Venomclasp Gauntlets	h	rule	stamina, crit, healing
+Webwoven Sash	c	rule	stamina, intellect, hit, spell damage and healing
+Dreadspun Legwraps	c	rule	stamina, intellect, shadow resistance, crit, hit, spell damage and healing
+Broodweaver's Sabatons	h	rule	stamina, intellect, healing
+The Hanging Thread	mr	rule	stamina, shadow resistance, attack power
+Gallowsbough	ch	rule	stamina, intellect, crit, healing, spell damage and healing
+Corrupted Dreadspinner Shard	-	no stats listed	
+Moonmist Mask	h	rule	stamina, intellect, spirit, healing, less threat
+Riptide Pendant	m	rule	strength, stamina, frost resistance, crit
+Breastplate of the Drowned Moon	ch	rule	stamina, intellect, crit, spell damage and healing
+Manaflow Bracers	c	rule	stamina, intellect, mana regeneration, frost spell damage
+Leggings of Overwhelming Power	c	rule	stamina, intellect, hit, shadow spell damage
+Undertow Legplates	m	rule	strength, intellect, crit, holy spell damage
+Stillwater Striders	mr	rule	agility, stamina, crit
+Purified Loop	t	rule	stamina, intellect, defense, holy spell damage
+Hexcalibur	m	rule	strength, stamina, intellect; proc for spell power
+Sorrow's Reflection	h	rule	stamina, crit, healing
+Corrupted Sorrowful Shard	-	no stats listed	
+Crystalheart Skullcap	h	rule	intellect, spirit, healing
+Garb of Endless Gleam	h	rule	stamina, intellect, arcane resistance, crit, healing
+Vambraces of Echoing Stone	ch	rule	stamina, intellect, crit, spell damage and healing
+Gemcutter's Grips	mr	rule	strength, stamina, arcane resistance, crit, attack power
+Cabochon-Stitched Leggings	ch	rule	stamina, intellect, arcane resistance, crit, spell damage and healing
+Talusguard Legplates	t	rule	strength, stamina, armor, defense, block
+Pulsewalker Boots	mr	rule	agility, stamina, crit, attack power
+Ring of Violet Diamonds	m	rule	strength, intellect, avoidance, spell damage and healing
+Strataspike	mr	rule	agility, stamina, intellect, crit, attack power
+Crystalline Rampart	c	rule	stamina, intellect, hit, spell damage and healing
+Corrupted Amethrax Shard	-	no stats listed	
+Circlet of Preserved Moments	h	rule	intellect, healing
+Songwood Grasps	c	rule	stamina, intellect, hit, attack and casting speed, spell damage and healing
+Gloves of Distant Self	ch	rule	intellect, crit, spell damage and healing
+Paradox Band	c	rule	stamina, arcane spell damage
+The Uncertain Circle	mr	rule	agility, stamina, avoidance
+Parallax	ch	rule	stamina, intellect, mana regeneration, attack and casting speed, spell damage and healing
+Riftbite	m	rule	arcane proc on hit
+Flickerstep Treads	mr	rule	strength, stamina, intellect, attack power
+Inverted Stopwatch	-	by hand: speed for anyone	attack and casting speed
+Corrupted Gloves of the Harbinger	-	no stats listed	
+Corrupted Gloves of the Sentinel	-	no stats listed	
+Corrupted Gloves of the Warden	-	no stats listed	
+Locket of Forbidden Love	mr	rule	agility, stamina, crit, avoidance
+Mantle of Desire	m	rule	strength, intellect, attack and casting speed, spell damage and healing
+Lover's Guile	mr	rule	strength, agility, stamina, hit
+Kilt of Eternal Devotion	h	rule	stamina, intellect, spirit, crit, healing
+Footpads of Secret Trysts	ch	rule	stamina, intellect, spirit, crit, spell damage and healing
+Sayaadstep Sandals	h	rule	stamina, intellect, spirit, healing
+Edge of Obsession	mr	rule	agility, stamina, attack power
+Darlissa's Embrace	c	rule	stamina, spell damage and healing, spell penetration
+Idol of Primal Attraction	m	by hand: feral druid: Shred and Rake	shred extends rake
+Waistguard of Hidden Splendor	h	rule	stamina, intellect, crit, healing
+Corrupted Leggings of the Harbinger	-	no stats listed	
+Corrupted Leggings of the Sentinel	-	no stats listed	
+Corrupted Leggings of the Warden	-	no stats listed	
+Hunter's Trophy	mr	rule	agility, stamina, hit, attack power
+Warden's Resolve	t	rule	strength, stamina, block, defense
+Bracers of Elsewhere	c	rule	stamina, intellect, spell damage and healing, spell penetration
+Bracers of Unending Watch	-	no stats listed	
+Talons of the Iron Raven	-	no stats listed	
+Waistguard of the Inexorable	mr	rule	strength, stamina, attack power
+Footpads of Final Judgment	ch	rule	stamina, intellect, spell damage and healing
+Signet of Darkhallow	c	rule	stamina, intellect, hit, spell damage and healing, spell penetration
+Quel'Shalla, the Perfect Darkness	-	no stats listed	
+Sonya's Darkened Glaive	-	by hand: quest item	minus stamina; quest
+Nightwarden Bindings	mr	rule	agility, stamina, hit
+Legion Commander Mantle	-	no stats listed	
+Pit Lord Pauldrons	-	no stats listed	
+Skullforged Pauldrons	-	no stats listed	
+Drape of the Black March	-	no stats listed	
+Demonhide Harness	h	rule	stamina, intellect, spirit, crit, healing
+Doomseer Breastplate	-	no stats listed	
+Felclaw Gauntlets	-	no stats listed	
+Grips of Tortured Worlds	h	rule	stamina, intellect, crit, healing
+Mooncrusher Handguards	t	rule	strength, stamina, armor, defense, avoidance
+Darklash Girdle	mr	rule	agility, stamina, intellect, crit
+Defiance Waistcord	h	rule	stamina, intellect, spirit, crit, healing
+Fallen World Girdle	t	rule	armor only
+Legwraps of Gathering Flame	h	rule	stamina, intellect, crit, healing
+Left Tusk of Umbrinoth	-	no stats listed	
+Right Tusk of Umbrinoth	-	no stats listed	
+Drazhuul, Harvester of Empires	-	no stats listed	
+Felbrand	ch	rule	crit, attack and casting speed; proc for healing and spell damage and healing
+Deepburn Mantle	c	rule	stamina, hit, crit, spell damage and healing
+Legionmaster's Handgrips	c	rule	stamina, hit, crit, spell damage and healing, spell penetration
+Umbrinoth's Heart	h	rule	stamina, intellect, spirit, healing
+Rootsilk Cuffs	h	rule	stamina, intellect, armor, healing
+Ring of Feral Hunger	m	rule	strength, stamina, intellect, spell damage and healing
+Barrow Bastion	t	rule	stamina, nature resistance, defense, dodge
+Book: Gift of the Wild II	-	no stats listed	
+Codex: Prayer of Fortitude II	ch	by hand: priest spell	
+Codex: Prayer of Shadow Protection	ch	by hand: priest spell	
+Formula: Totem of Urgency	-	no stats listed	
+Pattern: Cloak of Earth and Sky	-	no stats listed	
+Pattern: Elderwild Waistcord	-	no stats listed	
+Plans: Evergreen Shield	-	no stats listed	
+Plans: Greenhammer	-	no stats listed	
+Plans: Ironwood Blade	-	no stats listed	
+Plans: Lionheart Helm	-	no stats listed	
+Schematic: Hyper Deluxe Sniper Rifle Mk XVII	-	no stats listed	
+Corrupted Helm of the Harbinger	-	no stats listed	
+Corrupted Helm of the Sentinel	-	no stats listed	
+Corrupted Helm of the Warden	-	no stats listed	
+Eskhandar's Collar	tm	by hand: dodge and crit; Spirit of Eskhandar set	stamina, dodge, crit
+Regent's Veil	t	rule	strength, stamina, health regeneration, defense
+Sapphiron Drape	ch	rule	stamina, intellect, crit, spell damage and healing
+Black Court Bindings	c	rule	stamina, hit, fire spell damage
+Bracers of Royal Authority	m	rule	strength, stamina, spirit
+Grips of Influence	c	rule	stamina, intellect, spell penetration
+Sash of the Broodmother	h	rule	stamina, spirit, fire resistance, healing
+Prestor's Stride	mr	rule	agility, stamina, intellect, fire resistance, attack power
+Ring of Binding	t	rule	armor, all resistances, defense
+Shard of the Scale	ch	rule	mana regeneration
+Deathbringer	m	rule	chance on hit: shadow damage
+Deceit	tm	by hand: dagger with dodge and a decoy	stamina, dodge; decoy
+Key to the Kingdom	c	rule	stamina, intellect, spirit, spell damage and healing, spell penetration
+Matron's Call	h	rule	stamina, intellect, spirit, healing
+Vis'kag the Bloodletter	m	rule	chance on hit: physical damage
+Ancient Cornerstone Grimoire	ch	rule	stamina, intellect, spirit, spell damage and healing
+Dragonslayer's Javelin	m	rule	stamina, crit, attack power
+Tome of Frost Ward V	c	by hand: mage spell	
+Grimoire of Shadow Ward IV	c	by hand: warlock spell	
+Draconic for Dummies	-	no stats listed	
+Head of Onyxia	-	no stats listed	
+Mature Black Dragon Sinew	-	no stats listed	
+Onyxia Hide Backpack	-	no stats listed	
