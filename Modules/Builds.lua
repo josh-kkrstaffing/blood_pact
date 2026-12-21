@@ -204,7 +204,8 @@ function B.Summary(token, build, sum, known, mine, level)
     if not mine then
         return head, "Showing another class. The marks only work for the class you are playing.", ""
     end
-    local line, note = "", ""
+    local line
+    local note = ""
     if known then
         local unspent = B.Unspent()
         if not sum.next then
