@@ -531,6 +531,8 @@ local itemsAsked = {}
 G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
+G.GuildControlGetRankName = function() return nil end
+G.GetItemSpell = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
     if id == 1002 and itemsAsked[id] then return "Test Cloak", "|Hitem:1002|h[Test Cloak]|h", 2, 30, 25, "Armor", "Cloth", 1, "INVTYPE_CLOAK", 133762 end
@@ -3602,7 +3604,7 @@ run(member, "reserve: locked", function()
     check(select(2, V.Clear(resRaid, 1)) == "The reserves are locked.", "picks can't change after the lock")
     local a, b, pen, locked = V.Picks(st, st.raids[resRaid], MEMBER)
     local report = (st.kitChecks[member.ns.Time.RaidDay(member.ns.Now())] or {})[MEMBER]
-    local missing = report ~= nil and member.ns.Kit.Missing(report) ~= nil
+    local missing = report ~= nil and member.ns.Kit.MissingFor(st, MEMBER, report, "Onyxia's Lair") ~= nil
     check(a == ony[4].id and locked and pen == missing and b == (missing and 0 or ony[5].id),
         "the raider holds the locked copy, less the second pick if their ready check showed no flask or food")
     check(member.ns.Reserve.Assign(resRaid, ony[4].id, MEMBER, "res") == nil, "a raider can't record loot")

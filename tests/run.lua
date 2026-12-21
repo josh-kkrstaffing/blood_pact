@@ -2605,6 +2605,63 @@ test("lock: the list travels in the lock, later picks don't count, no kit costs 
     a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)
 end)
 
+test("full kit under Reserve: flask, food, an elixir, and a weapon buff where the role's list has one", function()
+    local K = ns.Kit
+    local st = Red.Build(newStore())
+    local caster, tank = K.List(st, "caster"), K.List(st, "tank")
+    -- The guild's sheet: casters and tanks bring three elixirs, hunters one.
+    eq(#K.Elixirs(caster), 3); eq(#K.Elixirs(tank), 3); eq(#K.Elixirs(K.List(st, "hunter")), 1)
+    eq(#K.Elixirs(K.List(st, "str")), 2); eq(#K.Elixirs(K.List(st, "agi")), 2); eq(#K.Elixirs(K.List(st, "healer")), 3)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 3, en = 3, eh = 3 }, caster), nil)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 2, en = 3, eh = 2 }, caster), "elixirs (2 of 3 up)")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 3, en = 3, eh = 3 }, caster), "weapon buff")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 3, en = 3, eh = 3 }, tank), nil)   -- the tank list has no weapon buff
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 0, en = 1, eh = 0 }, K.List(st, "hunter")), "elixir")
+    eq(K.MissingKit({ f = false, fd = false, w = false, e = 0, en = 3, eh = 0 }, caster), "flask, food, elixirs (0 of 3 up) and weapon buff")
+    -- A report from an older version has only the rough count: held against the list.
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 3 }, caster), nil)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 1 }, caster), "elixirs (1 of 3 up)")
+    -- Counting: by the bottle's name, by the name of the spell it casts, else any other elixir buff stands in.
+    local wanted = K.Elixirs(tank)
+    local spell = function(item) return item == "Major Troll's Blood Elixir" and "Regeneration" or nil end
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Regeneration", "Elixir of Brute Force", "Well Fed" }, spell), 3)
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Well Fed" }, spell), 1)
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Elixir of the Mongoose" }, spell), 2)   -- another elixir stands in
+    eq(K.ElixirsUp(wanted, { "Well Fed" }, spell), 0)
+    eq(K.ElixirsUp({}, { "Elixir of the Phalanx" }, spell), 0)
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 0 }, nil), "elixir")          -- role unknown: flask, food, elixir
+    eq(K.MissingKit(nil, caster), nil)                                                  -- no report, no penalty
+    -- DKP guilds keep the flask-and-food rule; Reserve guilds use the full kit.
+    local c = { f = true, fd = true, w = false, e = 0 }
+    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), nil)
+    st.lootMode = "reserve"
+    st.kit["Player-1-MEM1"] = { role = "caster" }
+    eq(K.MissingFor(st, "Player-1-MEM1", c), "elixirs (0 of 3 up) and weapon buff")
+    eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
+end)
+
+test("rank names: the guild's own names replace Officer, Team Captain and the rest", function()
+    local R, keep = ns.RBAC, ns.roster
+    ns.roster = { byGUID = {
+        a = { rankIndex = 0, rank = "The House" }, b = { rankIndex = 1, rank = "Pit Boss" },
+        c = { rankIndex = 2, rank = "Dealer" }, d = { rankIndex = 3, rank = "High Roller" },
+        e = { rankIndex = 4, rank = "Card Shark" } } }
+    eq(R.Label("officer"), "Pit Boss"); eq(R.Label("captain"), "Dealer"); eq(R.Label("gm"), "The House")
+    eq(R.Label("member"), "Card Shark"); eq(R.Label("admin"), "ADMIN")
+    eq(R.Label("initiate"), "Initiate")                                 -- nobody holds it: Blind Tiger's word
+    eq(R.Names("Only Team Captains and above run the reserves."), "Only Dealers and above run the reserves.")
+    eq(R.Names("A Team Captain or above selects you."), "A Dealer or above selects you.")
+    eq(R.Names("Officers always announce."), "Pit Bosses always announce.")
+    eq(R.Names("Only the Guild Master can change the loot system."), "Only The House can change the loot system.")
+    eq(R.Names("Veterans can recruit."), "High Rollers can recruit.")
+    eq(R.Names("Nothing about ranks here."), "Nothing about ranks here.")
+    eq(R.Names(nil), nil)
+    -- A guild that kept the usual names sees no change.
+    ns.roster = { byGUID = { a = { rankIndex = 1, rank = "Officer" } } }
+    eq(R.Names("Officers always announce."), "Officers always announce.")
+    ns.roster = keep
+end)
+
 test("+1 reserve: one per progression night attended, used when a +1 pick is locked", function()
     local g, ev, items, w = reserveWorld()
     insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })

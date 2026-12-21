@@ -31,7 +31,7 @@ SlashCmdList.BLINDTIGER = function(input)
         ns.Print(ns.MiniButton.Hidden() and "The minimap button is hidden. /tiger minimap brings it back." or "The minimap button is back.")
     elseif cmd == "whoami" then
         local role = ns.RBAC.RoleOf(ns.MyGUID())
-        ns.Print("GUID: " .. tostring(ns.MyGUID()) .. "  Role: " .. (role and ns.RBAC.LABEL[role] or "none"))
+        ns.Print("GUID: " .. tostring(ns.MyGUID()) .. "  Role: " .. (role and ns.RBAC.Label(role) or "none"))
     elseif cmd == "sync" then
         local filled = ns.Sync.FillHoles()
         ns.Sync.SendHello()

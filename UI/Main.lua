@@ -35,6 +35,7 @@ local function allowed(tab) return RBAC.ICan(tab.action) and (not tab.when or ta
 function UI.Frame() return frame end
 
 function UI.Say(msg)
+    msg = RBAC.Names(msg)
     ns.Print(msg)
     if frame and frame.feedback then frame.feedback:SetText(U.Safe(msg, 200)) end
 end
@@ -127,7 +128,7 @@ end
 function UI.Refresh()
     if not frame or not frame:IsShown() then return end
     local role = RBAC.RoleOf(ns.MyGUID())
-    roleText:SetText("Your role: " .. (role and RBAC.LABEL[role] or "not in a guild"))
+    roleText:SetText("Your role: " .. (role and RBAC.Label(role) or "not in a guild"))
     local g = ns.G()
     local status = ns.Sync.Status()
     if g then

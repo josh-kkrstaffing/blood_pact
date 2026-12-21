@@ -369,6 +369,9 @@ end
 function W.Text(parent, text, template)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     fs:SetFontObject(FONT_MAP[template] or W.F.body)
+    -- Blind Tiger's own words for ranks become the guild's rank names.
+    local set = fs.SetText
+    fs.SetText = function(self, value) return set(self, ns.RBAC.Names(value)) end
     fs:SetText(text or "")
     fs:SetJustifyH("LEFT")
     return fs
