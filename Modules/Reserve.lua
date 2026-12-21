@@ -685,12 +685,11 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         p.items.Col(row, 2, 188, 106):SetText("|cff909090" .. U.Safe(it.t, 30) .. "|r")
         p.items.Col(row, 3, 296, 30, "RIGHT"):SetText(it.hard and "|cffff6040HR|r" or (it.count and it.count > 0 and it.count or ""))
         row:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-            -- The game's own tooltip, stats and all, when it has the item.
-            if not (GameTooltip.SetHyperlink and pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. it.g)) then
-                GameTooltip:AddLine(U.Safe(it.n, 60))
-            end
-            GameTooltip:AddLine(" ")
+            -- A short note only. The full game tooltip (and the compare
+            -- tooltips it brings) covered both lists; the stats are on the card.
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+            GameTooltip:AddLine(U.Safe(it.n, 60))
+            if it.t ~= "" then GameTooltip:AddLine(U.Safe(it.t, 40), 0.8, 0.8, 0.8) end
             GameTooltip:AddLine("Drops from: " .. U.Safe(V.BossText(it), 120), 0.8, 0.8, 0.8, true)
             if it.hard then GameTooltip:AddLine("Held out by the raid leaders (hard reserve).", 1, 0.4, 0.25) end
             GameTooltip:AddLine("Click for the item card: stats, a try-on preview, and Reserve.", 1, 0.82, 0)

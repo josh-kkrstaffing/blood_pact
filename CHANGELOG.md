@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.15.0
+
+- Fixed: guild records could stop reaching members who were offline when they were written, such as a new raid or the switch to Reserve. A record that failed its checks still used up its author's next record number, and sync only counted that author's history up to the gap. Failed records no longer use a number, and each player's Blind Tiger closes its own existing gaps shortly after login or on `/tiger sync`
+- History that reached you second-hand (shown as "provisional") is now confirmed in one go when its author or an Officer is next online, not 40 records per quarter hour. Officers always announce themselves so this can happen
+- `/tiger status` reports any history with a skipped number
+- Reserves: a role filter on the loot list. One button steps through Tank, Melee DPS, Ranged DPS, Caster and Healer. Items are sorted by the stats the game reports for them, so treat it as a first pass; items without stats, such as tokens and most trinkets, show under every role
+- Reserves: hovering a loot list row now shows a short note beside the list. The full game tooltip covered both lists; every stat is on the item card
+- Raids: under Reserve the progression box reads "Progression night" and no longer mentions progression DKP
+
 ## 2.14.0
 
 - Reserves: clicking an item on the loot list now opens its item card, a pop-out beside the window. It shows the item's icon, the game's own tooltip with every stat, your character wearing the item, and who has reserved it. Rings, necks, trinkets and tokens have nothing to show on the character
