@@ -532,6 +532,7 @@ G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
 G.GuildControlGetRankName = function() return nil end
+G.GetItemSpell = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
     if id == 1002 and itemsAsked[id] then return "Test Cloak", "|Hitem:1002|h[Test Cloak]|h", 2, 30, 25, "Armor", "Cloth", 1, "INVTYPE_CLOAK", 133762 end

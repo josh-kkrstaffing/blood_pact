@@ -3,7 +3,7 @@
 ## 2.17.0
 
 - Blind Tiger now uses your guild's own rank names. Where it said Guild Master, Officer, Team Captain or Veteran, it shows the name your guild gave that rank position (a guild that calls rank 2 "Pit Boss" sees "Pit Boss"). This covers your role in the title bar, `/tiger status`, the text on every tab and the messages at the bottom of the window. Hover tooltips still use Blind Tiger's words. What each rank may do has not changed: it still follows rank position
-- Reserve guilds: the kit penalty now checks the full kit, not just flask and food. At the ready check a raider needs a flask, food, at least one elixir, and a weapon buff if their role's kit list has one (tanks and hunters have none by default). The Raid Kit ready-check list and the ready-check message use the same rule. DKP guilds keep the flask-and-food rule
+- Reserve guilds: the kit penalty now checks the full kit, not just flask and food. At the ready check a raider needs a flask, food, every elixir on their role's kit list (three for tanks, casters and healers, two for melee, one for hunters on the guild's sheet, or whatever the list has been changed to), and a weapon buff if the list has one (tanks and hunters have none by default). Each raider's own Blind Tiger counts their elixirs by name against their own list; where the game names a buff differently from the bottle, any other elixir buff stands in for it, so nobody is short over a name. The Raid Kit ready-check list and the ready-check message use the same rule. DKP guilds keep the flask-and-food rule
 
 ## 2.16.1
 

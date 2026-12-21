@@ -142,10 +142,40 @@ function K.Missing(c)
     return #m > 0 and table.concat(m, " and ") or nil
 end
 
--- The full kit, for guilds on Reserve: one of every kind of consumable the
--- raider's role list asks for that a ready check can see. That is a flask,
--- food, an elixir, and a weapon buff where the list has one (tanks and
--- hunters have none by default). With no role list known: flask, food, elixir.
+-- The elixirs a kit list asks for. -> item names
+function K.Elixirs(list)
+    local out = {}
+    for _, e in ipairs(list or {}) do
+        if e.slot == "Elixir" and not e.off then out[#out + 1] = e.item end
+    end
+    return out
+end
+
+-- How many of those elixirs are up, from the raider's buff names. An elixir
+-- counts when a buff carries the bottle's name or the name of the spell the
+-- bottle casts (spellOf(item); the game names some buffs after the spell).
+-- Where neither is found, any other elixir buff stands in for it, so a
+-- raider is never short for a name the game spells differently.
+function K.ElixirsUp(wanted, names, spellOf)
+    local up, rough, has = 0, 0, {}
+    for _, n in ipairs(names) do
+        has[n] = true
+        if n:find("Elixir", 1, true) or n:find("Firewater", 1, true) then rough = rough + 1 end
+    end
+    for _, item in ipairs(wanted) do
+        local spell = spellOf and spellOf(item)
+        if has[item] or (spell and has[spell]) then up = up + 1 end
+    end
+    return math.min(#wanted, math.max(up, rough))
+end
+
+-- The full kit, for guilds on Reserve: everything the raider's role list
+-- asks for that a ready check can see. That is a flask, food, every elixir
+-- on the list, and a weapon buff where the list has one (tanks and hunters
+-- have none by default). The elixirs are counted by the raider's own Blind
+-- Tiger against their own role's list (c.en wanted, c.eh up); a report from
+-- an older version has only a rough count. With no role list known: flask,
+-- food and one elixir.
 function K.MissingKit(c, list)
     if not c then return nil end
     local want, any = {}, false
@@ -159,7 +189,13 @@ function K.MissingKit(c, list)
     local m = {}
     if want.Flask and not c.f then m[#m + 1] = "flask" end
     if want.Food and not c.fd then m[#m + 1] = "food" end
-    if want.Elixir and (c.e or 0) < 1 then m[#m + 1] = "elixir" end
+    if want.Elixir then
+        local need, have = math.max(1, #K.Elixirs(list)), c.e or 0
+        if c.en then need, have = c.en, c.eh or 0 end
+        if have < need then
+            m[#m + 1] = need == 1 and "elixir" or ("elixirs (%d of %d up)"):format(have, need)
+        end
+    end
     if want.Weapon and not c.w then m[#m + 1] = "weapon buff" end
     if #m == 0 then return nil end
     if #m == 1 then return m[1] end
@@ -310,7 +346,17 @@ function K.CheckSelf()
         local ok, main = pcall(GetWeaponEnchantInfo)
         weapon = ok and main == true
     end
-    return K.Classify(names, weapon)
+    local c = K.Classify(names, weapon)
+    -- Every elixir on my role's kit list, checked by name.
+    local st = Red.State()
+    local wanted = K.Elixirs(st and K.List(st, K.MyRole()) or {})
+    c.en = #wanted
+    c.eh = K.ElixirsUp(wanted, names, function(item)
+        if not GetItemSpell then return nil end
+        local ok, spell = pcall(GetItemSpell, item)
+        return ok and type(spell) == "string" and spell or nil
+    end)
+    return c
 end
 
 -- At a ready check in a group: tell me what I'm missing (the warning), and
@@ -329,9 +375,9 @@ function K.OnReadyCheck()
         ns.Print(("Raid Kit: you're missing your %s. The kit is required: buy from a guildmate or the auction house now."):format(missing))
     end
     local day = ns.Time.RaidDay(ns.Now())
-    local sig = table.concat({ day, tostring(c.f), tostring(c.fd), tostring(c.w), c.e }, ":")
+    local sig = table.concat({ day, tostring(c.f), tostring(c.fd), tostring(c.w), c.e, c.en or 0, c.eh or 0 }, ":")
     if sig == lastSent then return end
-    if ns.Log.New("KIT_CHECK", { day = day, f = c.f, fd = c.fd, w = c.w, e = c.e }) then lastSent = sig end
+    if ns.Log.New("KIT_CHECK", { day = day, f = c.f, fd = c.fd, w = c.w, e = c.e, en = c.en, eh = c.eh }) then lastSent = sig end
 end
 ns.On("READY_CHECK", function() K.OnReadyCheck() end)
 
@@ -552,7 +598,7 @@ ns.UI.AddTab("kit", "Raid Kit", "view", function(p)
         s.checks.Col(row, 2, 158, 70):SetText(c and ("Flask " .. mark(c.f)) or "|cff808080no report|r")
         s.checks.Col(row, 3, 232, 70):SetText(c and ("Food " .. mark(c.fd)) or "")
         s.checks.Col(row, 4, 306, 80):SetText(c and ("Weapon " .. mark(c.w)) or "")
-        s.checks.Col(row, 5, 390, 80):SetText(c and ("Elixirs " .. c.e .. "+") or "")
+        s.checks.Col(row, 5, 390, 80):SetText(c and (c.en and ("Elixirs " .. (c.eh or 0) .. "/" .. c.en) or ("Elixirs " .. c.e .. "+")) or "")
         local kit = Red.State() and Red.State().kit[r.guid]
         s.checks.Col(row, 6, 474, 80):SetText(K.ScoreText(kit))
         if not row.charge then

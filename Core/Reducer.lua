@@ -186,7 +186,7 @@ function Red.Build(g)
         elseif k == "KIT_CHECK" then
             local day = st.kitChecks[d.day] or {}
             st.kitChecks[d.day] = day
-            day[e.a] = { f = d.f, fd = d.fd, w = d.w, e = d.e, t = e.t }
+            day[e.a] = { f = d.f, fd = d.fd, w = d.w, e = d.e, en = d.en, eh = d.eh, t = e.t }
         elseif k == "KIT_RULE" then
             if d.hours then st.kitRules.hours = d.hours end
             if d.charge then st.kitRules.charge = d.charge end

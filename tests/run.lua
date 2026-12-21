@@ -2609,11 +2609,26 @@ test("full kit under Reserve: flask, food, an elixir, and a weapon buff where th
     local K = ns.Kit
     local st = Red.Build(newStore())
     local caster, tank = K.List(st, "caster"), K.List(st, "tank")
-    eq(K.MissingKit({ f = true, fd = true, w = true, e = 2 }, caster), nil)
-    eq(K.MissingKit({ f = true, fd = true, w = false, e = 2 }, caster), "weapon buff")
-    eq(K.MissingKit({ f = true, fd = true, w = false, e = 1 }, tank), nil)              -- the tank list has no weapon buff
-    eq(K.MissingKit({ f = false, fd = true, w = true, e = 0 }, caster), "flask and elixir")
-    eq(K.MissingKit({ f = false, fd = false, w = false, e = 0 }, caster), "flask, food, elixir and weapon buff")
+    -- The guild's sheet: casters and tanks bring three elixirs, hunters one.
+    eq(#K.Elixirs(caster), 3); eq(#K.Elixirs(tank), 3); eq(#K.Elixirs(K.List(st, "hunter")), 1)
+    eq(#K.Elixirs(K.List(st, "str")), 2); eq(#K.Elixirs(K.List(st, "agi")), 2); eq(#K.Elixirs(K.List(st, "healer")), 3)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 3, en = 3, eh = 3 }, caster), nil)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 2, en = 3, eh = 2 }, caster), "elixirs (2 of 3 up)")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 3, en = 3, eh = 3 }, caster), "weapon buff")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 3, en = 3, eh = 3 }, tank), nil)   -- the tank list has no weapon buff
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 0, en = 1, eh = 0 }, K.List(st, "hunter")), "elixir")
+    eq(K.MissingKit({ f = false, fd = false, w = false, e = 0, en = 3, eh = 0 }, caster), "flask, food, elixirs (0 of 3 up) and weapon buff")
+    -- A report from an older version has only the rough count: held against the list.
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 3 }, caster), nil)
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 1 }, caster), "elixirs (1 of 3 up)")
+    -- Counting: by the bottle's name, by the name of the spell it casts, else any other elixir buff stands in.
+    local wanted = K.Elixirs(tank)
+    local spell = function(item) return item == "Major Troll's Blood Elixir" and "Regeneration" or nil end
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Regeneration", "Elixir of Brute Force", "Well Fed" }, spell), 3)
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Well Fed" }, spell), 1)
+    eq(K.ElixirsUp(wanted, { "Elixir of the Phalanx", "Elixir of the Mongoose" }, spell), 2)   -- another elixir stands in
+    eq(K.ElixirsUp(wanted, { "Well Fed" }, spell), 0)
+    eq(K.ElixirsUp({}, { "Elixir of the Phalanx" }, spell), 0)
     eq(K.MissingKit({ f = true, fd = true, w = false, e = 0 }, nil), "elixir")          -- role unknown: flask, food, elixir
     eq(K.MissingKit(nil, caster), nil)                                                  -- no report, no penalty
     -- DKP guilds keep the flask-and-food rule; Reserve guilds use the full kit.
@@ -2621,7 +2636,7 @@ test("full kit under Reserve: flask, food, an elixir, and a weapon buff where th
     eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), nil)
     st.lootMode = "reserve"
     st.kit["Player-1-MEM1"] = { role = "caster" }
-    eq(K.MissingFor(st, "Player-1-MEM1", c), "elixir and weapon buff")
+    eq(K.MissingFor(st, "Player-1-MEM1", c), "elixirs (0 of 3 up) and weapon buff")
     eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
 end)
 

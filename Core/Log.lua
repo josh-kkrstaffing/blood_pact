@@ -123,6 +123,8 @@ L.KINDS = {
     KIT_CHECK = { "signup", function(d)
         return type(d.day) == "string" and d.day:match("^%d%d%d%d%-%d%d%-%d%d$") ~= nil
             and type(d.f) == "boolean" and type(d.fd) == "boolean" and type(d.w) == "boolean" and isInt(d.e, 0, 20)
+            -- en, eh: how many elixirs their role's kit list asks for, and how many of those are up.
+            and (d.en == nil or isInt(d.en, 0, 20)) and (d.eh == nil or isInt(d.eh, 0, 20))
     end },
     KIT_RULE = { "schedule", function(d)
         if d.hours == nil and d.charge == nil then return false end
