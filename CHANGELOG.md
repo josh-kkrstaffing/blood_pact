@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.18.0
+
+Raid night in fewer steps.
+
+- One role per raider. You pick your role once, on Raids or Raid Kit, from the roles your class can play (a Mage can't pick Hunter). Your sign-up, your Raid Kit list, the kit check and the Reserves loot filter all follow it. The sign-up buttons are now Role, Sign up, Maybe and Can't, and the roster shows each raider's role
+- One kit rule. The ready check asks for the full kit on your role's list (flask, food, every elixir, and a weapon buff where the list has one) whichever loot system the guild uses. DKP guilds: the Raid Kit charge now follows this rule, not flask and food alone
+- Reserve guilds: Raid & Loot is gone as a separate tab. The Reserves tab has one button that steps through the reserve list, the loot history and the +1 balances
+- Raids: a "Reserves for this raid" button goes straight to that raid's reserves. A progression night says that attending earns a +1, and shows a warning once it has started with no attendance taken
+- Reserves opens filtered to your own role. The button still steps through the others
+- Recording loot: when an item on the raid's list is handed out, the raid leader's Blind Tiger reads the game's "receives loot" line and offers it at the bottom of the leader tools. One click records how it was won: Reserve, Need, Greed or Bank, or Skip. It only reads the line. It doesn't roll, choose a winner or hand anything out
+- Item card: Reserve is always there. Reserve x2, Reserve +1 and Unreserve only show when you can use them
+- The title bar says "records waiting for Officer confirmation" where it said "provisional"
+
 ## 2.17.0
 
 - Blind Tiger now uses your guild's own rank names. Where it said Guild Master, Officer, Team Captain or Veteran, it shows the name your guild gave that rank position (a guild that calls rank 2 "Pit Boss" sees "Pit Boss"). This covers your role in the title bar, `/tiger status`, the text on every tab and the messages at the bottom of the window. Hover tooltips still use Blind Tiger's words. What each rank may do has not changed: it still follows rank position

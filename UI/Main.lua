@@ -138,7 +138,7 @@ function UI.Refresh()
     local status = ns.Sync.Status()
     if g then
         local _, provisional = ns.Log.Count(g)
-        if provisional > 0 then status = status .. "  |  " .. provisional .. " provisional" end
+        if provisional > 0 then status = status .. "  |  " .. provisional .. " records waiting for Officer confirmation" end
     end
     statusText:SetText(status)
     local x, firstAllowed = 12, nil

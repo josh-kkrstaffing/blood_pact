@@ -679,11 +679,24 @@ function V.CardRefresh()
     local can, why = V.CanReserve(st, r, me, ns.Now())
     local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
     local used = (a ~= 0 and 1 or 0) + (b ~= 0 and 1 or 0)
+    -- Reserve is always there. The others show only when they can be used,
+    -- so the card has one or two buttons most of the time, laid out left to right.
     card.reserve:SetEnabled((can and not hard and used < 2) or false)
     -- The double needs both picks: free, or the one already on this item.
     card.double:SetEnabled((can and not hard and mine < 2 and used == mine) or false)
     card.unreserve:SetEnabled((can and mine > 0) or false)
     card.bonus:SetEnabled((can and not hard and c == 0 and free > 0) or false)
+    card.double:SetShown((can and not hard and mine < 2 and used == mine) or false)
+    card.bonus:SetShown((can and not hard and c == 0 and free > 0) or false)
+    card.unreserve:SetShown(mine > 0)
+    local x = 12
+    for _, b in ipairs({ card.reserve, card.double, card.bonus, card.unreserve }) do
+        if b == card.reserve or b:IsShown() then
+            b:ClearAllPoints()
+            b:SetPoint("BOTTOMLEFT", x, 10)
+            x = x + (b:GetWidth() or 100) + 4
+        end
+    end
     -- Compare: what you are wearing in that slot, in the game's own tooltips.
     local showCompare = ns.db.reserveCompare ~= false
     card.compare:SetText(showCompare and "Hide what I'm wearing" or "Compare with mine")
