@@ -236,7 +236,8 @@ L.KINDS = {
         return str(d.ev, 1, 80) and isInt(d.item, 1, 100000) and type(d.on) == "boolean"
     end },
     -- The raid leader locks the reserves before the raid goes in. The lock
-    -- carries the whole list, { guid, pick, pick, kit penalty }, so every
+    -- carries the whole list, { guid, pick, pick, kit penalty, +1 pick, kit
+    -- penalty paid with a +1 }, so every
     -- raider holds the same copy inside the raid, where addons can't talk.
     RESERVE_LOCK = { "schedule", function(d)
         if not str(d.ev, 1, 80) or type(d.on) ~= "boolean" then return false end
@@ -245,7 +246,8 @@ L.KINDS = {
         for _, row in ipairs(d.p) do
             if type(row) ~= "table" or not isGUID(row[1]) or not isInt(row[2], 0, 100000)
                 or not isInt(row[3], 0, 100000) or not isInt(row[4], 0, 1)
-                or not (row[5] == nil or isInt(row[5], 0, 100000)) then return false end
+                or not (row[5] == nil or isInt(row[5], 0, 100000))
+                or not (row[6] == nil or isInt(row[6], 0, 1)) then return false end
         end
         return true
     end },

@@ -331,17 +331,15 @@ function Red.Build(g)
         elseif k == "RESERVE_LOCK" then
             if d.on then
                 local p = {}
-                for _, row in ipairs(d.p) do p[row[1]] = { a = row[2], b = row[3], x = row[4] == 1, c = row[5] or 0 } end
+                for _, row in ipairs(d.p) do p[row[1]] = { a = row[2], b = row[3], x = row[4] == 1, c = row[5] or 0, paid = row[6] == 1 } end
                 st.locks[d.ev] = { by = e.a, t = e.t, p = p }
             else
                 st.locks[d.ev] = nil
             end
         elseif k == "RESERVE_DROP" then
             local row = st.locks[d.ev] and st.locks[d.ev].p[d.who]
-            if row and not row.x then
-                row.x = true
-                if row.a ~= 0 then row.b = 0 end
-            end
+            -- Settled once the +1 balances are known, at the end.
+            if row and not row.x and not row.paid then row.dropAsk = true end
         elseif k == "LOOT" then
             st.loot[#st.loot + 1] = e
             st.history[#st.history + 1] = e
@@ -433,15 +431,36 @@ function Red.Build(g)
             end
         end
     end
+    local asks = {}
     for ev, lock in pairs(st.locks) do
         local r = st.raids[ev]
         if r and not r.cancelled then
             for guid, row in pairs(lock.p) do
-                if (row.c or 0) ~= 0 then
+                if (row.c or 0) ~= 0 or row.paid then
                     local b = bonusOf(guid)
                     b.used = b.used + 1
                 end
+                if row.dropAsk then asks[#asks + 1] = { ev = ev, guid = guid, row = row } end
             end
+        end
+    end
+    -- A kit penalty given after the lock. It takes a +1 if the raider has
+    -- one (the +1 pick on this raid first, else one from their balance), so
+    -- they keep both picks; with no +1, the second pick goes.
+    table.sort(asks, function(x, y)
+        if x.ev ~= y.ev then return x.ev < y.ev end
+        return x.guid < y.guid
+    end)
+    for _, ask in ipairs(asks) do
+        local row, b = ask.row, bonusOf(ask.guid)
+        if (row.c or 0) ~= 0 then
+            row.c, row.paid = 0, true                -- already counted as used
+        elseif b.earned - b.used >= 1 then
+            row.paid = true
+            b.used = b.used + 1
+        else
+            row.x = true
+            if row.a ~= 0 then row.b = 0 end
         end
     end
     return st

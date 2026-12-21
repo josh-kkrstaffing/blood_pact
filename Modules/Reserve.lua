@@ -149,6 +149,12 @@ function V.BonusPick(st, r, guid)
     return c
 end
 
+-- Did this raider pay a kit penalty on this raid's locked list with a +1?
+function V.Paid(st, r, guid)
+    local lock = st.locks[r.id]
+    return (lock and lock.p[guid] and lock.p[guid].paid) or false
+end
+
 -- Every raider with a +1 earned, for the guild to see. -> { guid, earned, used, held, free }
 function V.Balances(st, now)
     local out = {}
@@ -187,10 +193,21 @@ function V.Snapshot(st, r, kitMissing)
     for _, guid in ipairs(guids) do
         local mine = st.reserves[r.id] and st.reserves[r.id][guid]
         local a, b = tidy(st, r, mine and mine.a or 0, mine and mine.b or 0)
-        local x = kitMissing and kitMissing(guid) and 1 or 0
-        if x == 1 then b = 0 end
-        -- The +1 pick was earned on a progression night; the kit penalty doesn't touch it.
-        rows[#rows + 1] = { guid, a, b, x, V.BonusPick(st, r, guid) }
+        local c, x, paid = V.BonusPick(st, r, guid), 0, 0
+        if kitMissing and kitMissing(guid) then
+            -- No full kit. A raider with a +1 pays with that and keeps both
+            -- picks: the +1 pick on this raid first, else one from their
+            -- balance. With no +1 to give, the second pick goes.
+            local bal = st.bonus[guid]
+            if c ~= 0 then
+                c, paid = 0, 1
+            elseif bal and bal.earned - bal.used >= 1 then
+                paid = 1
+            else
+                x, b = 1, 0
+            end
+        end
+        rows[#rows + 1] = { guid, a, b, x, c, paid }
     end
     return rows
 end
@@ -431,6 +448,7 @@ function V.Drop(ev, guid)
     local row = lock.p[guid]
     if not row then return nil, "They aren't on the locked list." end
     if row.x then return nil, "Their second pick is already gone." end
+    if row.paid then return nil, "They already paid the kit penalty with a +1." end
     return Log.New("RESERVE_DROP", { ev = ev, who = guid })
 end
 
@@ -871,10 +889,14 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
             V.Hard, selected, it.id, on)
     end)
     s.hard:SetPoint("TOPLEFT", 136, -2)
-    s.drop = W.Button(s, "No full kit: drop 2nd pick", 190, 22, function()
+    s.drop = W.Button(s, "No full kit: penalty", 190, 22, function()
         local e = p.board.selected
         if not (selected and e and e.guid) then ns.UI.Say("Click the raider in the reserve list first.") return end
-        ns.UI.Try(U.Safe(nameOf(e.guid), 40) .. " lost their second pick.", V.Drop, selected, e.guid)
+        if ns.UI.Try("Kit penalty recorded.", V.Drop, selected, e.guid) then
+            local now = Red.State()
+            local paid = now.raids[selected] and V.Paid(now, now.raids[selected], e.guid)
+            ns.UI.Say(U.Safe(nameOf(e.guid), 40) .. (paid and " paid the kit penalty with a +1 and keeps both picks." or " lost their second pick."))
+        end
     end)
     s.drop:SetPoint("TOPLEFT", 292, -2)
     s.undo = W.Button(s, "Undo my last loot record", 180, 22, function()
@@ -970,6 +992,7 @@ end, function(p)
         elseif free > 0 then
             extra = ("    |cffffd100+1 reserves to use: %d|r"):format(free)
         end
+        if V.Paid(st, r, me) then extra = extra .. "    |cffff6040No full kit: paid with a +1|r" end
         p.mine:SetText("Your picks:  " .. text .. extra)
     else
         p.mine:SetText(why or "")

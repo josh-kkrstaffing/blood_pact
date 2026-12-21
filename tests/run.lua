@@ -2635,11 +2635,24 @@ test("+1 reserve: one per progression night attended, used when a +1 pick is loc
         author(g, w.GM, "RESERVE", { ev = ev, a = 0, b = 0, c = z }) })
     st = Red.Build(g)
     eq(V.BonusPick(st, st.raids[ev], w.GM), 0)
-    -- The lock carries the +1 pick and uses it up. The kit penalty leaves it alone.
-    local snap = V.Snapshot(st, st.raids[ev], function(guid) return guid == w.A end)
-    local mine
+    -- The lock carries the +1 pick and uses it up. With no full kit, the +1
+    -- pick pays the penalty and both ordinary picks stay.
+    local snap = V.Snapshot(st, st.raids[ev], function(guid) return guid == w.A or guid == w.B end)
+    local mine, theirs
+    for _, row in ipairs(snap) do
+        if row[1] == w.A then mine = row end
+        if row[1] == w.B then theirs = row end
+    end
+    eq(mine[2], x); eq(mine[3], y); eq(mine[4], 0); eq(mine[5], 0); eq(mine[6], 1)
+    -- B has a +1 in their balance, not placed: it pays, and their pick stays.
+    eq(theirs[2], x); eq(theirs[4], 0); eq(theirs[5], 0); eq(theirs[6], 1)
+    -- Without a +1 to give, the second pick goes as before.
+    local bare = V.Snapshot(Red.Build(newStore()), st.raids[ev], function() return true end)
+    for _, row in ipairs(bare) do eq(row[6], 0); eq(row[3], 0) end
+    -- For the rest of this test A keeps the +1 pick: lock with full kits.
+    snap = V.Snapshot(st, st.raids[ev], function() return false end)
     for _, row in ipairs(snap) do if row[1] == w.A then mine = row end end
-    eq(mine[2], x); eq(mine[3], 0); eq(mine[4], 1); eq(mine[5], z)
+    eq(mine[2], x); eq(mine[3], y); eq(mine[4], 0); eq(mine[5], z); eq(mine[6], 0)
     insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = snap }) })
     st = Red.Build(g)
     earned, used, held, free = V.Bonus(st, w.A, NOW)
@@ -2647,6 +2660,17 @@ test("+1 reserve: one per progression night attended, used when a +1 pick is loc
     eq(V.BonusPick(st, st.raids[ev], w.A), z)
     local bal = V.Balances(st, NOW)
     eq(#bal, 3); eq(bal[1].free, 1)                                     -- B and C still hold theirs
+    -- A kit penalty after the lock: B pays with the +1 in their balance and keeps the pick;
+    -- GM has no +1 and no second pick to lose, A's is already used on the +1 pick, so it pays.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_DROP", { ev = ev, who = w.B }),
+        author(g, w.CAPT, "RESERVE_DROP", { ev = ev, who = w.A }) })
+    local after = Red.Build(g)
+    eq(V.Paid(after, after.raids[ev], w.B), true)
+    eq(select(4, V.Bonus(after, w.B, NOW)), 0)
+    local pa, pb, px = V.Picks(after, after.raids[ev], w.B); eq(pa, x); eq(pb, 0); eq(px, false)
+    eq(V.Paid(after, after.raids[ev], w.A), true); eq(V.BonusPick(after, after.raids[ev], w.A), 0)
+    pa, pb, px = V.Picks(after, after.raids[ev], w.A); eq(pa, x); eq(pb, y); eq(px, false)
+    eq((select(2, V.Bonus(after, w.A, NOW))), 1)
     -- Unlocking gives it back as a placed pick; attendance on a DKP night earns nothing.
     insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = false }) })
     st = Red.Build(g)
