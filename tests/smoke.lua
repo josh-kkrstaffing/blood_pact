@@ -3620,6 +3620,13 @@ run(member, "reserve: history", function()
     pressEverything(member)
 end)
 run(gm, "reserve: the leader's screens", function()
+    clickText(gm, "Raids")
+    local dkpWording, plain = false, false
+    for _, w in ipairs(gm.widgets) do
+        if w._.text == "Progression (boss kills pay progression DKP)" then dkpWording = true end
+        if w._.text == "Progression night" then plain = true end
+    end
+    check(plain and not dkpWording, "under Reserve the progression box doesn't talk about DKP")
     clickText(gm, "Reserves")
     pressEverything(gm)
     clickText(gm, "Raid & Loot")
