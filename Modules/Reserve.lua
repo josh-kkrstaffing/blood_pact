@@ -27,6 +27,25 @@ V.HOW = { res = "Reserve", hard = "Hard reserve", need = "Need", greed = "Greed"
 function V.Mode(st) return st and st.lootMode or "dkp" end
 function V.On() return V.Mode(Red.State()) == "reserve" end
 
+-- The guild switched to Reserve, but this player's copy of that record came
+-- second-hand and isn't confirmed yet, so their Blind Tiger still runs as
+-- DKP. They get the Reserves tab anyway, with a note on what to do, so
+-- nobody is left without it. -> true while waiting
+local pendingKnown, pending = false, false
+ns.Listen("LOG_CHANGED", function() pendingKnown = false end)
+function V.WaitingForSwitch()
+    if V.On() then return false end
+    if not pendingKnown then
+        pendingKnown, pending = true, false
+        local g, last = ns.G(), nil
+        for _, e in pairs(g and g.log or {}) do
+            if e.k == "LOOT_MODE" and not e.bad and (not last or e.L > last.L or (e.L == last.L and e.id > last.id)) then last = e end
+        end
+        pending = last ~= nil and not last.ok and type(last.d) == "table" and last.d.mode == "reserve"
+    end
+    return pending
+end
+
 function V.Item(id) return id and Data.items[id] or nil end
 function V.ItemName(id)
     local it = V.Item(id)
@@ -966,7 +985,9 @@ end, function(p)
     for _, b in ipairs(p.clear) do b:SetShown(false) end
     if not r then
         p.raidBtn:SetText("No raid scheduled")
-        p.status:SetText("A Team Captain or above schedules raids on the Raids tab.")
+        p.status:SetText(V.WaitingForSwitch()
+            and "|cffffd100Waiting to confirm the guild's switch to Reserve.|r It confirms when an Officer or the Guild Master is online. Type /tiger sync to ask now."
+            or "A Team Captain or above schedules raids on the Raids tab.")
         p.mine:SetText("")
         p.bossBtn:SetText("All bosses")
         p.boardHead:SetText("")
@@ -981,6 +1002,9 @@ end, function(p)
     p.status:SetText(lock and ("|cffff6040LOCKED|r by %s, %s. This is the list the raid leader rolls from."):format(
             U.Safe(nameOf(lock.by), 30), date("%b %d %I:%M %p", lock.t))
         or "|cff40ff40Open|r. Click an item for its card, then Reserve. Two picks each, until the raid leader locks the list.")
+    if V.WaitingForSwitch() then
+        p.status:SetText("|cffffd100Waiting to confirm the guild's switch to Reserve.|r It confirms when an Officer or the Guild Master is online. Type /tiger sync to ask now.")
+    end
     local okToPick, why = V.CanReserve(st, r, me, ns.Now())
     local text, a, b = pickText(st, r, me)
     if ns.Raids.IsPicked(r, me) or (lock and lock.p[me]) then
@@ -1047,6 +1071,6 @@ ns.UI.Need("reserve", function(p)
     return 84 + 150 + (RBAC.ICan("schedule") and (p.fold:Height() + 8) or 0)
 end)
 if ns.UI.When then
-    ns.UI.When("reserve", V.On)
+    ns.UI.When("reserve", function() return V.On() or V.WaitingForSwitch() end)
     ns.UI.When("standings", function() return not V.On() end)
 end
