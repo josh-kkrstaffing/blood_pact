@@ -3639,7 +3639,25 @@ run(member, "reserve: history", function()
     local found = false
     for _, e in ipairs(mine) do if e.name == ony[4].n and e.how == "res" then found = true end end
     check(found, "what a raider was assigned shows in their loot history")
-    clickText(member, "Raid & Loot")
+    member.ns.UI.Refresh()
+    check(not tabShown(member, "Raid & Loot"), "under Reserve there is no separate Raid & Loot tab")
+    clickText(member, "Reserves")
+    local sawLoot, sawBonus, sawList = false, false, false
+    for _ = 1, 3 do
+        clock = clock + 1
+        local _ = clickText(member, "Reserve list  >") or clickText(member, "Loot history  >") or clickText(member, "+1 balances  >")
+        for _, w in ipairs(member.widgets) do
+            if w:IsVisible() and type(w._.text) == "string" then
+                if w._.text:find("items given out", 1, true) then sawLoot = true end
+                if w._.text == "One +1 per progression night attended" then sawBonus = true end
+                if w._.text:find("raiders with picks", 1, true) then sawList = true end
+            end
+        end
+    end
+    check(sawList and sawLoot and sawBonus, "one button on Reserves steps through the reserve list, the loot history and the +1 balances")
+    clickText(member, "Raids")
+    clock = clock + 1
+    check(clickText(member, "Reserves for this raid"), "a raid has a button straight to its reserves")
     pressEverything(member)
 end)
 run(gm, "reserve: the leader's screens", function()
@@ -3651,8 +3669,6 @@ run(gm, "reserve: the leader's screens", function()
     end
     check(plain and not dkpWording, "under Reserve the progression box doesn't talk about DKP")
     clickText(gm, "Reserves")
-    pressEverything(gm)
-    clickText(gm, "Raid & Loot")
     pressEverything(gm)
     clickText(gm, "Settings")
 end)

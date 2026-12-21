@@ -510,6 +510,10 @@ end
 ---------------------------------------------------------------------------
 local W = ns.W
 local selected, boss, filter, role, roleChosen = nil, nil, "", nil, false
+-- What the right-hand side shows: the reserve list, the loot history, or the +1 balances.
+local VIEWS = { "list", "loot", "bonus" }
+local VIEW_LABEL = { list = "Reserve list  >", loot = "Loot history  >", bonus = "+1 balances  >" }
+local view = "list"
 
 local function nameOf(guid)
     local st = Red.State()
@@ -849,8 +853,41 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
     p.roleNote:SetWordWrap(false)
 
     -- Right: the reserve list everyone sees.
+    p.viewBtn = W.Button(p, VIEW_LABEL.list, 130, 20, function()
+        local at = 1
+        for i, v in ipairs(VIEWS) do if v == view then at = i end end
+        view = VIEWS[at % #VIEWS + 1]
+        ns.UI.Refresh()
+    end)
+    p.viewBtn:SetPoint("TOPLEFT", 350, -58)
+    p.viewBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Reserve list, loot history, +1 balances")
+        GameTooltip:AddLine("Click to step through them: who reserved what, who was given what, and who holds a +1 reserve from progression nights.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.viewBtn:HookScript("OnLeave", GameTooltip_Hide)
+    -- Loot history: every loot record, newest first.
+    p.loot = W.List(p, 340, 200, 18, function(row, e)
+        local info = e.item and ns.Loot.Item(e.item)
+        p.loot.Col(row, 1, 4, 138):SetText(U.Safe(e.name or (info and info.name) or (e.item and ("Item " .. e.item)) or "?", 60))
+        p.loot.Col(row, 2, 146, 88):SetText(e.to and U.Safe(nameOf(e.to), 40) or "Guild bank")
+        p.loot.Col(row, 3, 238, 58):SetText("|cff909090" .. (ns.Loot.HOW[e.how] or (e.amt and (e.amt .. " DKP")) or "") .. "|r")
+        p.loot.Col(row, 4, 298, 40, "RIGHT"):SetText("|cff909090" .. date("%m/%d", e.t) .. "|r")
+    end)
+    p.loot.key = "id"
+    -- +1 balances: one line per raider who has earned one.
+    p.bonus = W.List(p, 340, 200, 18, function(row, e)
+        local head = e.header
+        p.bonus.Col(row, 1, 4, 120):SetText(head and "|cffffd100Raider|r" or U.Safe(nameOf(e.guid), 40))
+        p.bonus.Col(row, 2, 128, 50, "RIGHT"):SetText(head and "|cffffd100Earned|r" or e.earned)
+        p.bonus.Col(row, 3, 182, 44, "RIGHT"):SetText(head and "|cffffd100Used|r" or e.used)
+        p.bonus.Col(row, 4, 230, 50, "RIGHT"):SetText(head and "|cffffd100Placed|r" or e.held)
+        p.bonus.Col(row, 5, 284, 50, "RIGHT"):SetText(head and "|cffffd100To use|r" or e.free)
+    end)
+    p.bonus.key = "guid"
     p.boardHead = W.Text(p, "", "GameFontNormalSmall")
-    p.boardHead:SetPoint("TOPLEFT", 350, -62)
+    p.boardHead:SetPoint("TOPLEFT", 488, -62)
     p.boardHead:SetPoint("RIGHT", -4, 0)
     p.boardHead:SetWordWrap(false)
     p.board = W.List(p, 340, 200, 18, function(row, e)
@@ -881,6 +918,8 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         local below = can and (p.fold:Height() + 8) or 0
         p.items:Stretch(0, -84, nil, below)
         p.board:Stretch(350, -84, nil, below)
+        p.loot:Stretch(350, -84, nil, below)
+        p.bonus:Stretch(350, -84, nil, below)
     end
     p.fold = W.Accordion(p, "Raid leader: lock the list and record loot", 700, 112, "reserveLeader", function() p.place(); ns.UI.Refresh() end)
     local s = CreateFrame("Frame", nil, p.fold.body)
@@ -994,6 +1033,8 @@ end, function(p)
         p.mine:SetText("")
         p.bossBtn:SetText("All bosses")
         p.boardHead:SetText("")
+        p.loot:SetItems({})
+        p.bonus:SetItems({})
         p.empty:SetText("")
         p.items:SetItems({})
         p.board:SetItems({})
@@ -1046,10 +1087,33 @@ end, function(p)
     for _, e in ipairs(board) do if e.guid then people[e.guid] = true end end
     local n = 0
     for _ in pairs(people) do n = n + 1 end
-    p.boardHead:SetText(("Reserve list%s: %d raiders with picks"):format(lock and " (locked)" or "", n))
+    p.viewBtn:SetText(VIEW_LABEL[view])
+    p.board.scroll:SetShown(view == "list")
+    p.loot.scroll:SetShown(view == "loot")
+    p.bonus.scroll:SetShown(view == "bonus")
     p.board:SetItems(board)
-    p.empty:SetShown(#board == 0)
-    p.empty:SetText("No reserves yet. Selected raiders click an item on the left, then Reserve.")
+    if view == "loot" then
+        local entries = ns.Loot.Entries(st)
+        table.sort(entries, function(x, y)
+            if x.t ~= y.t then return x.t > y.t end
+            return x.id > y.id
+        end)
+        p.loot:SetItems(entries)
+        p.boardHead:SetText(("%d items given out"):format(#entries))
+        p.empty:SetShown(#entries == 0)
+        p.empty:SetText("No loot recorded yet. It shows here when the raid leader records who got an item.")
+    elseif view == "bonus" then
+        local rows = V.Balances(st, ns.Now())
+        p.boardHead:SetText("One +1 per progression night attended")
+        p.empty:SetShown(#rows == 0)
+        p.empty:SetText("Nobody has earned a +1 reserve yet. The raid has to be scheduled as a progression night, with attendance taken that night.")
+        if #rows > 0 then table.insert(rows, 1, { guid = "header", header = true }) end
+        p.bonus:SetItems(rows)
+    else
+        p.boardHead:SetText(("%s%d raiders with picks"):format(lock and "Locked. " or "", n))
+        p.empty:SetShown(#board == 0)
+        p.empty:SetText("No reserves yet. Selected raiders click an item on the left, then Reserve.")
+    end
     V.CardRefresh()
 
     if can then
@@ -1078,4 +1142,6 @@ end)
 if ns.UI.When then
     ns.UI.When("reserve", function() return V.On() or V.WaitingForSwitch() end)
     ns.UI.When("standings", function() return not V.On() end)
+    -- Under Reserve, loot history and +1 balances live on the Reserves tab.
+    ns.UI.When("raid", function() return not V.On() end)
 end
