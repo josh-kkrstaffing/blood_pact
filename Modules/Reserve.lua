@@ -53,73 +53,28 @@ function V.Items(raid, boss, filter)
     return out
 end
 
--- Role filter. An item is sorted by its own stats, as the game reports them
--- (GetItemStats), plus its type on the loot list. These are rules of thumb,
--- not a guide: an item the rules can't place, or one the game hasn't loaded
--- yet, shows under every role, so the filter never hides one for lack of data.
+-- Role filter. Every item on the loot lists carries role tags, worked out
+-- ahead of time from its published main stats (tools/loot/tag.py and
+-- tags.tsv). An item with no tags (tier tokens, quest items, recipes, and
+-- the few pieces with no published stats) shows under every role.
 V.ROLES = { "tank", "mdps", "rdps", "caster", "healer" }
 V.ROLE_LABEL = { tank = "Tank", mdps = "Melee DPS", rdps = "Ranged DPS", caster = "Caster", healer = "Healer" }
+V.ROLE_TAG = { tank = "t", mdps = "m", rdps = "r", caster = "c", healer = "h" }
 
--- stats = the game's stat table for the item (keys like ITEM_MOD_STRENGTH_SHORT),
--- kind = its type on the loot list ("Plate Head", "Bow Ranged"). Pure.
--- -> { role = true }, or nil when the item fits no rule (show it everywhere)
-function V.RolesFor(stats, kind)
-    if type(stats) ~= "table" then return nil end
-    local f = {}
-    for key, value in pairs(stats) do
-        if type(key) == "string" and type(value) == "number" and value > 0 then
-            if key:find("DEFENSE") or key:find("DODGE") or key:find("PARRY") or key:find("BLOCK") then f.def = true end
-            if key:find("HEALING") then f.heal = true end
-            if key:find("SPELL_POWER") or key:find("SPELL_DAMAGE") then f.sp = true end
-            if key:find("HIT_SPELL") or key:find("CRIT_SPELL") or key:find("SPELL_PENETRATION") then f.spellHit = true end
-            if key:find("MANA_REGEN") or key:find("POWER_REGEN") then f.regen = true end
-            if key:find("STRENGTH") then f.str = true end
-            if key:find("AGILITY") then f.agi = true end
-            if key:find("INTELLECT") or key:find("SPIRIT") then f.mind = true end
-            if key:find("ATTACK_POWER") then f.ap = true end
-            if key:find("RANGED_ATTACK_POWER") then f.rap = true end
-            if (key:find("HIT_RATING") or key:find("CRIT_RATING")) and not key:find("SPELL") then f.hit = true end
-        end
-    end
-    kind = (kind or ""):lower()
-    local wand = kind:find("wand", 1, true) ~= nil
-    local magic = f.sp or f.heal or f.spellHit or wand
-    local physical = (f.str or f.agi or f.ap or f.hit) and not magic
-    local out, any = {}, false
-    local function put(role) out[role] = true; any = true end
-    if f.def then put("tank") end
-    if f.heal or wand or ((f.sp or f.regen) and not f.spellHit) then put("healer") end
-    if f.sp or f.spellHit or wand then put("caster") end
-    if not magic and not physical and not f.def and (f.mind or f.regen) then put("caster"); put("healer") end
-    if physical and not f.def then
-        put("mdps")
-        -- Ranged DPS wear mail and leather and don't build on Strength alone.
-        if not kind:find("plate", 1, true) and (f.agi or f.rap or f.ap or f.hit) then put("rdps") end
-    end
-    return any and out or nil
-end
-
--- The game's stats for a loot-list item, or nil while it has none to give.
-local statCache = {}
-function V.Stats(it)
-    if statCache[it.id] then return statCache[it.id] end
-    local info = ns.Loot.Item(it.g)                 -- also asks the game to load it
-    if not (info and info.name and GetItemStats) then return nil end
-    local ok, stats = pcall(GetItemStats, "item:" .. it.g)
-    if ok and type(stats) == "table" then
-        statCache[it.id] = stats
-        return stats
-    end
-    return nil
-end
-
--- Does this item show under this role? Unknown items always do. -> shown, known
+-- Does this item show under this role? Pure.
 function V.FitsRole(it, role)
-    if not role then return true, true end
-    local stats = V.Stats(it)
-    if not stats then return true, false end
-    local roles = V.RolesFor(stats, it.t)
-    return roles == nil or roles[role] == true, true
+    if not role or not it.roles or it.roles == "" then return true end
+    return it.roles:find(V.ROLE_TAG[role], 1, true) ~= nil
+end
+
+-- "Tank, Melee DPS" for an item's tags; nil when it is for everyone.
+function V.RoleText(it)
+    if not it.roles or it.roles == "" then return nil end
+    local out = {}
+    for _, role in ipairs(V.ROLES) do
+        if it.roles:find(V.ROLE_TAG[role], 1, true) then out[#out + 1] = V.ROLE_LABEL[role] end
+    end
+    return table.concat(out, ", ")
 end
 
 function V.Bosses(raid)
@@ -164,6 +119,56 @@ function V.Picks(st, r, guid)
     return a, b, false, false
 end
 
+-- +1 reserves: one earned for each progression night attended, used as an
+-- extra pick on a later raid. -> earned, used, held, free
+--   used = +1 picks on locked lists; held = +1 picks on lists still open;
+--   free = what is left to place.
+function V.Bonus(st, guid, now)
+    local b = st.bonus[guid]
+    local earned, used, held = b and b.earned or 0, b and b.used or 0, 0
+    for ev, t in pairs(st.reserves) do
+        local r, mine = st.raids[ev], t[guid]
+        if r and mine and (mine.c or 0) ~= 0 and not r.cancelled and not st.locks[ev]
+            and r.at >= now - 6 * 3600 and V.ItemOK(st, r, mine.c) and ns.Raids.IsPicked(r, guid) then
+            held = held + 1
+        end
+    end
+    return earned, used, held, math.max(0, earned - used - held)
+end
+
+-- A raider's +1 pick on a raid: the locked one, or the open one while they
+-- still hold an unused +1 to pay for it. 0 = none.
+function V.BonusPick(st, r, guid)
+    local lock = st.locks[r.id]
+    if lock then return lock.p[guid] and lock.p[guid].c or 0 end
+    local mine = st.reserves[r.id] and st.reserves[r.id][guid]
+    local c = mine and mine.c or 0
+    if c == 0 or not V.ItemOK(st, r, c) or not ns.Raids.IsPicked(r, guid) then return 0 end
+    local b = st.bonus[guid]
+    if not b or b.earned - b.used < 1 then return 0 end
+    return c
+end
+
+-- Did this raider pay a kit penalty on this raid's locked list with a +1?
+function V.Paid(st, r, guid)
+    local lock = st.locks[r.id]
+    return (lock and lock.p[guid] and lock.p[guid].paid) or false
+end
+
+-- Every raider with a +1 earned, for the guild to see. -> { guid, earned, used, held, free }
+function V.Balances(st, now)
+    local out = {}
+    for guid in pairs(st.bonus) do
+        local earned, used, held, free = V.Bonus(st, guid, now)
+        if earned > 0 or used > 0 then out[#out + 1] = { guid = guid, earned = earned, used = used, held = held, free = free } end
+    end
+    table.sort(out, function(x, y)
+        if x.free ~= y.free then return x.free > y.free end
+        return x.guid < y.guid
+    end)
+    return out
+end
+
 -- May this player change their picks? Pure. -> true, or nil and why
 function V.CanReserve(st, r, guid, now)
     if V.Mode(st) ~= "reserve" then return nil, "The guild's loot system is DKP, not Reserve." end
@@ -188,9 +193,21 @@ function V.Snapshot(st, r, kitMissing)
     for _, guid in ipairs(guids) do
         local mine = st.reserves[r.id] and st.reserves[r.id][guid]
         local a, b = tidy(st, r, mine and mine.a or 0, mine and mine.b or 0)
-        local x = kitMissing and kitMissing(guid) and 1 or 0
-        if x == 1 then b = 0 end
-        rows[#rows + 1] = { guid, a, b, x }
+        local c, x, paid = V.BonusPick(st, r, guid), 0, 0
+        if kitMissing and kitMissing(guid) then
+            -- No full kit. A raider with a +1 pays with that and keeps both
+            -- picks: the +1 pick on this raid first, else one from their
+            -- balance. With no +1 to give, the second pick goes.
+            local bal = st.bonus[guid]
+            if c ~= 0 then
+                c, paid = 0, 1
+            elseif bal and bal.earned - bal.used >= 1 then
+                paid = 1
+            else
+                x, b = 1, 0
+            end
+        end
+        rows[#rows + 1] = { guid, a, b, x, c, paid }
     end
     return rows
 end
@@ -227,12 +244,15 @@ function V.Board(st, r)
         for guid, row in pairs(lock.p) do
             if row.a ~= 0 then add(row.a, guid) end
             if row.b ~= 0 then add(row.b, guid) end
+            if (row.c or 0) ~= 0 then add(row.c, guid) end
         end
     else
         for guid in pairs(st.reserves[r.id] or {}) do
             local a, b = V.Picks(st, r, guid)
+            local c = V.BonusPick(st, r, guid)
             if a ~= 0 then add(a, guid) end
             if b ~= 0 then add(b, guid) end
+            if c ~= 0 then add(c, guid) end
         end
     end
     for item in pairs(st.hard[r.id] or {}) do
@@ -313,7 +333,7 @@ function V.Pick(ev, item)
     if not V.ItemOK(st, r, item) then return nil, "That item isn't on this raid's loot list." end
     local a, b = V.Picks(st, r, ns.MyGUID())
     if a == 0 then a = item elseif b == 0 then b = item else return nil, "You have both picks. Clear one first." end
-    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+    return Log.New("RESERVE", { ev = ev, a = a, b = b, c = V.BonusPick(st, r, ns.MyGUID()) })
 end
 
 function V.Clear(ev, slot)
@@ -326,7 +346,7 @@ function V.Clear(ev, slot)
     local mine = st.reserves[ev] and st.reserves[ev][ns.MyGUID()]
     if mine and mine.a == a and mine.b == b then return nil, "That pick is already empty." end
     if not mine and a == 0 then return nil, "That pick is already empty." end
-    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+    return Log.New("RESERVE", { ev = ev, a = a, b = b, c = V.BonusPick(st, r, ns.MyGUID()) })
 end
 
 -- A double reserve: both picks on one item, for two rolls on it. It uses
@@ -343,7 +363,24 @@ function V.PickDouble(ev, item)
     if (a ~= 0 and a ~= item) or (b ~= 0 and b ~= item) then
         return nil, "A double reserve uses both of your picks. Unreserve your other pick first."
     end
-    return Log.New("RESERVE", { ev = ev, a = item, b = item })
+    return Log.New("RESERVE", { ev = ev, a = item, b = item, c = V.BonusPick(st, r, ns.MyGUID()) })
+end
+
+-- The +1 pick: an extra reserve on this raid, paid for with a +1 earned on a
+-- progression night. One per raid. It is used up when the list is locked.
+function V.PickBonus(ev, item)
+    local st, r = raidOf(ev)
+    if not st then return nil, "No guild data yet." end
+    local me = ns.MyGUID()
+    local ok, why = V.CanReserve(st, r, me, ns.Now())
+    if not ok then return nil, why end
+    if st.hard[ev] and st.hard[ev][item] then return nil, "The raid leaders hold that item out (hard reserve)." end
+    if not V.ItemOK(st, r, item) then return nil, "That item isn't on this raid's loot list." end
+    if V.BonusPick(st, r, me) ~= 0 then return nil, "You already have a +1 pick on this raid. Unreserve it first." end
+    local _, _, _, free = V.Bonus(st, me, ns.Now())
+    if free < 1 then return nil, "You have no +1 reserve to use. You earn one for each progression night you attend." end
+    local a, b = V.Picks(st, r, me)
+    return Log.New("RESERVE", { ev = ev, a = a, b = b, c = item })
 end
 
 -- Take one pick off an item. With both picks on it, one roll stays.
@@ -353,8 +390,11 @@ function V.Unpick(ev, item)
     local ok, why = V.CanReserve(st, r, ns.MyGUID(), ns.Now())
     if not ok then return nil, why end
     local a, b = V.Picks(st, r, ns.MyGUID())
-    if b == item then b = 0 elseif a == item then a, b = b, 0 else return nil, "You haven't reserved that item." end
-    return Log.New("RESERVE", { ev = ev, a = a, b = b })
+    local c = V.BonusPick(st, r, ns.MyGUID())
+    -- The +1 pick comes off first, so the +1 goes back to be used another night.
+    if c == item then c = 0 elseif b == item then b = 0 elseif a == item then a, b = b, 0
+    else return nil, "You haven't reserved that item." end
+    return Log.New("RESERVE", { ev = ev, a = a, b = b, c = c })
 end
 
 local function leader(st, r)
@@ -408,6 +448,7 @@ function V.Drop(ev, guid)
     local row = lock.p[guid]
     if not row then return nil, "They aren't on the locked list." end
     if row.x then return nil, "Their second pick is already gone." end
+    if row.paid then return nil, "They already paid the kit penalty with a +1." end
     return Log.New("RESERVE_DROP", { ev = ev, who = guid })
 end
 
@@ -461,6 +502,24 @@ local function pickText(st, r, guid)
     return "1. " .. one(a) .. "    2. " .. (x and "|cffff6040lost: no full kit|r" or one(b)), a, b, x
 end
 
+-- What the item in a gear slot is compared with: the slots it can go in.
+local SLOTS = {
+    INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_BODY = { 4 },
+    INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 }, INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 },
+    INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 }, INVTYPE_FINGER = { 11, 12 },
+    INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16, 17 },
+    INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 },
+    INVTYPE_HOLDABLE = { 17 }, INVTYPE_SHIELD = { 17 }, INVTYPE_RANGED = { 18 },
+    INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 },
+}
+
+-- The gear slots a loot-list item goes in, from the game. -> { slot, ... } or nil
+function V.SlotsFor(it)
+    if not GetItemInfoInstant then return nil end
+    local ok, _, _, _, loc = pcall(GetItemInfoInstant, it.g)
+    return ok and loc and SLOTS[loc] or nil
+end
+
 ---------------------------------------------------------------------------
 -- The item card: a pop-out beside the window with the item's icon, the
 -- game's own tooltip (every stat), your character wearing it, and the
@@ -504,7 +563,9 @@ function V.CardRefresh()
     end
     local me = ns.MyGUID()
     local a, b = V.Picks(st, r, me)
-    local mine = myCount(a, b, it.id)
+    local c = V.BonusPick(st, r, me)
+    local mine = myCount(a, b, it.id) + (c == it.id and 1 or 0)
+    local _, _, _, free = V.Bonus(st, me, ns.Now())
     local can, why = V.CanReserve(st, r, me, ns.Now())
     local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
     local used = (a ~= 0 and 1 or 0) + (b ~= 0 and 1 or 0)
@@ -512,10 +573,33 @@ function V.CardRefresh()
     -- The double needs both picks: free, or the one already on this item.
     card.double:SetEnabled((can and not hard and mine < 2 and used == mine) or false)
     card.unreserve:SetEnabled((can and mine > 0) or false)
+    card.bonus:SetEnabled((can and not hard and c == 0 and free > 0) or false)
+    -- Compare: what you are wearing in that slot, in the game's own tooltips.
+    local showCompare = ns.db.reserveCompare ~= false
+    card.compare:SetText(showCompare and "Hide what I'm wearing" or "Compare with mine")
+    local slots = showCompare and V.SlotsFor(it) or nil
+    local worn = 0
+    for i, tip in ipairs(card.worn) do
+        local slot = slots and slots[i]
+        local link = slot and GetInventoryItemLink and GetInventoryItemLink("player", slot)
+        if link and tip.SetInventoryItem then
+            worn = worn + 1
+            tip:SetOwner(card, "ANCHOR_NONE")
+            tip:ClearAllPoints()
+            tip:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 10 + (worn - 1) * 280, -22)
+            pcall(tip.SetInventoryItem, tip, "player", slot)
+            tip:Show()
+        else
+            tip:Hide()
+        end
+    end
+    card.wornHead:SetShown(showCompare)
+    card.wornHead:SetText(worn > 0 and "What you are wearing in that slot:"
+        or (slots and "You have nothing in that slot." or "Nothing to compare: this isn't something you wear."))
     local who = {}
     for _, row in ipairs(V.Board(st, r)) do
         if row.item == it.id and row.guid then
-            who[#who + 1] = U.Safe(nameOf(row.guid), 30) .. (row.rolls > 1 and " x2" or "") .. (row.won and " (got it)" or "")
+            who[#who + 1] = U.Safe(nameOf(row.guid), 30) .. (row.rolls > 1 and (" x" .. row.rolls) or "") .. (row.won and " (got it)" or "")
         end
     end
     local line
@@ -527,7 +611,13 @@ function V.CardRefresh()
         line = "Nobody has reserved it yet."
     end
     if mine > 0 then line = "|cff40ff40You reserved this" .. (mine > 1 and " twice (two rolls)" or "") .. ".|r  " .. line end
-    if can then line = line .. ("\nYou have used %d of your 2 reserves. A double reserve counts as both."):format(used) end
+    if can then
+        line = line .. ("\nYou have used %d of your 2 reserves. A double reserve counts as both."):format(used)
+        local earned, spent, held = V.Bonus(st, me, ns.Now())
+        if earned > 0 or c ~= 0 then
+            line = line .. ("  +1 reserves: %d to use (%d earned on progression nights, %d used, %d placed)."):format(free, earned, spent, held)
+        end
+    end
     if not can and why then line = line .. "\n|cffffd100" .. why .. "|r" end
     card.status:SetText(line)
 end
@@ -570,14 +660,41 @@ function V.ShowCard(item)
         card.status = W.Text(card, "", "GameFontHighlightSmall")
         card.status:SetPoint("BOTTOMLEFT", 12, 42)
         card.status:SetWidth(536)
-        card.double = W.Button(card, "Reserve x2", 110, 24, function()
+        card.bonus = W.Button(card, "Reserve +1", 100, 24, function()
+            local it = V.Item(cardItem)
+            if it and selected then
+                ns.UI.Try("+1 pick placed on " .. U.Safe(it.n, 60) .. ". It is used up when the list is locked.", V.PickBonus, selected, it.id)
+                ns.UI.Refresh()
+            end
+        end)
+        card.bonus:SetPoint("BOTTOMLEFT", 220, 10)
+        card.bonus:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine("+1 reserve")
+            GameTooltip:AddLine("An extra pick on this raid, on top of your two. You earn one +1 for each progression night you attend, and it is used up when the raid leader locks the list. One per raid.", 0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        card.bonus:HookScript("OnLeave", GameTooltip_Hide)
+        card.compare = W.Button(card, "Compare with mine", 136, 24, function()
+            ns.db.reserveCompare = ns.db.reserveCompare == false
+            V.CardRefresh()
+        end)
+        card.compare:SetPoint("BOTTOMLEFT", 412, 10)
+        card.wornHead = W.Text(card, "", "GameFontNormalSmall")
+        card.wornHead:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 12, -4)
+        card.worn = {}
+        for i = 1, 2 do
+            local okWorn, tip = pcall(CreateFrame, "GameTooltip", "BlindTigerItemCardWorn" .. i, card, "GameTooltipTemplate")
+            if okWorn and tip then card.worn[i] = tip end
+        end
+        card.double = W.Button(card, "Reserve x2", 100, 24, function()
             local it = V.Item(cardItem)
             if it and selected then
                 ns.UI.Try("Both picks are on " .. U.Safe(it.n, 60) .. ": two rolls.", V.PickDouble, selected, it.id)
                 ns.UI.Refresh()
             end
         end)
-        card.double:SetPoint("BOTTOMLEFT", 128, 10)
+        card.double:SetPoint("BOTTOMLEFT", 116, 10)
         card.double:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine("Double reserve")
@@ -585,16 +702,16 @@ function V.ShowCard(item)
             GameTooltip:Show()
         end)
         card.double:HookScript("OnLeave", GameTooltip_Hide)
-        card.reserve = W.Button(card, "Reserve", 110, 24, function()
+        card.reserve = W.Button(card, "Reserve", 100, 24, function()
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id); ns.UI.Refresh() end
         end, "accent")
         card.reserve:SetPoint("BOTTOMLEFT", 12, 10)
-        card.unreserve = W.Button(card, "Unreserve", 110, 24, function()
+        card.unreserve = W.Button(card, "Unreserve", 84, 24, function()
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Unreserved " .. U.Safe(it.n, 60) .. ".", V.Unpick, selected, it.id); ns.UI.Refresh() end
         end)
-        card.unreserve:SetPoint("BOTTOMLEFT", 244, 10)
+        card.unreserve:SetPoint("BOTTOMLEFT", 324, 10)
     end
     cardItem = item
     card:Show()
@@ -649,7 +766,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine("Show items for one role")
         GameTooltip:AddLine("Tank, Melee DPS, Ranged DPS, Caster or Healer. Caster is Balance Druids, Mages, Warlocks, Shadow Priests and Elemental Shamans.", 0.8, 0.8, 0.8, true)
-        GameTooltip:AddLine("Items are sorted by their own stats, so treat it as a first pass. Items without stats, like tokens and most trinkets, show under every role.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine("Each item is tagged from its main stats. Tier tokens, quest items, recipes and a few pieces with no published stats show under every role.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
     p.roleBtn:HookScript("OnLeave", GameTooltip_Hide)
@@ -690,6 +807,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
             GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
             GameTooltip:AddLine(U.Safe(it.n, 60))
             if it.t ~= "" then GameTooltip:AddLine(U.Safe(it.t, 40), 0.8, 0.8, 0.8) end
+            GameTooltip:AddLine("For: " .. (V.RoleText(it) or "every role"), 0.8, 0.8, 0.8)
             GameTooltip:AddLine("Drops from: " .. U.Safe(V.BossText(it), 120), 0.8, 0.8, 0.8, true)
             if it.hard then GameTooltip:AddLine("Held out by the raid leaders (hard reserve).", 1, 0.4, 0.25) end
             GameTooltip:AddLine("Click for the item card: stats, a try-on preview, and Reserve.", 1, 0.82, 0)
@@ -721,7 +839,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
             p.board.Col(row, 3, 290, 50):SetText("")
             return
         end
-        p.board.Col(row, 2, 178, 110):SetText(U.Safe(nameOf(e.guid), 40) .. (e.rolls > 1 and " |cffffd100x2|r" or ""))
+        p.board.Col(row, 2, 178, 110):SetText(U.Safe(nameOf(e.guid), 40) .. (e.rolls > 1 and (" |cffffd100x" .. e.rolls .. "|r") or ""))
         p.board.Col(row, 3, 290, 50):SetText(e.won and "|cff40ff40got it|r" or "")
     end, function(e)
         if e and e.item then V.ShowCard(e.item) end
@@ -771,10 +889,14 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
             V.Hard, selected, it.id, on)
     end)
     s.hard:SetPoint("TOPLEFT", 136, -2)
-    s.drop = W.Button(s, "No full kit: drop 2nd pick", 190, 22, function()
+    s.drop = W.Button(s, "No full kit: penalty", 190, 22, function()
         local e = p.board.selected
         if not (selected and e and e.guid) then ns.UI.Say("Click the raider in the reserve list first.") return end
-        ns.UI.Try(U.Safe(nameOf(e.guid), 40) .. " lost their second pick.", V.Drop, selected, e.guid)
+        if ns.UI.Try("Kit penalty recorded.", V.Drop, selected, e.guid) then
+            local now = Red.State()
+            local paid = now.raids[selected] and V.Paid(now, now.raids[selected], e.guid)
+            ns.UI.Say(U.Safe(nameOf(e.guid), 40) .. (paid and " paid the kit penalty with a +1 and keeps both picks." or " lost their second pick."))
+        end
     end)
     s.drop:SetPoint("TOPLEFT", 292, -2)
     s.undo = W.Button(s, "Undo my last loot record", 180, 22, function()
@@ -862,7 +984,16 @@ end, function(p)
     local okToPick, why = V.CanReserve(st, r, me, ns.Now())
     local text, a, b = pickText(st, r, me)
     if ns.Raids.IsPicked(r, me) or (lock and lock.p[me]) then
-        p.mine:SetText("Your picks:  " .. text)
+        local bonusPick = V.BonusPick(st, r, me)
+        local _, _, _, free = V.Bonus(st, me, ns.Now())
+        local extra = ""
+        if bonusPick ~= 0 then
+            extra = "    +1. " .. U.Safe(V.ItemName(bonusPick) or "?", 60)
+        elseif free > 0 then
+            extra = ("    |cffffd100+1 reserves to use: %d|r"):format(free)
+        end
+        if V.Paid(st, r, me) then extra = extra .. "    |cffff6040No full kit: paid with a +1|r" end
+        p.mine:SetText("Your picks:  " .. text .. extra)
     else
         p.mine:SetText(why or "")
     end
@@ -873,16 +1004,13 @@ end, function(p)
     if boss and boss > #names then boss = nil end
     p.bossBtn:SetText(boss and U.Safe(names[boss], 18) or "All bosses  >")
     p.roleBtn:SetText(role and V.ROLE_LABEL[role] or "All roles  >")
-    local counts, hard, rows, loading = V.Counts(st, r), st.hard[r.id] or {}, {}, 0
+    local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
     for _, it in ipairs(V.Items(r.raid, boss, filter)) do
-        local shown, known = V.FitsRole(it, role)
-        if not known then loading = loading + 1 end
-        if shown then rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, g = it.g, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false } end
+        if V.FitsRole(it, role) then rows[#rows + 1] = { id = it.id, n = it.n, t = it.t, b = it.b, g = it.g, roles = it.roles, raid = it.raid, count = counts[it.id], hard = hard[it.id] or false } end
     end
     p.items:SetItems(rows)
-    p.roleNote:SetShown(role ~= nil and loading > 0)
-    p.roleNote:SetText(GetItemStats and ("%d items the game hasn't loaded yet are shown too."):format(loading)
-        or "This game client doesn't report item stats, so every item is shown.")
+    p.roleNote:SetShown(role ~= nil)
+    p.roleNote:SetText(("%d items for %s, with the ones every role can use."):format(#rows, V.ROLE_LABEL[role] or ""))
 
     local board = V.Board(st, r)
     local people = {}

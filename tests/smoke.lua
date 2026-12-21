@@ -71,7 +71,7 @@ for _, name in ipairs({ "SetPoint", "ClearAllPoints", "SetAllPoints", "SetColorT
     "RegisterForDrag", "SetScrollChild", "SetFrameStrata", "SetClampedToScreen", "SetMovable", "EnableMouse",
     "SetResizable", "SetResizeBounds", "StartMoving", "StartSizing", "StopMovingOrSizing", "SetDrawLayer",
     "SetSnapToPixelGrid", "SetTexelSnappingBias", "SetOwner", "AddLine", "AddDoubleLine", "EnableMouseWheel",
-    "SetOrientation", "SetThumbTexture", "SetToplevel", "Raise", "SetStartPoint", "SetEndPoint", "SetThickness", "SetValueStep", "SetTexture", "SetTexCoord", "SetAlpha", "SetRotation", "SetBlendMode", "SetSpellByID", "SetHyperlink", "SetItemByID", "SetFrameLevel", "SetUnit", "TryOn" }) do
+    "SetOrientation", "SetThumbTexture", "SetToplevel", "Raise", "SetStartPoint", "SetEndPoint", "SetThickness", "SetValueStep", "SetTexture", "SetTexCoord", "SetAlpha", "SetRotation", "SetBlendMode", "SetSpellByID", "SetHyperlink", "SetItemByID", "SetFrameLevel", "SetUnit", "TryOn", "SetInventoryItem" }) do
     M[name] = noop
 end
 -- Secure buttons and the frames that hold them are locked while their owner
@@ -531,8 +531,6 @@ local itemsAsked = {}
 G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
--- Item stats as the game reports them: only for items it has "loaded" (GetItemInfo knows them).
-G.GetItemStats = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
     if id == 1002 and itemsAsked[id] then return "Test Cloak", "|Hitem:1002|h[Test Cloak]|h", 2, 30, 25, "Armor", "Cloth", 1, "INVTYPE_CLOAK", 133762 end
@@ -3562,6 +3560,12 @@ run(member, "reserve: two picks", function()
         "with two picks made, a double on a third item is refused: two reserves in all")
     check(select(2, V.PickDouble(resRaid, ony[4].id)) == "A double reserve uses both of your picks. Unreserve your other pick first.",
         "and so is doubling one of them while the other pick stands")
+    check(select(2, V.PickBonus(resRaid, ony[6].id)) == "You have no +1 reserve to use. You earn one for each progression night you attend.",
+        "a +1 pick needs a +1 earned on a progression night")
+    clock = clock + 1
+    check(clickText(member, "Hide what I'm wearing"), "the card compares with what you are wearing, and that can be switched off")
+    clock = clock + 1
+    check(clickText(member, "Compare with mine"), "and back on")
     check(clickText(member, "All roles  >"), "the loot list has a role filter")
     local tankButton = false
     for _, w in ipairs(member.widgets) do if w._.text == "Tank" and w:IsVisible() then tankButton = true end end

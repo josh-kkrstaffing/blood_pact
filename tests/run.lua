@@ -2487,31 +2487,36 @@ local function reserveWorld()
     return g, raid.id, items, { GM = GM, OFF = OFF, CAPT = CAPT, A = A, B = B, C = C }
 end
 
-test("role filter: items are sorted by their own stats; unknown items show everywhere", function()
-    local function roles(stats, kind)
-        local r, out = V.RolesFor(stats, kind), {}
-        if not r then return "all" end
-        for _, role in ipairs(V.ROLES) do if r[role] then out[#out + 1] = role end end
-        return table.concat(out, " ")
+test("role filter: every item carries role tags; untagged items show under every role", function()
+    local byName = {}
+    for _, it in pairs(RL.items) do byName[it.n] = it end
+    local function roles(name) return byName[name].roles end
+    eq(roles("Chillhowl's Dominion"), "t")                 -- strength, stamina, defense
+    eq(roles("Deepwell Armguards"), "h")                   -- plate with healing
+    eq(roles("Crown of the Hollow Queen"), "c")            -- spell hit and penetration: not for healers
+    eq(roles("Snowrunners"), "ch")                         -- spell damage and healing, no hit
+    eq(roles("Dynastic Breastplate"), "m")                 -- plate is never Ranged DPS
+    eq(roles("Kindred Bands"), "mr")                       -- mail with Agility
+    eq(roles("Girdle of the Drowned"), "m")                -- Strength with spell damage is a melee hybrid, not a Caster
+    eq(roles("Corrupted Helm of the Warden"), "")          -- tier token: everyone
+    eq(V.FitsRole(byName["Chillhowl's Dominion"], "tank"), true)
+    eq(V.FitsRole(byName["Chillhowl's Dominion"], "caster"), false)
+    eq(V.FitsRole(byName["Corrupted Helm of the Warden"], "caster"), true)
+    eq(V.FitsRole(byName["Deepwell Armguards"], nil), true)
+    eq(V.RoleText(byName["Kindred Bands"]), "Melee DPS, Ranged DPS")
+    eq(V.RoleText(byName["Head of Onyxia"]), nil)
+    -- Every role has a real list, and no tag is anything but t m r c h.
+    local n = { t = 0, m = 0, r = 0, c = 0, h = 0 }
+    for _, it in pairs(RL.items) do
+        eq(it.roles:match("^[tmrch]*$") ~= nil, true, it.n)
+        for tag in it.roles:gmatch(".") do n[tag] = n[tag] + 1 end
     end
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 24, ITEM_MOD_STAMINA_SHORT = 12, ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = 6 }, "Plate Hands"), "tank")
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 20, ITEM_MOD_CRIT_RATING_SHORT = 1 }, "Plate Chest"), "mdps")             -- plate is not for ranged
-    eq(roles({ ITEM_MOD_AGILITY_SHORT = 18, ITEM_MOD_STAMINA_SHORT = 10 }, "Mail Legs"), "mdps rdps")
-    eq(roles({ ITEM_MOD_STRENGTH_SHORT = 18 }, "Mail Legs"), "mdps")                                              -- Strength alone
-    eq(roles({ ITEM_MOD_RANGED_ATTACK_POWER_SHORT = 30 }, "Bow Ranged"), "mdps rdps")
-    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPELL_POWER_SHORT = 23 }, "Cloth Head"), "caster healer")
-    eq(roles({ ITEM_MOD_SPELL_POWER_SHORT = 23, ITEM_MOD_HIT_SPELL_RATING_SHORT = 1 }, "Cloth Head"), "caster")   -- spell hit is no use to a healer
-    eq(roles({ ITEM_MOD_SPELL_HEALING_DONE_SHORT = 40 }, "Leather Chest"), "healer")
-    eq(roles({ ITEM_MOD_INTELLECT_SHORT = 9, ITEM_MOD_SPIRIT_SHORT = 8 }, "Cloth Wrist"), "caster healer")
-    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Wand Ranged"), "caster healer")
-    eq(roles({ ITEM_MOD_STAMINA_SHORT = 10 }, "Finger"), "all")                                                   -- nothing to go on
-    eq(roles({}, "Miscellaneous"), "all")
-    eq(roles(nil, "Trinket"), "all")
-    -- No stats from the game (not loaded, or no such call): the item is shown, and counted as unknown.
-    local shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], "tank")
-    eq(shown, true); eq(known, false)
-    shown, known = V.FitsRole(V.Items("Onyxia's Lair")[4], nil)
-    eq(shown, true); eq(known, true)
+    for tag, count in pairs(n) do eq(count >= 40, true, tag .. " " .. count) end
+    -- The Caster filter on Barrow Deeps leaves out the tank and melee pieces.
+    local shown = 0
+    for _, it in ipairs(V.Items("Barrow Deeps")) do if V.FitsRole(it, "caster") then shown = shown + 1 end end
+    eq(shown < #V.Items("Barrow Deeps"), true)
+    eq(shown > 20, true)
 end)
 
 test("loot system: only the Guild Master switches it; DKP is the default", function()
@@ -2597,6 +2602,84 @@ test("lock: the list travels in the lock, later picks don't count, no kit costs 
     st = Red.Build(g)
     eq(V.CanReserve(st, st.raids[ev], w.A, NOW), true)
     a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)
+end)
+
+test("+1 reserve: one per progression night attended, used when a +1 pick is locked", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y, z = items[4].id, items[5].id, items[6].id
+    -- A progression night tonight, and a farm night. A, B and C attend; kills don't add more.
+    local prog = author(g, w.CAPT, "RAID", { title = "Prog", raid = "Barrow Deeps", at = NOW, size = 10, prog = true })
+    insertAll(g, { prog })
+    local day = ns.Time.RaidDay(NOW)
+    insertAll(g, { author(g, w.CAPT, "ATTEND", { who = { w.A, w.B }, day = day, idem = "boss1:" .. day }),
+        author(g, w.CAPT, "ATTEND", { who = { w.A, w.B, w.C }, day = day, idem = "boss2:" .. day }) })
+    local st = Red.Build(g)
+    local earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 0); eq(held, 0); eq(free, 1)              -- one for the night, not one per boss
+    eq((V.Bonus(st, w.C, NOW)), 1)
+    eq((V.Bonus(st, w.GM, NOW)), 0)                                     -- wasn't there
+    -- A places the +1 on the Onyxia raid, on top of two picks. B has none placed.
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = x, b = y, c = z }),
+        author(g, w.B, "RESERVE", { ev = ev, a = x, b = 0 }) })
+    st = Red.Build(g)
+    local r = st.raids[ev]
+    eq(V.BonusPick(st, r, w.A), z); eq(V.BonusPick(st, r, w.B), 0)
+    earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 0); eq(held, 1); eq(free, 0)                -- placed, so not free for another raid
+    local rows = V.Board(st, r)
+    eq(#rows, 4); eq(rows[4].item, z); eq(rows[4].guid, w.A)
+    -- Someone with no +1 earned can't claim one: C is selected but GM never attended.
+    insertAll(g, { author(g, w.CAPT, "RAID_PICK", { ev = ev, who = w.GM, on = true }) })
+    insertAll(g, { author(g, w.GM, "SIGNUP", { ev = ev, st = "yes", role = "dps" }),
+        author(g, w.GM, "RESERVE", { ev = ev, a = 0, b = 0, c = z }) })
+    st = Red.Build(g)
+    eq(V.BonusPick(st, st.raids[ev], w.GM), 0)
+    -- The lock carries the +1 pick and uses it up. With no full kit, the +1
+    -- pick pays the penalty and both ordinary picks stay.
+    local snap = V.Snapshot(st, st.raids[ev], function(guid) return guid == w.A or guid == w.B end)
+    local mine, theirs
+    for _, row in ipairs(snap) do
+        if row[1] == w.A then mine = row end
+        if row[1] == w.B then theirs = row end
+    end
+    eq(mine[2], x); eq(mine[3], y); eq(mine[4], 0); eq(mine[5], 0); eq(mine[6], 1)
+    -- B has a +1 in their balance, not placed: it pays, and their pick stays.
+    eq(theirs[2], x); eq(theirs[4], 0); eq(theirs[5], 0); eq(theirs[6], 1)
+    -- Without a +1 to give, the second pick goes as before.
+    local bare = V.Snapshot(Red.Build(newStore()), st.raids[ev], function() return true end)
+    for _, row in ipairs(bare) do eq(row[6], 0); eq(row[3], 0) end
+    -- For the rest of this test A keeps the +1 pick: lock with full kits.
+    snap = V.Snapshot(st, st.raids[ev], function() return false end)
+    for _, row in ipairs(snap) do if row[1] == w.A then mine = row end end
+    eq(mine[2], x); eq(mine[3], y); eq(mine[4], 0); eq(mine[5], z); eq(mine[6], 0)
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = snap }) })
+    st = Red.Build(g)
+    earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 1); eq(held, 0); eq(free, 0)
+    eq(V.BonusPick(st, st.raids[ev], w.A), z)
+    local bal = V.Balances(st, NOW)
+    eq(#bal, 3); eq(bal[1].free, 1)                                     -- B and C still hold theirs
+    -- A kit penalty after the lock: B pays with the +1 in their balance and keeps the pick;
+    -- GM has no +1 and no second pick to lose, A's is already used on the +1 pick, so it pays.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_DROP", { ev = ev, who = w.B }),
+        author(g, w.CAPT, "RESERVE_DROP", { ev = ev, who = w.A }) })
+    local after = Red.Build(g)
+    eq(V.Paid(after, after.raids[ev], w.B), true)
+    eq(select(4, V.Bonus(after, w.B, NOW)), 0)
+    local pa, pb, px = V.Picks(after, after.raids[ev], w.B); eq(pa, x); eq(pb, 0); eq(px, false)
+    eq(V.Paid(after, after.raids[ev], w.A), true); eq(V.BonusPick(after, after.raids[ev], w.A), 0)
+    pa, pb, px = V.Picks(after, after.raids[ev], w.A); eq(pa, x); eq(pb, y); eq(px, false)
+    eq((select(2, V.Bonus(after, w.A, NOW))), 1)
+    -- Unlocking gives it back as a placed pick; attendance on a DKP night earns nothing.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = false }) })
+    st = Red.Build(g)
+    earned, used, held = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 0); eq(held, 1)
+    local g2 = newStore()
+    insertAll(g2, { author(g2, w.CAPT, "RAID", { title = "Prog", raid = "Barrow Deeps", at = NOW, size = 10, prog = true }),
+        author(g2, w.CAPT, "ATTEND", { who = { w.A, w.B }, day = day, idem = "boss1:" .. day }) })
+    eq((V.Bonus(Red.Build(g2), w.A, NOW)), 0)
 end)
 
 test("loot records: a winner is out for the second copy but keeps their other pick; undo; history", function()

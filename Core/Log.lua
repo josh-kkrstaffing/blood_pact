@@ -227,14 +227,17 @@ L.KINDS = {
     LOOT_MODE = { "lootmode", function(d) return L.LOOT_MODES[d.mode] ~= nil end },
     -- A raider's own two picks for one raid (numbers from Modules/RaidLoot.lua; 0 = none).
     RESERVE = { "signup", function(d)
+        -- c = the +1 pick, paid for with a reserve earned on a progression night.
         return str(d.ev, 1, 80) and isInt(d.a, 0, 100000) and isInt(d.b, 0, 100000)
+            and (d.c == nil or isInt(d.c, 0, 100000))
     end },
     -- A raid leader holds an item out of the reserves (on = false gives it back).
     RESERVE_HARD = { "schedule", function(d)
         return str(d.ev, 1, 80) and isInt(d.item, 1, 100000) and type(d.on) == "boolean"
     end },
     -- The raid leader locks the reserves before the raid goes in. The lock
-    -- carries the whole list, { guid, pick, pick, kit penalty }, so every
+    -- carries the whole list, { guid, pick, pick, kit penalty, +1 pick, kit
+    -- penalty paid with a +1 }, so every
     -- raider holds the same copy inside the raid, where addons can't talk.
     RESERVE_LOCK = { "schedule", function(d)
         if not str(d.ev, 1, 80) or type(d.on) ~= "boolean" then return false end
@@ -242,7 +245,9 @@ L.KINDS = {
         if type(d.p) ~= "table" or #d.p > 60 then return false end
         for _, row in ipairs(d.p) do
             if type(row) ~= "table" or not isGUID(row[1]) or not isInt(row[2], 0, 100000)
-                or not isInt(row[3], 0, 100000) or not isInt(row[4], 0, 1) then return false end
+                or not isInt(row[3], 0, 100000) or not isInt(row[4], 0, 1)
+                or not (row[5] == nil or isInt(row[5], 0, 100000))
+                or not (row[6] == nil or isInt(row[6], 0, 1)) then return false end
         end
         return true
     end },

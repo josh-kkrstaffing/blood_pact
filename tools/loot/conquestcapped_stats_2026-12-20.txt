@@ -1,0 +1,334 @@
+SOURCE=https://conquestcapped.com/guides/wow-forever/hyjal-summit-loot/ (updated 2026-12-20), /barrow-deeps-loot/ (2026-12-20), /onyxias-lair-loot/ (2026-12-16); read 2026-12-21
+# name|main stats as the pages summarise them (some lines reworded by the reader tool)
+Dreampiercer|strength, stamina, spirit; chance on hit dispel
+Bandalar's Grasp|stamina, hit, spell damage and healing
+Eskhandar's Left Claw|strength, agility; slow and bleed
+Seed of Eternity|stamina, defense; use: healing received
+Votive Ring|stamina, intellect, spirit, healing
+Drape of the Black Thorn|stamina, crit, attack power
+Moonwoven Leggings|stamina, intellect, mana regeneration, healing
+Moonwake Bands|stamina, spirit, hit, spell damage and healing
+Wildkeeper's Cord|stamina, intellect, hit, mana regeneration, spell damage and healing
+Mantle of the Greatstag|strength, agility, stamina, defense
+Vest of the Lightless Sky|strength, agility, stamina, crit, hit
+Grovewalker Treads|strength, agility, hit
+Dreamcaller's Visage|stamina, intellect, mana regeneration, healing
+Longwatch Handguards|agility, intellect, crit
+Starbreaker Gauntlets|strength, stamina, intellect, crit, nature spell damage
+Stormroot Bindings|stamina, intellect, spirit, nature resistance, spell damage and healing
+Ironoak Breastplate|strength, stamina, bonus armor, defense
+Belt of Fallen Kingdoms|strength, stamina, defense, parry
+Rootbreaker Boots|strength, agility, stamina, nature resistance, attack power
+Rumination|attack power; extra strike
+Wraithfang Knives|stamina, hit, attack power
+Basaltus' Seal|strength, stamina, block value, defense
+Astraea's Promise|stamina, intellect, spirit, healing
+Phantom Commander Cloak|agility, attack power
+Moonscribe Trousers|stamina, intellect, hit, spell damage and healing
+Footwraps of the Fallen Watch|stamina, intellect, spirit, spell damage and healing
+Spritewing Mantle|stamina, intellect, crit, healing
+Vaelorian's Clutches|strength, agility, stamina, fire resistance, hit, attack power
+Echoesworn Brigandine|stamina, intellect, spirit, healing
+Spiritbound Wristguards|stamina, intellect, spirit, healing
+Belt of Endless Marches|agility, stamina, intellect, spirit
+Starcaller Cord|stamina, intellect, spell damage and healing, spell penetration
+Legionstriders|stamina, intellect, attack power
+Pauldrons of Zin-Azshari|strength, stamina, intellect, expertise, spell damage and healing
+Legguards of the Last Stand|stamina, intellect, defense, block, spell damage and healing
+Greathelm of the Colossus|strength, stamina, bonus armor, hit
+Girdle of Living Granite|intellect, attack and casting speed, healing
+Astral Veil|stamina, intellect, hit, spell damage and healing
+Dreadmire Hatchet|strength, stamina, attack power
+Wand of Forgotten Wails|stamina, intellect, spell damage and healing
+Old Gloomlurker Eye|nature resistance, spell damage
+Gloomrunner's Ring|agility, stamina, hit
+Shroud of Bygone Thrones|strength, agility, stamina, intellect
+Robe of Unseen Whispers|stamina, intellect, spirit, healing
+Mirewoven Mitts|stamina, intellect, spirit, hit, shadow spell damage
+Last Seer's Handwraps|stamina, intellect, spirit, healing
+Spaulders of Lost Paths|agility, stamina, nature resistance, hit, attack power
+Miststalker Leggings|intellect, spell crit, spell damage and healing
+Boots of Hidden Tracks|agility, stamina, stealth
+Helm of the Murkwatch|stamina, intellect, spirit, spell hit, spell damage and healing
+Gloomhide Chestguard|intellect, spirit, spell crit, healing
+Thunderwake Handguards|stamina, intellect, spell hit, spell damage and healing
+Belt of Faded Steps|strength, stamina, intellect, crit
+Patient Terror Pauldrons|stamina, intellect, crit, healing
+Suffocating Gauntlets|strength, stamina, defense, block
+Girdle of the Drowned|strength, stamina, intellect, hit, spell damage and healing
+Wyr'raendor, the Rotcleaver|strength, stamina, attack power; nature damage proc
+Seed of Unreason|intellect, crit, attack power
+Decayer's Drape|stamina, hit, spell penetration, spell damage and healing
+Hood of Twisted Renewal|intellect, spirit, crit, healing
+Shawl of the Seventh Vision|stamina, spirit, hit, shadow spell damage
+Robe of Withered Boughs|stamina, intellect, hit, spell damage and healing
+Mask of Festering Madness|agility, stamina, hit, attack power
+Gloves of Unbound Thought|stamina, intellect, crit, spell damage and healing
+Sporebloom Bracers|stamina, intellect, nature resistance, healing
+Leggings of Forgotten Duty|strength, stamina, defense, expertise
+Cord of Ancient Burden|strength, agility, stamina, defense
+Blightbark Hauberk|stamina, intellect, spirit, hit, spell damage and healing
+Kaldorei Resistance Leggings|strength, agility, stamina, intellect, attack power
+Thornrot Treads|stamina, intellect, bonus armor, healing
+Dynastic Breastplate|strength, stamina, crit, hit
+Grips of Fading Life|strength, crit, health regeneration
+Rootbound Girdle|stamina, defense, hit, spell damage and healing
+Valiant's Waistguard|strength, agility, stamina; warriors only
+Fallen Grove Sabatons|stamina, intellect, spirit, healing
+Bulwark of Lost Seasons|stamina, defense; damage on block
+Stormwraith's Talon|agility, stamina, crit, expertise
+Eskhandar's Right Claw|chance on hit: attack speed
+Featherstorm Longbow|chance on hit: nature damage shot
+Aerieguard Breastplate|stamina, intellect, spirit, healing
+Thundercrest Pauldrons|strength, agility, stamina, defense, expertise
+Huntmaster's Gauntlets|strength, stamina, intellect, expertise, spell damage and healing
+Great-Horn Gauntlets|strength, stamina, hit, crit, attack power
+Libram of the Wild Sky|judgement lowers holy strike cooldown
+Shockseed Amulet|stamina, crit, spell penetration, spell damage and healing
+Skywarden Pendant|agility, stamina, hit, crit
+Nighthunt Signet|strength, agility, stamina, intellect, spell damage and healing
+Tempestwing Circlet|stamina, intellect, spirit, crit, spell damage and healing
+Belt of Restorative Gales|intellect, spirit, healing
+Roostkeeper's Visage|strength, stamina, nature resistance, defense, expertise
+Dusksong Dungarees|agility, stamina, shadow resistance, crit, expertise
+Summitrider Footpads|stamina, intellect, spirit, hit, spell damage and healing
+Cuirass of the Broken Oath|agility, stamina, intellect, crit
+Girdle of Soothing Winds|stamina, intellect, crit, healing
+Kindred Bands|agility, stamina, intellect, hit
+Soulrip Staff|stamina, intellect, crit, spell damage and healing
+Whisperchain Amulet|stamina, shadow resistance, spell crit, healing
+Tunic of the Restless|agility, stamina, shadow resistance, hit, attack power
+Phantomspeaker Mask|stamina, intellect, spirit, crit, healing
+Vambraces of Bound Spirit|strength, stamina, defense, parry
+Legplates of Mourning|stamina, intellect, mana regeneration, healing
+Shriekstep Slippers|intellect, hit, shadow spell damage
+Shackles of Lost Sisters|stamina, spirit, healing
+Beastbreaker|stamina, maces skill, attack power
+Fang of the Forlorn|stamina, spirit, healing
+Great Bear's Mark|strength, stamina, defense, expertise
+Shroud of Vitality|stamina, intellect, spirit, healing
+Headdress of Enduring Faith|stamina, intellect, spirit, healing
+Frozen Shoulderpads|stamina, intellect, frost resistance, frost spell damage
+Vest of Unshackled Beasts|stamina, intellect, spell damage and healing, spell penetration
+Blackthorne Boots|stamina, intellect, spirit, healing
+Cowl of Winter's Grace|stamina, intellect, frost resistance, crit, healing
+Dreamsap Wristguards|stamina, intellect, spirit, hit, spell damage and healing
+Leggings of the White Summit|strength, stamina, frost resistance, crit, hit
+Foreststalker Treads|agility, stamina, crit, stealth
+Waistband of Ala'ro|stamina, intellect, hit, spell damage and healing
+Chain of the Dark Elder|strength, agility, intellect, spell damage and healing
+Wildfang Chainmail|agility, stamina, intellect, hit, attack power
+Snowdrift Bindings|stamina, intellect, crit, healing
+Helm of the Unbreakable|strength, stamina, frost resistance, defense, expertise
+Bearclaw Bracers|strength, stamina, crit
+Froststride Sabatons|stamina, intellect, healing
+Abysswalker Greathammer|strength, stamina, attack power; holy damage proc
+Halberd of Regret|strength, agility, stamina, shadow resistance, defense
+Gharalis' Nightmare|attack power and spell damage against undead
+Loop of Lingering Echoes|intellect, crit, attack power
+Specterskin Bracers|stamina, intellect, spirit, shadow resistance, healing
+Cincture of Possession|stamina, intellect, spell damage and healing, spell penetration
+Stagspeaker Sash|stamina, intellect, spirit, healing
+Dreamless Sky Epaulets|stamina, intellect, hit, spell damage and healing
+Sunken Spaulders|stamina, intellect, spell crit, healing
+Bands of the Abyss|agility, stamina, attack power
+Rothide Handguards|stamina, intellect, shadow resistance, healing
+Pauldrons of the Hollow God|stamina, intellect, spell hit, spell damage and healing
+Leggings of Borrowed Flesh|agility, intellect, crit
+Boots of Gentle Rain|stamina, intellect, mana regeneration, healing
+Soulwake Gauntlets|stamina, intellect, spirit, crit, healing
+Helm of the Empty Vessel|strength, stamina, intellect, expertise, spell damage and healing
+Dawnbloom Bracers|stamina, intellect, healing
+Monolith Sabatons|strength, stamina, shadow resistance, defense, hit
+Totem of The Undergrove|shock spells lower stormstrike cooldown
+Eventide Blade|crit, spell damage and healing
+Wand of Pale Light|stamina, healing
+Starlight Throwing Knives|strength, defense, more threat
+Prism of Duality|hit; harmful spells deal extra damage
+Ring of Last Light|strength, stamina, crit, hit
+Robe of Veiled Stars|stamina, intellect, healing, less threat
+Moonstep Slippers|stamina, intellect, mana regeneration, healing
+Shoulders of the First Priestess|stamina, intellect, spirit, healing
+Starshaper Vestments|stamina, intellect, crit, spell damage and healing
+Astral Bindings|strength, stamina, defense, expertise
+Moonsplitter Cord|agility, intellect, hit, crit
+Crown of the Crescent Hunt|agility, stamina, intellect, hit
+Moon Guard Warhelm|stamina, crit, attack power
+Starfall Leggings|stamina, intellect, spirit, arcane resistance, healing
+Phasewalkers|intellect, spell damage and healing, spell penetration
+Gauntlets of Lunar Resolve|stamina, intellect, spirit, healing
+Shattering Star Girdle|strength, stamina, hit, crit
+Oath of Elune|strength, stamina, defense, dodge
+Convergence Plate|strength, stamina, intellect, expertise, holy spell damage
+Sorlandris, Branch of a Thousand Shapes|strength, agility, stamina, intellect, feral combat skill
+Worldspine Maul|strength, stamina, crit, spell damage and healing
+Amalgamation Splitter|agility, stamina; shadow damage on hit
+Temerabor, Greatsword of Reckoning|strength, agility, stamina, attack power
+King's Covenant|intellect, hit, spell damage and healing
+Darkened Apotheosis Signet|stamina, intellect, healing
+Band of Fallen Ambition|strength, agility, hit
+Wild God's Blessing|nature resistance, spell damage against beasts
+Wild God's Favor|nature resistance, attack power against beasts
+Cloak of Wild Majesty|stamina, intellect, spirit, attack and casting speed, healing
+Bracers of the Unmade King|stamina, intellect, spell damage and healing, spell penetration
+Thaloruun, Crown of the Wild King|strength, agility, stamina, crit, expertise
+Mantle of Malignant Ascension|stamina, intellect, crit, spell damage and healing
+Gloves of Stolen Divinity|strength, agility, stamina, crit
+Ritualforged Breastplate|strength, stamina, intellect, hit, spell damage and healing
+Final Bloom Spaulders|intellect, mana regeneration, healing
+Mortal King Legguards|strength, agility, stamina, crit, expertise
+Bracers of Borrowed Power|strength, agility, stamina, intellect, holy spell damage
+Sacred Glade Talwar|strength, agility, stamina, swords skill
+Astralthorn Dagger|stamina, spell damage and healing, spell penetration
+Idol of the Wild Court|wrath crits extend insect swarm
+Ring of Root and Star|strength, stamina, defense, expertise
+Cloak of the Verdant Conclave|strength, stamina, defense, expertise
+Footwraps of Serenity|stamina, intellect, spirit, crit, healing
+Gloves of Flourishing Grace|stamina, intellect, crit, healing
+Rootbinder's Boots|stamina, intellect, healing
+Starsong Circlet|stamina, intellect, hit, spell damage and healing, spell penetration
+Nightsaber Leggings|agility, stamina, hit, stealth
+Ashleaf Treads|strength, stamina, defense, hit
+Footpads of the Sisterhood|stamina, intellect, spirit, healing
+Chaps of Faded Reverie|intellect, mana regeneration, healing
+Leggings of Ancient Council|stamina, intellect, crit, spell damage and healing
+Grovemender's Cinch|stamina, intellect, crit, healing
+Bracers of Natural Order|strength, stamina, intellect, spell damage and healing
+Vanguard Greathelm|stamina, intellect, defense, spell damage and healing
+Direclaw Greaves|strength, intellect, crit, holy spell damage
+Legplates of Predatory Instinct|strength, stamina, intellect, hit, spell damage and healing
+Yjn'raathma, Sword of the Still Wind|agility, stamina, hit; frost proc
+Cloak of the Unerring|strength, agility, stamina, hit
+Wildweave Pants|stamina, intellect, fire resistance, hit, spell damage and healing
+Godhunter Grips|strength, agility, stamina, hit
+Stillwind's Bindings|agility, stamina, hit, swords skill
+Spaulders of the King's Hunt|agility, stamina, intellect, hit
+Crown of Vigilance|stamina, intellect, crit, healing
+Primeval Beast Girdle|stamina, intellect, defense, holy spell damage
+Secare'alas, Edge of Shattering Skies|stamina, hit; nature proc
+Twisted Bough of the World Tree|stamina, intellect, spirit, healing; priest, shaman, druid only
+Despair's End|stamina, intellect, healing
+Gorget of Remorse|strength, stamina, hit, expertise
+Band of the Bound Wyrm|stamina, hit, spell damage and healing
+Bark of the Scale|nature resistance, spell damage against dragonkin
+Lucid Slumber Leggings|stamina, intellect, spirit, healing
+Dreambound Husk|strength, agility, stamina, defense
+Gloves of Bitter Service|strength, stamina, defense, hit, expertise
+Sky-Shorn Bracers|agility, stamina, intellect
+Boots of Emerald Lightning|agility, stamina, intellect, hit
+Drake Root Pauldrons|strength, agility, stamina
+Dream Prison Shackles|stamina, defense, hit, spell damage and healing
+Dream's Divide|stamina, intellect, hit, spell damage and healing
+Nordrassil's Ward|strength, stamina, armor, defense
+Springtide Sash|stamina, intellect, mana regeneration, healing
+Howling Peak Helm|agility, stamina, intellect, frost resistance
+Overgrowth Leggings|stamina, intellect, hit, spell damage and healing
+Frost Giant Belt|strength, stamina, frost resistance, crit
+Deepscar Knucklebreaker|stamina, crit, attack power
+Crystalstring Hornbow|stamina, hit, attack power
+Eskhandar's Pelt|stamina, hit, crit
+Crown of the Hollow Queen|stamina, intellect, hit, spell damage and healing, spell penetration
+Auroral Epaulets|intellect, hit, spell damage and healing
+Winterhide Cinch|strength, stamina, intellect, avoidance, crit
+Legguards of Bitter Cold|strength, stamina, intellect, crit
+Snowrunners|stamina, intellect, spell damage and healing
+Deepwell Armguards|stamina, intellect, attack and casting speed, healing
+Chillhowl's Dominion|strength, stamina, defense, more threat
+Gallowsbough|stamina, intellect, crit, healing, spell damage and healing
+The Hanging Thread|stamina, shadow resistance, attack power
+Webwoven Sash|stamina, intellect, hit, spell damage and healing
+Dreadspun Legwraps|stamina, intellect, shadow resistance, crit, hit, spell damage and healing
+Mask of the Dreadmother|strength, agility, stamina, defense
+Twin Fang Mantle|strength, agility, stamina, intellect, hit
+Scarletfang Vest|agility, hit, avoidance
+Gravesilk Mantle|stamina, intellect, mana regeneration, healing
+Venomclasp Gauntlets|stamina, crit, healing
+Broodweaver's Sabatons|stamina, intellect, healing
+Strataspike|agility, stamina, intellect, crit, attack power
+Cabochon-Stitched Leggings|stamina, intellect, arcane resistance, crit, spell damage and healing
+Crystalline Rampart|stamina, intellect, hit, spell damage and healing
+Ring of Violet Diamonds|strength, intellect, avoidance, spell damage and healing
+Garb of Endless Gleam|stamina, intellect, arcane resistance, crit, healing
+Crystalheart Skullcap|intellect, spirit, healing
+Gemcutter's Grips|strength, stamina, arcane resistance, crit, attack power
+Pulsewalker Boots|agility, stamina, crit, attack power
+Vambraces of Echoing Stone|stamina, intellect, crit, spell damage and healing
+Talusguard Legplates|strength, stamina, armor, defense, block
+Blackmaw Chopper|agility, stamina, intellect, hit
+The Tangleclaw|stamina, intellect, spell damage and healing, spell penetration
+Totem of Elders|fire nova extends flame shock
+Omenfur Pelt|agility, stamina, hit
+Hands of the Ancestors|intellect, spirit, healing
+Greatbear Legguards|strength, agility, stamina, defense, avoidance
+Skyhowl Spaulder|intellect, hit, spell damage and healing, spell penetration
+Warbelt of the Wildlord|strength, stamina, intellect, hit, spell damage and healing
+Crown of the Blackmaw|strength, stamina, crit, attack power
+Earthshaker Sabatons|strength, stamina, fire and nature resistance, avoidance
+Hexcalibur|strength, stamina, intellect; proc for spell power
+Sorrow's Reflection|stamina, crit, healing
+Riptide Pendant|strength, stamina, frost resistance, crit
+Purified Loop|stamina, intellect, defense, holy spell damage
+Manaflow Bracers|stamina, intellect, mana regeneration, frost spell damage
+Leggings of Overwhelming Power|stamina, intellect, hit, shadow spell damage
+Moonmist Mask|stamina, intellect, spirit, healing, less threat
+Stillwater Striders|agility, stamina, crit
+Breastplate of the Drowned Moon|stamina, intellect, crit, spell damage and healing
+Undertow Legplates|strength, intellect, crit, holy spell damage
+Riftbite|arcane proc on hit
+Parallax|stamina, intellect, mana regeneration, attack and casting speed, spell damage and healing
+Inverted Stopwatch|attack and casting speed
+The Uncertain Circle|agility, stamina, avoidance
+Paradox Band|stamina, arcane spell damage
+Circlet of Preserved Moments|intellect, healing
+Gloves of Distant Self|intellect, crit, spell damage and healing
+Songwood Grasps|stamina, intellect, hit, attack and casting speed, spell damage and healing
+Bracers of Elsewhere|stamina, intellect, spell damage and healing, spell penetration
+Flickerstep Treads|strength, stamina, intellect, attack power
+Edge of Obsession|agility, stamina, attack power
+Idol of Primal Attraction|shred extends rake
+Locket of Forbidden Love|agility, stamina, crit, avoidance
+Darlissa's Embrace|stamina, spell damage and healing, spell penetration
+Sayaadstep Sandals|stamina, intellect, spirit, healing
+Lover's Guile|strength, agility, stamina, hit
+Footpads of Secret Trysts|stamina, intellect, spirit, crit, spell damage and healing
+Kilt of Eternal Devotion|stamina, intellect, spirit, crit, healing
+Mantle of Desire|strength, intellect, attack and casting speed, spell damage and healing
+Waistguard of Hidden Splendor|stamina, intellect, crit, healing
+Sonya's Darkened Glaive|minus stamina; quest
+Hunter's Trophy|agility, stamina, hit, attack power
+Signet of Darkhallow|stamina, intellect, hit, spell damage and healing, spell penetration
+Footpads of Final Judgment|stamina, intellect, spell damage and healing
+Nightwarden Bindings|agility, stamina, hit
+Waistguard of the Inexorable|strength, stamina, attack power
+Warden's Resolve|strength, stamina, block, defense
+Felbrand|crit, attack and casting speed; proc for healing and spell damage and healing
+Umbrinoth's Heart|stamina, intellect, spirit, healing
+Deepburn Mantle|stamina, hit, crit, spell damage and healing
+Grips of Tortured Worlds|stamina, intellect, crit, healing
+Defiance Waistcord|stamina, intellect, spirit, crit, healing
+Legwraps of Gathering Flame|stamina, intellect, crit, healing
+Demonhide Harness|stamina, intellect, spirit, crit, healing
+Mooncrusher Handguards|strength, stamina, armor, defense, avoidance
+Legionmaster's Handgrips|stamina, hit, crit, spell damage and healing, spell penetration
+Darklash Girdle|agility, stamina, intellect, crit
+Fallen World Girdle|armor only
+Barrow Bastion|stamina, nature resistance, defense, dodge
+Ring of Feral Hunger|strength, stamina, intellect, spell damage and healing
+Rootsilk Cuffs|stamina, intellect, armor, healing
+Black Court Bindings|stamina, hit, fire spell damage
+Key to the Kingdom|stamina, intellect, spirit, spell damage and healing, spell penetration
+Ancient Cornerstone Grimoire|stamina, intellect, spirit, spell damage and healing
+Sapphiron Drape|stamina, intellect, crit, spell damage and healing
+Grips of Influence|stamina, intellect, spell penetration
+Matron's Call|stamina, intellect, spirit, healing
+Sash of the Broodmother|stamina, spirit, fire resistance, healing
+Shard of the Scale|mana regeneration
+Bracers of Royal Authority|strength, stamina, spirit
+Regent's Veil|strength, stamina, health regeneration, defense
+Ring of Binding|armor, all resistances, defense
+Deceit|stamina, dodge; decoy
+Deathbringer|chance on hit: shadow damage
+Vis'kag the Bloodletter|chance on hit: physical damage
+Eskhandar's Collar|stamina, dodge, crit
+Dragonslayer's Javelin|stamina, crit, attack power
+Prestor's Stride|agility, stamina, intellect, fire resistance, attack power
