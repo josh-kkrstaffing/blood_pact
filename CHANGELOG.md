@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.16.1
+
+- Reserves: every guild rank could already open the Reserves tab, but it only appeared once a player's own Blind Tiger had confirmed the guild's switch to Reserve. A player who received that switch second-hand now gets the tab straight away, with a note that it is waiting to be confirmed by an Officer or the Guild Master being online, and `/tiger sync` to ask for it. Reserving is still only for raiders selected for the raid
+
 ## 2.16.0
 
 - Fixed: the Reserves role filter did nothing, because WoW Forever doesn't report item stats to addons. Every item on the three raid loot lists now carries its own role tags (Tank, Melee DPS, Ranged DPS, Caster, Healer), worked out ahead of time from the main stats ConquestCapped's raid loot pages list for each drop (updated Dec 16 and 20). Caster means Balance Druid, Mage, Warlock, Shadow Priest and Elemental Shaman, so a Strength piece with spell damage is Melee DPS and a plate piece with healing is Healer

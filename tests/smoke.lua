@@ -3680,6 +3680,7 @@ run(gm, "relayed: the GM writes while the Officer is away", function()
     local e = assert(gm.ns.Raids.Create("Relayed night", "Barrow Deeps", os.date("!%Y-%m-%d", gm.ns.Now() + 3 * 86400), "8pm", 10, nil, "CT", false))
     relayedRaid = e.id
     for i = 1, 90 do assert(gm.ns.Raids.SignUp(relayedRaid, i % 2 == 1 and "yes" or "maybe", "dps")) end
+    if not gm.ns.Reserve.On() then assert(gm.ns.Reserve.SetMode("reserve")) end
 end)
 advance(400)              -- 91 records take a while to go out
 run(member, "relayed: the member has it first-hand", function()
@@ -3693,6 +3694,16 @@ run(officer, "relayed: provisional", function()
     local _, provisional = officer.ns.Log.Count(officer.ns.G())
     check(provisional >= 91, "an Officer who caught up from a member holds that history as provisional (" .. provisional .. ")")
     check(officer.ns.Reducer.State().raids[relayedRaid] == nil, "so the raid is hidden from them")
+    check(not officer.ns.Reserve.On() and officer.ns.Reserve.WaitingForSwitch(), "and the switch to Reserve is waiting to be confirmed")
+    open(officer)
+    officer.ns.UI.Refresh()
+    check(tabShown(officer, "Reserves"), "they get the Reserves tab anyway, while it waits")
+    clickText(officer, "Reserves")
+    local note = false
+    for _, w in ipairs(officer.widgets) do
+        if type(w._.text) == "string" and w._.text:find("Waiting to confirm the guild's switch to Reserve", 1, true) and w:IsVisible() then note = true end
+    end
+    check(note, "with a note saying what it is waiting for")
 end)
 gm.online = true
 run(gm, "relayed: the GM says hello", function() gm.ns.Sync.SendHello() end)
@@ -3701,6 +3712,7 @@ run(officer, "relayed: confirmed", function()
     local _, provisional = officer.ns.Log.Count(officer.ns.G())
     check(provisional == 0, "two minutes after the author is back, all of it is confirmed (" .. provisional .. " left)")
     check(officer.ns.Reducer.State().raids[relayedRaid] ~= nil, "and the Officer sees the raid")
+    check(officer.ns.Reserve.On() and not officer.ns.Reserve.WaitingForSwitch(), "and the guild's switch to Reserve")
 end)
 
 ---------------------------------------------------------------------------

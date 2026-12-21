@@ -39,6 +39,7 @@ load("Modules/Market.lua")
 load("Modules/Kit.lua")
 load("Modules/RaidLoot.lua")
 ns.UI.When = function() end
+ns.Listen = ns.Listen or function() end
 load("Modules/Reserve.lua")
 load("Modules/Caller.lua")
 ns.Listen = function() end
