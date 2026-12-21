@@ -2640,6 +2640,33 @@ test("full kit under Reserve: flask, food, an elixir, and a weapon buff where th
     eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
 end)
 
+test("loot chat line: who and what, in the game's own wording", function()
+    local who, item = V.ParseLoot("Pip receives loot: |cffa335ee|Hitem:17068::::::::60:::::|h[Deathbringer]|h|r.")
+    eq(who, "Pip"); eq(item, "Deathbringer")
+    who, item = V.ParseLoot("You receive loot: |cffa335ee|Hitem:17068|h[Vis'kag the Bloodletter]|h|r.")
+    eq(who, nil); eq(item, "Vis'kag the Bloodletter")
+    who, item = V.ParseLoot("Pip-Realm receives loot: [Ring of Binding].")
+    eq(who, "Pip-Realm"); eq(item, "Ring of Binding")
+    eq(V.ParseLoot("Pip has come online."), nil)
+    eq(V.ParseLoot("Pip creates: [Major Mana Potion]."), nil)
+    eq(V.ParseLoot(nil), nil)
+    -- Another language's wording, as the game gives it.
+    who, item = V.ParseLoot("Pip bekommt Beute: [Deathbringer].", "%s bekommt Beute: %s.", "Ihr erhaltet Beute: %s.")
+    eq(who, "Pip"); eq(item, "Deathbringer")
+    -- Only for a raid with a locked list that is on now, and only gear on its list.
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local st = Red.Build(g)
+    eq(V.LootTarget(st, "Deathbringer", NOW + 3600), nil)                       -- not locked yet
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = { { w.A, items[4].id, 0, 0 } } }) })
+    st = Red.Build(g)
+    local r, it = V.LootTarget(st, "Deathbringer", NOW + 3600)
+    eq(r.id, ev); eq(it.n, "Deathbringer")
+    eq(V.LootTarget(st, "Head of Onyxia", NOW + 3600), nil)                     -- a quest item
+    eq(V.LootTarget(st, "Hearthstone", NOW + 3600), nil)                        -- not on the list
+    eq(V.LootTarget(st, "Deathbringer", NOW + 14 * 3600), nil)                  -- the raid is long over
+end)
+
 test("one role per raider: limited to the class, and the sign-up and loot filter follow it", function()
     local K = ns.Kit
     eq(K.RoleAllowed("MAGE", "caster"), true); eq(K.RoleAllowed("MAGE", "hunter"), false)   -- no picking Hunter for one elixir

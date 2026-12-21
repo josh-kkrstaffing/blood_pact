@@ -532,6 +532,7 @@ G.IsShiftKeyDown = function() return shiftDown end
 G.IsControlKeyDown = function() return ctrlDown end
 G.ITEM_QUALITY_COLORS = { [4] = { r = 0.64, g = 0.21, b = 0.93 } }
 G.GuildControlGetRankName = function() return nil end
+G.LOOT_ITEM, G.LOOT_ITEM_SELF = "%s receives loot: %s.", "You receive loot: %s."
 G.GetItemSpell = function() return nil end
 G.GetItemInfo = function(id)
     if id == 1001 then return "Test Blade", "|cffa335ee|Hitem:1001|h[Test Blade]|h|r", 4, 60, 55, "Weapon", "Sword", 1, "INVTYPE_WEAPON", 135274 end
@@ -3617,6 +3618,28 @@ run(member, "reserve: locked", function()
     st = member.ns.Reducer.State()
     local a2, b2 = V.Picks(st, st.raids[resRaid], MEMBER)
     check(a2 == a and b2 == b, "and clicking around a locked list changes nothing")
+end)
+run(officer, "reserve: loot read from the game's chat line", function()
+    local V = officer.ns.Reserve
+    local line = "Pip receives loot: |cffa335ee|Hitem:" .. ony[6].g .. "::::::::60:::::|h[" .. ony[6].n .. "]|h|r."
+    fire(officer, "CHAT_MSG_LOOT", line)
+    fire(officer, "CHAT_MSG_LOOT", line)                                       -- the game can show a line twice
+    fire(officer, "CHAT_MSG_LOOT", "Pip receives loot: |cffffffff|Hitem:6948::::::::60:::::|h[Hearthstone]|h|r.")
+    local seen = V.SeenLoot()
+    check(#seen == 1 and seen[1].item == ony[6].id and seen[1].who == MEMBER and seen[1].ev == resRaid,
+        "the raid leader's Blind Tiger picks an item on the raid's list out of the loot chat, once, and ignores the rest")
+    check(select(2, V.RecordSeen("nope")) ~= nil and #V.SeenLoot() == 1, "it waits until the leader says how it was won")
+    assert(V.RecordSeen("need"))
+    local st = officer.ns.Reducer.State()
+    local last = st.loot[#st.loot]
+    check(#V.SeenLoot() == 0 and last.d.li == ony[6].id and last.d.to == MEMBER and last.d.how == "need", "one click records who got it and how")
+    fire(officer, "CHAT_MSG_LOOT", line)
+    assert(V.RecordSeen("skip"))
+    check(#V.SeenLoot() == 0 and #officer.ns.Reducer.State().loot == #st.loot, "Skip drops a line without recording it")
+end)
+run(member, "reserve: loot chat is for the raid leader", function()
+    fire(member, "CHAT_MSG_LOOT", "You receive loot: |cffa335ee|Hitem:1|h[" .. ony[6].n .. "]|h|r.")
+    check(#member.ns.Reserve.SeenLoot() == 0, "a raider's Blind Tiger doesn't queue loot")
 end)
 run(officer, "reserve: record the loot", function()
     local V = officer.ns.Reserve
