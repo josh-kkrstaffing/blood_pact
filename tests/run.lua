@@ -2605,6 +2605,48 @@ test("lock: the list travels in the lock, later picks don't count, no kit costs 
     a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)
 end)
 
+test("full kit under Reserve: flask, food, an elixir, and a weapon buff where the role's list has one", function()
+    local K = ns.Kit
+    local st = Red.Build(newStore())
+    local caster, tank = K.List(st, "caster"), K.List(st, "tank")
+    eq(K.MissingKit({ f = true, fd = true, w = true, e = 2 }, caster), nil)
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 2 }, caster), "weapon buff")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 1 }, tank), nil)              -- the tank list has no weapon buff
+    eq(K.MissingKit({ f = false, fd = true, w = true, e = 0 }, caster), "flask and elixir")
+    eq(K.MissingKit({ f = false, fd = false, w = false, e = 0 }, caster), "flask, food, elixir and weapon buff")
+    eq(K.MissingKit({ f = true, fd = true, w = false, e = 0 }, nil), "elixir")          -- role unknown: flask, food, elixir
+    eq(K.MissingKit(nil, caster), nil)                                                  -- no report, no penalty
+    -- DKP guilds keep the flask-and-food rule; Reserve guilds use the full kit.
+    local c = { f = true, fd = true, w = false, e = 0 }
+    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), nil)
+    st.lootMode = "reserve"
+    st.kit["Player-1-MEM1"] = { role = "caster" }
+    eq(K.MissingFor(st, "Player-1-MEM1", c), "elixir and weapon buff")
+    eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
+end)
+
+test("rank names: the guild's own names replace Officer, Team Captain and the rest", function()
+    local R, keep = ns.RBAC, ns.roster
+    ns.roster = { byGUID = {
+        a = { rankIndex = 0, rank = "The House" }, b = { rankIndex = 1, rank = "Pit Boss" },
+        c = { rankIndex = 2, rank = "Dealer" }, d = { rankIndex = 3, rank = "High Roller" },
+        e = { rankIndex = 4, rank = "Card Shark" } } }
+    eq(R.Label("officer"), "Pit Boss"); eq(R.Label("captain"), "Dealer"); eq(R.Label("gm"), "The House")
+    eq(R.Label("member"), "Card Shark"); eq(R.Label("admin"), "ADMIN")
+    eq(R.Label("initiate"), "Initiate")                                 -- nobody holds it: Blind Tiger's word
+    eq(R.Names("Only Team Captains and above run the reserves."), "Only Dealers and above run the reserves.")
+    eq(R.Names("A Team Captain or above selects you."), "A Dealer or above selects you.")
+    eq(R.Names("Officers always announce."), "Pit Bosses always announce.")
+    eq(R.Names("Only the Guild Master can change the loot system."), "Only The House can change the loot system.")
+    eq(R.Names("Veterans can recruit."), "High Rollers can recruit.")
+    eq(R.Names("Nothing about ranks here."), "Nothing about ranks here.")
+    eq(R.Names(nil), nil)
+    -- A guild that kept the usual names sees no change.
+    ns.roster = { byGUID = { a = { rankIndex = 1, rank = "Officer" } } }
+    eq(R.Names("Officers always announce."), "Officers always announce.")
+    ns.roster = keep
+end)
+
 test("+1 reserve: one per progression night attended, used when a +1 pick is locked", function()
     local g, ev, items, w = reserveWorld()
     insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })

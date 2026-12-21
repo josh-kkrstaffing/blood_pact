@@ -142,6 +142,40 @@ function K.Missing(c)
     return #m > 0 and table.concat(m, " and ") or nil
 end
 
+-- The full kit, for guilds on Reserve: one of every kind of consumable the
+-- raider's role list asks for that a ready check can see. That is a flask,
+-- food, an elixir, and a weapon buff where the list has one (tanks and
+-- hunters have none by default). With no role list known: flask, food, elixir.
+function K.MissingKit(c, list)
+    if not c then return nil end
+    local want, any = {}, false
+    for _, e in ipairs(list or {}) do
+        if not e.off then
+            want[e.slot] = true
+            any = true
+        end
+    end
+    if not any then want = { Flask = true, Food = true, Elixir = true } end
+    local m = {}
+    if want.Flask and not c.f then m[#m + 1] = "flask" end
+    if want.Food and not c.fd then m[#m + 1] = "food" end
+    if want.Elixir and (c.e or 0) < 1 then m[#m + 1] = "elixir" end
+    if want.Weapon and not c.w then m[#m + 1] = "weapon buff" end
+    if #m == 0 then return nil end
+    if #m == 1 then return m[1] end
+    return table.concat(m, ", ", 1, #m - 1) .. " and " .. m[#m]
+end
+
+-- What a raider's ready check is missing under the guild's loot system:
+-- the full kit for Reserve, the flask and food for DKP.
+function K.MissingFor(st, guid, c, raid)
+    if st and st.lootMode == "reserve" then
+        local kit = st.kit and st.kit[guid]
+        return K.MissingKit(c, K.List(st, kit and kit.role, raid))
+    end
+    return K.Missing(c)
+end
+
 -- The raid a player's kit should be ready for: the soonest raid they said yes
 -- or maybe to, or are selected for. -> the raid record or nil.
 function K.NextRaid(st, guid, now)
@@ -161,8 +195,9 @@ function K.CheckRows(st, day, guids, nameOf)
     local rows = {}
     for _, g in ipairs(guids) do
         local c = checks[g]
-        rows[#rows + 1] = { guid = g, name = nameOf(g) or g, check = c, missing = K.Missing(c),
-            rank = (c and K.Missing(c) and 1) or (not c and 2) or 3 }
+        local missing = K.MissingFor(st, g, c)
+        rows[#rows + 1] = { guid = g, name = nameOf(g) or g, check = c, missing = missing,
+            rank = (c and missing and 1) or (not c and 2) or 3 }
     end
     table.sort(rows, function(a, b)
         if a.rank ~= b.rank then return a.rank < b.rank end
@@ -287,7 +322,9 @@ function K.OnReadyCheck()
     if not (IsInGroup and IsInGroup()) then return end
     local c = K.CheckSelf()
     if not c then return end
+    local st = Red.State()
     local missing = K.Missing(c)
+    if st and st.lootMode == "reserve" then missing = K.MissingKit(c, K.List(st, K.MyRole())) end
     if missing then
         ns.Print(("Raid Kit: you're missing your %s. The kit is required: buy from a guildmate or the auction house now."):format(missing))
     end

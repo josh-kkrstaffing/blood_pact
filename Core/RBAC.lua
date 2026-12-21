@@ -20,6 +20,65 @@ R.LABEL = {
 -- Default map from in-game rank index (0 = Guild Master) to role.
 R.DEFAULT_RANKMAP = { [0] = "gm", [1] = "officer", [2] = "captain", [3] = "veteran", [4] = "member", [5] = "initiate" }
 
+-- The guild's own names for its ranks. Roles follow rank position (0 = Guild
+-- Master ... 5), so a guild that calls rank 1 "Pit Boss" sees "Pit Boss"
+-- wherever Blind Tiger would say "Officer". Names come from the roster, or
+-- from the game's rank list for a rank nobody holds yet.
+local rankNames, rankNamesFor = nil, nil
+local ROLE_AT = { "gm", "officer", "captain", "veteran", "member", "initiate" }
+
+function R.RankNames()
+    local roster = ns.roster
+    if rankNames and rankNamesFor == roster then return rankNames end
+    local names = {}
+    for _, m in pairs(roster and roster.byGUID or {}) do
+        local role = m.rankIndex and R.DEFAULT_RANKMAP[m.rankIndex]
+        if role and type(m.rank) == "string" and m.rank ~= "" then names[role] = m.rank end
+    end
+    if GuildControlGetRankName then
+        for i, role in ipairs(ROLE_AT) do
+            if not names[role] then
+                local ok, name = pcall(GuildControlGetRankName, i)
+                if ok and type(name) == "string" and name ~= "" then names[role] = name end
+            end
+        end
+    end
+    rankNames, rankNamesFor = names, roster
+    return names
+end
+
+-- What to call a role: the guild's rank name, else Blind Tiger's own word.
+function R.Label(role)
+    if not role then return nil end
+    if role == "admin" then return R.LABEL.admin end
+    return R.RankNames()[role] or R.LABEL[role]
+end
+
+local function plural(name)
+    if name:find("[sxz]$") or name:find("[cs]h$") then return name .. "es" end
+    return name .. "s"
+end
+
+-- Put the guild's rank names into a line of Blind Tiger's text.
+local SWAPS = { { "gm", "Guild Master" }, { "officer", "Officer" }, { "captain", "Team Captain" }, { "veteran", "Veteran" } }
+function R.Names(text)
+    if type(text) ~= "string" or text == "" then return text end
+    local names = R.RankNames()
+    for _, swap in ipairs(SWAPS) do
+        local name, word = names[swap[1]], swap[2]
+        if name and name ~= word and text:find(word, 1, true) then
+            local safe = name:gsub("%%", "%%%%")
+            local many = plural(name):gsub("%%", "%%%%")
+            if name:find("^The ") then
+                -- "the Guild Master" -> "The House", not "the The House"
+                text = text:gsub("[Tt]he " .. word .. "s", many):gsub("[Tt]he " .. word, safe):gsub("[Aa]n? " .. word, safe)
+            end
+            text = text:gsub(word .. "s", many):gsub(word, safe)
+        end
+    end
+    return text
+end
+
 -- Lowest role allowed to perform each action.
 R.ACTIONS = {
     devtools    = "admin",

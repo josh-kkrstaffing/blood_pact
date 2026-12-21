@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.17.0
+
+- Blind Tiger now uses your guild's own rank names. Where it said Guild Master, Officer, Team Captain or Veteran, it shows the name your guild gave that rank position (a guild that calls rank 2 "Pit Boss" sees "Pit Boss"). This covers your role in the title bar, `/tiger status`, the text on every tab and the messages at the bottom of the window. Hover tooltips still use Blind Tiger's words. What each rank may do has not changed: it still follows rank position
+- Reserve guilds: the kit penalty now checks the full kit, not just flask and food. At the ready check a raider needs a flask, food, at least one elixir, and a weapon buff if their role's kit list has one (tanks and hunters have none by default). The Raid Kit ready-check list and the ready-check message use the same rule. DKP guilds keep the flask-and-food rule
+
 ## 2.16.1
 
 - Reserves: every guild rank could already open the Reserves tab, but it only appeared once a player's own Blind Tiger had confirmed the guild's switch to Reserve. A player who received that switch second-hand now gets the tab straight away, with a note that it is waiting to be confirmed by an Officer or the Guild Master being online, and `/tiger sync` to ask for it. Reserving is still only for raiders selected for the raid

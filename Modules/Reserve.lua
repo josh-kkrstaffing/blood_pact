@@ -7,7 +7,8 @@
 --   * before the raid goes in, the raid leader locks the list. The lock
 --     carries the whole list, so every raider holds the same copy inside the
 --     raid, where addons can't talk to each other;
---   * a raider without a flask or food at the ready check loses their second pick;
+--   * a raider without the full kit at the ready check loses their second pick
+--     (or pays with a +1 reserve if they hold one);
 --   * rolls are called by the raid leader, out loud. Blind Tiger doesn't read
 --     rolls or hand out loot: the raid leader does, then records who got what.
 -- The loot list is facts from a public guide (Modules/RaidLoot.lua).
@@ -443,7 +444,8 @@ function V.Lock(ev)
     if st.locks[ev] then return nil, "The reserves are already locked." end
     local checks = st.kitChecks[ns.Time.RaidDay(ns.Now())] or {}
     local rows = V.Snapshot(st, r, function(guid)
-        return checks[guid] ~= nil and ns.Kit ~= nil and ns.Kit.Missing(checks[guid]) ~= nil
+        -- The full kit: flask, food, an elixir, and a weapon buff where their role's list has one.
+        return checks[guid] ~= nil and ns.Kit ~= nil and ns.Kit.MissingFor(st, guid, checks[guid], r.raid) ~= nil
     end)
     if #rows == 0 then return nil, "Nobody is selected for this raid yet (Raids tab)." end
     return Log.New("RESERVE_LOCK", { ev = ev, on = true, p = rows })
