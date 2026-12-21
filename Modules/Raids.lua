@@ -352,17 +352,38 @@ ns.UI.AddTab("raids", "Raids", "view", function(p)
     p.mine:SetPoint("TOPLEFT", 330, -68)
     p.mine:SetWidth(360)
     p.mine:SetWordWrap(false)
-    local btns = {
-        { "Tank", "yes", "tank" }, { "Healer", "yes", "healer" }, { "DPS", "yes", "dps" },
-        { "Maybe", "maybe" }, { "Can't", "no" },
-    }
+    -- One role per raider: picked here or on Raid Kit, from the roles their
+    -- class can play. The sign-up, kit list, kit check and Reserves filter follow it.
+    local function myRole() return ns.Kit and ns.Kit.MyRole() or nil end
+    p.roleBtn = W.Button(p, "", 150, 22, function()
+        if not ns.Kit then return end
+        local role = ns.Kit.NextRole()
+        -- Already signed up: the answer keeps, the role moves with you.
+        local st = Red.State()
+        local r = st and selected and st.raids[selected]
+        local mine = r and r.signups[ns.MyGUID()]
+        if mine and mine.st ~= "no" and mine.role ~= ns.Kit.RAID_ROLE[role] then
+            R.SignUp(selected, mine.st, ns.Kit.RAID_ROLE[role])
+        end
+        ns.UI.Refresh()
+    end)
+    p.roleBtn:SetPoint("TOPLEFT", 330, -84)
+    p.roleBtn:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Your role")
+        GameTooltip:AddLine("Click to change it, from the roles your class can play. Your sign-up, your Raid Kit list, the kit check and the Reserves loot filter all follow it.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    p.roleBtn:HookScript("OnLeave", GameTooltip_Hide)
+    local btns = { { "Sign up", "yes" }, { "Maybe", "maybe" }, { "Can't", "no" } }
     p.signButtons = {}
     for i, b in ipairs(btns) do
         local btn = W.Button(p, b[1], 62, 22, function()
             if not selected then return end
-            if b[3] then charStore().role = b[3] end
-            local role = b[3] or charStore().role
-            local ok = ns.UI.Try(b[2] == "yes" and ("Signed up as " .. R.ROLE_LABEL[role] .. ". A Team Captain or above selects who gets a spot.")
+            local kitRole = myRole()
+            local role = (kitRole and ns.Kit.RAID_ROLE[kitRole]) or charStore().role or "dps"
+            charStore().role = role
+            local ok = ns.UI.Try(b[2] == "yes" and ("Signed up as " .. (kitRole and ns.Kit.ROLE_LABEL[kitRole] or R.ROLE_LABEL[role]) .. ". A Team Captain or above selects who gets a spot.")
                 or ("Answered: " .. R.STATUS_LABEL[b[2]] .. "."), R.SignUp, selected, b[2], role)
             local r = ok and Red.State().raids[selected]
             if r and ns.Calendar then ns.Calendar.Respond(r, b[2]) end
@@ -370,12 +391,14 @@ ns.UI.AddTab("raids", "Raids", "view", function(p)
             if ok and b[2] ~= "no" and ns.BiS then ns.BiS.Publish(true) end
             if ok and b[2] ~= "no" and ns.Kit then ns.Kit.Publish(true) end
         end)
-        btn:SetPoint("TOPLEFT", 330 + (i - 1) * 64, -84)
+        btn:SetPoint("TOPLEFT", 486 + (i - 1) * 64, -84)
         p.signButtons[i] = btn
     end
     p.people = W.List(p, 360, 92, 16, function(row, s)
         p.people.Col(row, 1, 4, 100):SetText(U.Safe(s.name or "?", 40))
-        local role = s.role and s.st ~= "no" and (" " .. R.ROLE_LABEL[s.role]) or ""
+        -- Their one role, as they set it; the sign-up's Tank, Healer or DPS until it is known.
+        local kitRole = ns.Kit and s.kit and s.kit.role and ns.Kit.ROLE_SHORT[s.kit.role]
+        local role = s.role and s.st ~= "no" and (" " .. (kitRole or R.ROLE_LABEL[s.role])) or ""
         p.people.Col(row, 2, 106, 98):SetText(s.picked and ("|cff40ff40Selected|r" .. role) or (R.STATUS_LABEL[s.st] .. role))
         local g = s.gear
         local color = not g and "808080" or (g.pre >= 75 and "40ff40" or (g.pre >= 40 and "ffd100" or "ff6040"))
@@ -537,6 +560,8 @@ end, function(p)
         or "Progression (boss kills pay progression DKP)")
     local open = found ~= nil and found.at >= ns.Now() - 6 * 3600
     for _, b in ipairs(p.signButtons) do b:SetEnabled(open) end
+    p.roleBtn:SetText(ns.Kit and ("Role: " .. ns.Kit.ROLE_LABEL[ns.Kit.MyRole()] .. "  >") or "Role")
+    p.roleBtn:SetEnabled(open and ns.Kit ~= nil and #ns.Kit.RolesFor(select(2, UnitClass("player"))) > 1)
     if not found then
         p.title:SetText("No raids scheduled yet.")
         p.info:SetText(RBAC.ICan("schedule") and "Schedule one below." or "A Team Captain or Officer schedules raids.")
@@ -576,7 +601,7 @@ end, function(p)
     if not open then
         p.mine:SetText("This raid is over.")
     elseif not mine then
-        p.mine:SetText("You haven't answered yet. Pick one:")
+        p.mine:SetText("You haven't answered yet. Check your role, then pick one:")
     elseif R.IsPicked(found, ns.MyGUID()) then
         p.mine:SetText("|cff40ff40You're selected" .. (mine.role and (" as " .. R.ROLE_LABEL[mine.role]) or "") .. ".|r Click another to change it.")
     elseif mine.st == "yes" then

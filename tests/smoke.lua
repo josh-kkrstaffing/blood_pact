@@ -2192,6 +2192,7 @@ run(member, "the plan runs on my own addon", function()
     local rows = C.Rows(st.calls.Onyxia)
     check(#rows == 5 and C.When(rows[1]) == "0:05" and C.When(rows[3]) == "At 65%" and C.Speech(rows[4]) == "Move to green"
         and C.Speech(rows[5]) == "Tanks. Bob taunts", "the plan reaches the member in fight order")
+    member.class = "DRUID"      -- a class that can play caster (a role must fit the class)
     member.ns.Kit.SetRole("caster")
     SPOKEN[member.guid] = {}
     GROUPS[member.guid] = { gm.guid }
@@ -3255,7 +3256,8 @@ run(officer, "the ready check and the charge", function()
     local c = st.kitChecks[day] and st.kitChecks[day][MEMBER]
     check(c and c.f == true and c.fd == false and c.w == false and c.e == 1, "a ready check reports the player's own flask, food, weapon buff and elixirs")
     local rows = K.CheckRows(st, day, { officer.guid, MEMBER }, officer.ns.NameForGUID)
-    check(rows[1].guid == MEMBER and rows[1].missing == "food" and rows[2].check == nil, "missing food sorts first; no report is shown as such")
+    check(rows[1].guid == MEMBER and rows[1].missing == "elixirs (1 of 3 up) and weapon buff" and rows[2].check == nil,
+        "anything missing from the role's kit list sorts first (food came off the list, so it isn't asked for); no report is shown as such")
     local before = officer.ns.Reducer.Balance(MEMBER)
     assert(K.Charge(MEMBER))
     K.Charge(MEMBER)
@@ -3568,17 +3570,19 @@ run(member, "reserve: two picks", function()
     check(clickText(member, "Hide what I'm wearing"), "the card compares with what you are wearing, and that can be switched off")
     clock = clock + 1
     check(clickText(member, "Compare with mine"), "and back on")
-    check(clickText(member, "All roles  >"), "the loot list has a role filter")
-    local tankButton = false
-    for _, w in ipairs(member.widgets) do if w._.text == "Tank" and w:IsVisible() then tankButton = true end end
-    check(tankButton, "one click filters to Tank")
-    for _, label in ipairs({ "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }) do
+    clock = clock + 1
+    local mineLabel = V.ROLE_LABEL[member.ns.Kit.LOOT_ROLE[member.ns.Kit.MyRole()]]
+    local order = { "Tank", "Melee DPS", "Ranged DPS", "Caster", "Healer" }
+    local at
+    for i, label in ipairs(order) do if label == mineLabel then at = i end end
+    check(at ~= nil and clickText(member, mineLabel), "the loot list opens filtered to the raider's own role (" .. tostring(mineLabel) .. ")")
+    for i = (at or 0) + 1, #order do
         clock = clock + 1
-        check(clickText(member, label), "the role button steps on from " .. label)
+        check(clickText(member, order[i]), "the role button steps on to " .. order[i])
     end
     local back = false
     for _, w in ipairs(member.widgets) do if w._.text == "All roles  >" and w:IsVisible() then back = true end end
-    check(back, "and comes back round to all roles")
+    check(back, "and comes round to all roles")
     check(type(ony[4].g) == "number" and ony[4].g > 0, "every item carries the game's item number for its icon, stats and preview")
 end)
 advance(5)

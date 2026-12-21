@@ -509,7 +509,7 @@ end
 -- Reserves tab (shown while the guild's loot system is Reserve)
 ---------------------------------------------------------------------------
 local W = ns.W
-local selected, boss, filter, role = nil, nil, "", nil
+local selected, boss, filter, role, roleChosen = nil, nil, "", nil, false
 
 local function nameOf(guid)
     local st = Red.State()
@@ -780,6 +780,7 @@ ns.UI.AddTab("reserve", "Reserves", "view", function(p)
         local at = 0
         for i, r in ipairs(V.ROLES) do if r == role then at = i end end
         role = V.ROLES[at + 1]
+        roleChosen = true
         ns.UI.Refresh()
     end)
     p.roleBtn:SetPoint("TOPLEFT", 134, -58)
@@ -1029,6 +1030,8 @@ end, function(p)
     local names = V.Bosses(r.raid)
     if boss and boss > #names then boss = nil end
     p.bossBtn:SetText(boss and U.Safe(names[boss], 18) or "All bosses  >")
+    -- The list opens on your own role; the button still steps through the rest.
+    if not roleChosen and ns.Kit then role = ns.Kit.LOOT_ROLE[ns.Kit.MyRole()] end
     p.roleBtn:SetText(role and V.ROLE_LABEL[role] or "All roles  >")
     local counts, hard, rows = V.Counts(st, r), st.hard[r.id] or {}, {}
     for _, it in ipairs(V.Items(r.raid, boss, filter)) do

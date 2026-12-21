@@ -1004,7 +1004,7 @@ test("kit: buffs, what is missing, the next raid and the ready-check rows", func
         ["2026-08-01"] = { x = { f = true, fd = true, w = true, e = 0 } } } }
     eq(K.NextRaid(st, "me", 70000), st.raids.b); eq(K.NextRaid(st, "you", 70000), nil)
     local rows = K.CheckRows(st, "2026-12-09", { "x", "y", "z" }, function(g) return g:upper() end)
-    eq(rows[1].guid, "y"); eq(rows[1].missing, "flask"); eq(rows[2].guid, "z"); eq(rows[2].check, nil); eq(rows[3].guid, "x")
+    eq(rows[1].guid, "y"); eq(rows[1].missing, "flask and elixir"); eq(rows[2].guid, "z"); eq(rows[2].check, nil); eq(rows[3].guid, "x")
     local days = K.Days(st, "2026-12-10")
     eq(#days, 1); eq(days[1], "2026-12-09")                 -- older than 90 days is not shown
     assert(K.ScoreText({ have = 6, need = 6 }):find("kit 6/6", 1, true)); assert(K.ScoreText(nil):find("no kit yet", 1, true))
@@ -2631,13 +2631,27 @@ test("full kit under Reserve: flask, food, an elixir, and a weapon buff where th
     eq(K.ElixirsUp({}, { "Elixir of the Phalanx" }, spell), 0)
     eq(K.MissingKit({ f = true, fd = true, w = false, e = 0 }, nil), "elixir")          -- role unknown: flask, food, elixir
     eq(K.MissingKit(nil, caster), nil)                                                  -- no report, no penalty
-    -- DKP guilds keep the flask-and-food rule; Reserve guilds use the full kit.
     local c = { f = true, fd = true, w = false, e = 0 }
-    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), nil)
+    -- One rule for both loot systems.
+    eq(K.MissingFor({ lootMode = "dkp", kit = {} }, "Player-1-MEM1", c), "elixir")
     st.lootMode = "reserve"
     st.kit["Player-1-MEM1"] = { role = "caster" }
     eq(K.MissingFor(st, "Player-1-MEM1", c), "elixirs (0 of 3 up) and weapon buff")
     eq(K.MissingFor(st, "Player-1-MEM2", c), "elixir")
+end)
+
+test("one role per raider: limited to the class, and the sign-up and loot filter follow it", function()
+    local K = ns.Kit
+    eq(K.RoleAllowed("MAGE", "caster"), true); eq(K.RoleAllowed("MAGE", "hunter"), false)   -- no picking Hunter for one elixir
+    eq(K.RoleAllowed("ROGUE", "agi"), true); eq(K.RoleAllowed("ROGUE", "tank"), false)
+    eq(K.RoleAllowed("DRUID", "tank"), true); eq(K.RoleAllowed("PALADIN", "caster"), false)
+    eq(K.RoleAllowed(nil, "caster"), true)                                                  -- unknown class: any
+    for class, roles in pairs(K.CLASS_ROLES) do
+        eq(K.RoleAllowed(class, K.CLASS_ROLE[class]), true, class)                          -- the default is always allowed
+        for _, r in ipairs(roles) do eq(K.DEFAULT[r] ~= nil, true); eq(K.RAID_ROLE[r] ~= nil, true); eq(V.ROLE_LABEL[K.LOOT_ROLE[r]] ~= nil, true) end
+    end
+    eq(K.RAID_ROLE.str, "dps"); eq(K.RAID_ROLE.tank, "tank"); eq(K.RAID_ROLE.healer, "healer")
+    eq(K.LOOT_ROLE.str, "mdps"); eq(K.LOOT_ROLE.agi, "mdps"); eq(K.LOOT_ROLE.hunter, "rdps"); eq(K.LOOT_ROLE.caster, "caster")
 end)
 
 test("rank names: the guild's own names replace Officer, Team Captain and the rest", function()
