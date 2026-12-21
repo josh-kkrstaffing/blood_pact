@@ -484,6 +484,24 @@ local function pickText(st, r, guid)
     return "1. " .. one(a) .. "    2. " .. (x and "|cffff6040lost: no full kit|r" or one(b)), a, b, x
 end
 
+-- What the item in a gear slot is compared with: the slots it can go in.
+local SLOTS = {
+    INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_BODY = { 4 },
+    INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 }, INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 },
+    INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 }, INVTYPE_FINGER = { 11, 12 },
+    INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16, 17 },
+    INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 },
+    INVTYPE_HOLDABLE = { 17 }, INVTYPE_SHIELD = { 17 }, INVTYPE_RANGED = { 18 },
+    INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 },
+}
+
+-- The gear slots a loot-list item goes in, from the game. -> { slot, ... } or nil
+function V.SlotsFor(it)
+    if not GetItemInfoInstant then return nil end
+    local ok, _, _, _, loc = pcall(GetItemInfoInstant, it.g)
+    return ok and loc and SLOTS[loc] or nil
+end
+
 ---------------------------------------------------------------------------
 -- The item card: a pop-out beside the window with the item's icon, the
 -- game's own tooltip (every stat), your character wearing it, and the
@@ -527,7 +545,9 @@ function V.CardRefresh()
     end
     local me = ns.MyGUID()
     local a, b = V.Picks(st, r, me)
-    local mine = myCount(a, b, it.id)
+    local c = V.BonusPick(st, r, me)
+    local mine = myCount(a, b, it.id) + (c == it.id and 1 or 0)
+    local _, _, _, free = V.Bonus(st, me, ns.Now())
     local can, why = V.CanReserve(st, r, me, ns.Now())
     local hard = (st.hard[r.id] and st.hard[r.id][it.id]) or false
     local used = (a ~= 0 and 1 or 0) + (b ~= 0 and 1 or 0)
@@ -535,6 +555,29 @@ function V.CardRefresh()
     -- The double needs both picks: free, or the one already on this item.
     card.double:SetEnabled((can and not hard and mine < 2 and used == mine) or false)
     card.unreserve:SetEnabled((can and mine > 0) or false)
+    card.bonus:SetEnabled((can and not hard and c == 0 and free > 0) or false)
+    -- Compare: what you are wearing in that slot, in the game's own tooltips.
+    local showCompare = ns.db.reserveCompare ~= false
+    card.compare:SetText(showCompare and "Hide what I'm wearing" or "Compare with mine")
+    local slots = showCompare and V.SlotsFor(it) or nil
+    local worn = 0
+    for i, tip in ipairs(card.worn) do
+        local slot = slots and slots[i]
+        local link = slot and GetInventoryItemLink and GetInventoryItemLink("player", slot)
+        if link and tip.SetInventoryItem then
+            worn = worn + 1
+            tip:SetOwner(card, "ANCHOR_NONE")
+            tip:ClearAllPoints()
+            tip:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 10 + (worn - 1) * 280, -22)
+            pcall(tip.SetInventoryItem, tip, "player", slot)
+            tip:Show()
+        else
+            tip:Hide()
+        end
+    end
+    card.wornHead:SetShown(showCompare)
+    card.wornHead:SetText(worn > 0 and "What you are wearing in that slot:"
+        or (slots and "You have nothing in that slot." or "Nothing to compare: this isn't something you wear."))
     local who = {}
     for _, row in ipairs(V.Board(st, r)) do
         if row.item == it.id and row.guid then
@@ -550,7 +593,13 @@ function V.CardRefresh()
         line = "Nobody has reserved it yet."
     end
     if mine > 0 then line = "|cff40ff40You reserved this" .. (mine > 1 and " twice (two rolls)" or "") .. ".|r  " .. line end
-    if can then line = line .. ("\nYou have used %d of your 2 reserves. A double reserve counts as both."):format(used) end
+    if can then
+        line = line .. ("\nYou have used %d of your 2 reserves. A double reserve counts as both."):format(used)
+        local earned, spent, held = V.Bonus(st, me, ns.Now())
+        if earned > 0 or c ~= 0 then
+            line = line .. ("  +1 reserves: %d to use (%d earned on progression nights, %d used, %d placed)."):format(free, earned, spent, held)
+        end
+    end
     if not can and why then line = line .. "\n|cffffd100" .. why .. "|r" end
     card.status:SetText(line)
 end
@@ -593,14 +642,41 @@ function V.ShowCard(item)
         card.status = W.Text(card, "", "GameFontHighlightSmall")
         card.status:SetPoint("BOTTOMLEFT", 12, 42)
         card.status:SetWidth(536)
-        card.double = W.Button(card, "Reserve x2", 110, 24, function()
+        card.bonus = W.Button(card, "Reserve +1", 100, 24, function()
+            local it = V.Item(cardItem)
+            if it and selected then
+                ns.UI.Try("+1 pick placed on " .. U.Safe(it.n, 60) .. ". It is used up when the list is locked.", V.PickBonus, selected, it.id)
+                ns.UI.Refresh()
+            end
+        end)
+        card.bonus:SetPoint("BOTTOMLEFT", 220, 10)
+        card.bonus:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine("+1 reserve")
+            GameTooltip:AddLine("An extra pick on this raid, on top of your two. You earn one +1 for each progression night you attend, and it is used up when the raid leader locks the list. One per raid.", 0.8, 0.8, 0.8, true)
+            GameTooltip:Show()
+        end)
+        card.bonus:HookScript("OnLeave", GameTooltip_Hide)
+        card.compare = W.Button(card, "Compare with mine", 136, 24, function()
+            ns.db.reserveCompare = ns.db.reserveCompare == false
+            V.CardRefresh()
+        end)
+        card.compare:SetPoint("BOTTOMLEFT", 412, 10)
+        card.wornHead = W.Text(card, "", "GameFontNormalSmall")
+        card.wornHead:SetPoint("TOPLEFT", card, "BOTTOMLEFT", 12, -4)
+        card.worn = {}
+        for i = 1, 2 do
+            local okWorn, tip = pcall(CreateFrame, "GameTooltip", "BlindTigerItemCardWorn" .. i, card, "GameTooltipTemplate")
+            if okWorn and tip then card.worn[i] = tip end
+        end
+        card.double = W.Button(card, "Reserve x2", 100, 24, function()
             local it = V.Item(cardItem)
             if it and selected then
                 ns.UI.Try("Both picks are on " .. U.Safe(it.n, 60) .. ": two rolls.", V.PickDouble, selected, it.id)
                 ns.UI.Refresh()
             end
         end)
-        card.double:SetPoint("BOTTOMLEFT", 128, 10)
+        card.double:SetPoint("BOTTOMLEFT", 116, 10)
         card.double:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine("Double reserve")
@@ -608,16 +684,16 @@ function V.ShowCard(item)
             GameTooltip:Show()
         end)
         card.double:HookScript("OnLeave", GameTooltip_Hide)
-        card.reserve = W.Button(card, "Reserve", 110, 24, function()
+        card.reserve = W.Button(card, "Reserve", 100, 24, function()
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Reserved " .. U.Safe(it.n, 60) .. ".", V.Pick, selected, it.id); ns.UI.Refresh() end
         end, "accent")
         card.reserve:SetPoint("BOTTOMLEFT", 12, 10)
-        card.unreserve = W.Button(card, "Unreserve", 110, 24, function()
+        card.unreserve = W.Button(card, "Unreserve", 84, 24, function()
             local it = V.Item(cardItem)
             if it and selected then ns.UI.Try("Unreserved " .. U.Safe(it.n, 60) .. ".", V.Unpick, selected, it.id); ns.UI.Refresh() end
         end)
-        card.unreserve:SetPoint("BOTTOMLEFT", 244, 10)
+        card.unreserve:SetPoint("BOTTOMLEFT", 324, 10)
     end
     cardItem = item
     card:Show()
@@ -886,7 +962,15 @@ end, function(p)
     local okToPick, why = V.CanReserve(st, r, me, ns.Now())
     local text, a, b = pickText(st, r, me)
     if ns.Raids.IsPicked(r, me) or (lock and lock.p[me]) then
-        p.mine:SetText("Your picks:  " .. text)
+        local bonusPick = V.BonusPick(st, r, me)
+        local _, _, _, free = V.Bonus(st, me, ns.Now())
+        local extra = ""
+        if bonusPick ~= 0 then
+            extra = "    +1. " .. U.Safe(V.ItemName(bonusPick) or "?", 60)
+        elseif free > 0 then
+            extra = ("    |cffffd100+1 reserves to use: %d|r"):format(free)
+        end
+        p.mine:SetText("Your picks:  " .. text .. extra)
     else
         p.mine:SetText(why or "")
     end

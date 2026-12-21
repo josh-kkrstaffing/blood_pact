@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.16.0
+
+- Fixed: the Reserves role filter did nothing, because WoW Forever doesn't report item stats to addons. Every item on the three raid loot lists now carries its own role tags (Tank, Melee DPS, Ranged DPS, Caster, Healer), worked out ahead of time from the main stats ConquestCapped's raid loot pages list for each drop (updated Dec 16 and 20). Caster means Balance Druid, Mage, Warlock, Shadow Priest and Elemental Shaman, so a Strength piece with spell damage is Melee DPS and a plate piece with healing is Healer
+- 53 of the 388 items show under every role: tier tokens, shards, quest items and recipes, plus 11 pieces from Sonya Darkhallow and Umbrinoth that have no published stats yet. Hovering a row shows who the item is for
+- New: +1 reserves for progression nights. A raider earns one +1 for each progression night they attend while the guild is on Reserve, however many bosses die. A +1 is an extra pick on a later raid, on top of the usual two, placed with the Reserve +1 button on the item card. One per raid. It is used up when the raid leader locks the list and comes back if you unreserve it first. The kit penalty does not touch it
+- The Reserves tab shows your +1 picks and how many you have to use. Raid & Loot has a "+1 reserve balances" view listing every raider's earned, used, placed and remaining +1s
+- New: the item card compares with what you are wearing. Below the card, the game's own tooltip for the item in that slot (both rings, trinkets or weapons where there are two). The Compare button hides it
+
 ## 2.15.0
 
 - Fixed: guild records could stop reaching members who were offline when they were written, such as a new raid or the switch to Reserve. A record that failed its checks still used up its author's next record number, and sync only counted that author's history up to the gap. Failed records no longer use a number, and each player's Blind Tiger closes its own existing gaps shortly after login or on `/tiger sync`

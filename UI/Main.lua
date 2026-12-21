@@ -395,7 +395,7 @@ UI.Need("standings", function() return 130 end)
 -- Raid tab (Officer and above): awards and loot
 ---------------------------------------------------------------------------
 local selectedTier = "major"
-local raidView, lootFilter = "work", ""
+local raidView, lootFilter, bonusView = "work", "", false
 
 -- Everyone can open this tab for the loot history; only Officers and above
 -- see the award and charge controls (and the actions check the role again).
@@ -427,6 +427,26 @@ UI.AddTab("raid", "Raid & Loot", "view", function(p)
     p.histEmpty = W.Text(h, "", "GameFontHighlightSmall")
     p.histEmpty:SetPoint("TOPLEFT", 4, -36)
     p.histEmpty:SetWidth(600)
+    -- Reserve guilds: who holds a +1 reserve from progression nights, for all to see.
+    p.bonusBtn = W.Button(h, "+1 reserve balances", 170, 22, function() bonusView = not bonusView; UI.Refresh() end)
+    p.bonusBtn:SetPoint("TOPRIGHT", 0, 0)
+    p.bonusList = W.List(h, 690, 280, 20, function(row, e)
+        if e.header then
+            p.bonusList.Col(row, 1, 4, 200):SetText("|cffffd100Raider|r")
+            p.bonusList.Col(row, 2, 210, 110, "RIGHT"):SetText("|cffffd100Earned|r")
+            p.bonusList.Col(row, 3, 330, 110, "RIGHT"):SetText("|cffffd100Used|r")
+            p.bonusList.Col(row, 4, 450, 110, "RIGHT"):SetText("|cffffd100Placed|r")
+            p.bonusList.Col(row, 5, 570, 110, "RIGHT"):SetText("|cffffd100To use|r")
+            return
+        end
+        p.bonusList.Col(row, 1, 4, 200):SetText(U.Safe(ns.Loot.NameOf(e.guid) or "?", 40))
+        p.bonusList.Col(row, 2, 210, 110, "RIGHT"):SetText(e.earned)
+        p.bonusList.Col(row, 3, 330, 110, "RIGHT"):SetText(e.used)
+        p.bonusList.Col(row, 4, 450, 110, "RIGHT"):SetText(e.held)
+        p.bonusList.Col(row, 5, 570, 110, "RIGHT"):SetText(e.free)
+    end)
+    p.bonusList:Stretch(0, -28, 0, 0)
+    p.bonusList.key = "guid"
 
     -- Award and charge (Officers and above).
     local a = CreateFrame("Frame", nil, p)
@@ -551,6 +571,21 @@ end, function(p)
     p.work:SetShown(not history)
     p.hist:SetShown(history)
     if history then
+        p.bonusBtn:SetShown(reserve and true or false)
+        local bonus = reserve and bonusView
+        p.bonusBtn:SetText(bonus and "Back to loot history" or "+1 reserve balances")
+        p.bonusList.scroll:SetShown(bonus and true or false)
+        p.history.scroll:SetShown(not bonus)
+        p.histSearch:SetShown(not bonus)
+        if bonus then
+            local rows = ns.Reserve.Balances(st, ns.Now())
+            p.histCount:SetText("One +1 for each progression night attended. Used when a +1 pick is locked in.")
+            p.histEmpty:SetShown(#rows == 0)
+            p.histEmpty:SetText("Nobody has earned a +1 reserve yet. Tick Progression night when you schedule the raid, and take attendance that night.")
+            table.insert(rows, 1, { guid = "header", header = true })
+            p.bonusList:SetItems(#rows > 1 and rows or {})
+            return
+        end
         local all = ns.Loot.Entries(st)
         local rows = ns.Loot.Nights(all, lootFilter, ns.Loot.NameOf, ns.Loot.ItemName)
         local shown = 0

@@ -2604,6 +2604,60 @@ test("lock: the list travels in the lock, later picks don't count, no kit costs 
     a, b = V.Picks(st, st.raids[ev], w.A); eq(a, x); eq(b, y)
 end)
 
+test("+1 reserve: one per progression night attended, used when a +1 pick is locked", function()
+    local g, ev, items, w = reserveWorld()
+    insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
+    local x, y, z = items[4].id, items[5].id, items[6].id
+    -- A progression night tonight, and a farm night. A, B and C attend; kills don't add more.
+    local prog = author(g, w.CAPT, "RAID", { title = "Prog", raid = "Barrow Deeps", at = NOW, size = 10, prog = true })
+    insertAll(g, { prog })
+    local day = ns.Time.RaidDay(NOW)
+    insertAll(g, { author(g, w.CAPT, "ATTEND", { who = { w.A, w.B }, day = day, idem = "boss1:" .. day }),
+        author(g, w.CAPT, "ATTEND", { who = { w.A, w.B, w.C }, day = day, idem = "boss2:" .. day }) })
+    local st = Red.Build(g)
+    local earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 0); eq(held, 0); eq(free, 1)              -- one for the night, not one per boss
+    eq((V.Bonus(st, w.C, NOW)), 1)
+    eq((V.Bonus(st, w.GM, NOW)), 0)                                     -- wasn't there
+    -- A places the +1 on the Onyxia raid, on top of two picks. B has none placed.
+    insertAll(g, { author(g, w.A, "RESERVE", { ev = ev, a = x, b = y, c = z }),
+        author(g, w.B, "RESERVE", { ev = ev, a = x, b = 0 }) })
+    st = Red.Build(g)
+    local r = st.raids[ev]
+    eq(V.BonusPick(st, r, w.A), z); eq(V.BonusPick(st, r, w.B), 0)
+    earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(held, 1); eq(free, 0)                                            -- placed, so not free for another raid
+    local rows = V.Board(st, r)
+    eq(#rows, 4); eq(rows[4].item, z); eq(rows[4].guid, w.A)
+    -- Someone with no +1 earned can't claim one: C is selected but GM never attended.
+    insertAll(g, { author(g, w.CAPT, "RAID_PICK", { ev = ev, who = w.GM, on = true }) })
+    insertAll(g, { author(g, w.GM, "SIGNUP", { ev = ev, st = "yes", role = "dps" }),
+        author(g, w.GM, "RESERVE", { ev = ev, a = 0, b = 0, c = z }) })
+    st = Red.Build(g)
+    eq(V.BonusPick(st, st.raids[ev], w.GM), 0)
+    -- The lock carries the +1 pick and uses it up. The kit penalty leaves it alone.
+    local snap = V.Snapshot(st, st.raids[ev], function(guid) return guid == w.A end)
+    local mine
+    for _, row in ipairs(snap) do if row[1] == w.A then mine = row end end
+    eq(mine[2], x); eq(mine[3], 0); eq(mine[4], 1); eq(mine[5], z)
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = true, p = snap }) })
+    st = Red.Build(g)
+    earned, used, held, free = V.Bonus(st, w.A, NOW)
+    eq(earned, 1); eq(used, 1); eq(held, 0); eq(free, 0)
+    eq(V.BonusPick(st, st.raids[ev], w.A), z)
+    local bal = V.Balances(st, NOW)
+    eq(#bal, 3); eq(bal[1].free, 1)                                     -- B and C still hold theirs
+    -- Unlocking gives it back as a placed pick; attendance on a DKP night earns nothing.
+    insertAll(g, { author(g, w.CAPT, "RESERVE_LOCK", { ev = ev, on = false }) })
+    st = Red.Build(g)
+    earned, used, held = V.Bonus(st, w.A, NOW)
+    eq(used, 0); eq(held, 1)
+    local g2 = newStore()
+    insertAll(g2, { author(g2, w.CAPT, "RAID", { title = "Prog", raid = "Barrow Deeps", at = NOW, size = 10, prog = true }),
+        author(g2, w.CAPT, "ATTEND", { who = { w.A, w.B }, day = day, idem = "boss1:" .. day }) })
+    eq((V.Bonus(Red.Build(g2), w.A, NOW)), 0)
+end)
+
 test("loot records: a winner is out for the second copy but keeps their other pick; undo; history", function()
     local g, ev, items, w = reserveWorld()
     insertAll(g, { author(g, w.GM, "LOOT_MODE", { mode = "reserve" }) })
