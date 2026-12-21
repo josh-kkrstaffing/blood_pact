@@ -3659,6 +3659,47 @@ end)
 advance(5)
 
 ---------------------------------------------------------------------------
+-- History that reached an Officer second-hand. The GM writes while the
+-- Officer is offline; the Officer then catches up from a plain member, so
+-- every one of those events is provisional (hidden). When the GM is next
+-- on, all of it must be confirmed in one go, not 40 per quarter hour.
+---------------------------------------------------------------------------
+officer.online = false
+local relayedRaid
+run(gm, "relayed: the GM writes while the Officer is away", function()
+    local L, g, me = gm.ns.Log, gm.ns.G(), gm.ns.MyGUID()
+    gm.ns.Sync.FillHoles()
+    check(#L.Holes(g, me) == 0, "a player's own skipped numbers are closed with empty records")
+    check(L.New("LOOT_MODE", { mode = "nope" }) == nil, "a record that fails its checks isn't written")
+    assert(L.New("NOOP", {}))
+    check(#L.Holes(g, me) == 0, "and it doesn't use up a number, so no hole is left behind")
+    local e = assert(gm.ns.Raids.Create("Relayed night", "Barrow Deeps", os.date("!%Y-%m-%d", gm.ns.Now() + 3 * 86400), "8pm", 10, nil, "CT", false))
+    relayedRaid = e.id
+    for i = 1, 90 do assert(gm.ns.Raids.SignUp(relayedRaid, i % 2 == 1 and "yes" or "maybe", "dps")) end
+end)
+advance(400)              -- 91 records take a while to go out
+run(member, "relayed: the member has it first-hand", function()
+    check(member.ns.Reducer.State().raids[relayedRaid] ~= nil, "a member online at the time holds the new raid")
+end)
+gm.online = false
+officer.online = true
+run(member, "relayed: the member says hello", function() member.ns.Sync.SendHello() end)
+advance(600)
+run(officer, "relayed: provisional", function()
+    local _, provisional = officer.ns.Log.Count(officer.ns.G())
+    check(provisional >= 91, "an Officer who caught up from a member holds that history as provisional (" .. provisional .. ")")
+    check(officer.ns.Reducer.State().raids[relayedRaid] == nil, "so the raid is hidden from them")
+end)
+gm.online = true
+run(gm, "relayed: the GM says hello", function() gm.ns.Sync.SendHello() end)
+advance(120)
+run(officer, "relayed: confirmed", function()
+    local _, provisional = officer.ns.Log.Count(officer.ns.G())
+    check(provisional == 0, "two minutes after the author is back, all of it is confirmed (" .. provisional .. " left)")
+    check(officer.ns.Reducer.State().raids[relayedRaid] ~= nil, "and the Officer sees the raid")
+end)
+
+---------------------------------------------------------------------------
 local unknown = {}
 for k in pairs(unknownGlobals) do unknown[#unknown + 1] = k end
 table.sort(unknown)

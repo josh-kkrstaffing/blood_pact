@@ -33,8 +33,9 @@ SlashCmdList.BLINDTIGER = function(input)
         local role = ns.RBAC.RoleOf(ns.MyGUID())
         ns.Print("GUID: " .. tostring(ns.MyGUID()) .. "  Role: " .. (role and ns.RBAC.LABEL[role] or "none"))
     elseif cmd == "sync" then
+        local filled = ns.Sync.FillHoles()
         ns.Sync.SendHello()
-        ns.Print("Sync announced.")
+        ns.Print("Sync announced." .. (filled > 0 and (" Closed " .. filled .. " skipped numbers in your own history.") or ""))
     elseif cmd == "mock" then
         ns.Mock.Command(rest)
     elseif cmd == "prof" or cmd == "profs" or cmd == "professions" then
@@ -57,6 +58,14 @@ SlashCmdList.BLINDTIGER = function(input)
         local s = ns.Comm.stats
         ns.Print(("%s | events %d (%d provisional) | queue %d | sent %d, received %d, lockdown holds %d, throttled %d")
             :format(ns.Sync.Status(), n, provisional, ns.Comm.QueueLength(), s.sent, s.received, s.lockdowns, s.throttled))
+        -- Authors whose history has a skipped number here: sync counts them
+        -- only up to the hole. Their own Blind Tiger closes it when they log in.
+        if g then
+            local authors, holed = {}, 0
+            for _, e in pairs(g.log) do authors[e.a] = true end
+            for a in pairs(authors) do if #ns.Log.Holes(g, a) > 0 then holed = holed + 1 end end
+            if holed > 0 then ns.Print(("Histories with a skipped number: %d (mine: %d skipped)"):format(holed, #ns.Log.Holes(g, ns.MyGUID()))) end
+        end
         -- For working out why data looks lost or stuck.
         local mine, own = 0, ns.MyGUID()
         if g then for _, e in pairs(g.log) do if e.a == own then mine = mine + 1 end end end

@@ -3,7 +3,7 @@
 --   W  want       {v = my version vector}              WHISPER to someone ahead of me
 --   B  batch      {es = {{e = event, c = confirmed}}}  WHISPER reply to W or C
 --   E  event      {e = event}                          GUILD, a new event from its author
---   C  confirm    {ids = {...}}                        WHISPER to an officer, for relayed events
+--   C  confirm    {ids = {...}}                        WHISPER to an officer or the author, for relayed events
 -- An event counts (is "confirmed") only if it came from its author, or from an
 -- officer who holds it as confirmed. Events relayed by anyone else stay
 -- provisional until an officer confirms them, so a member cannot forge awards.
@@ -60,7 +60,10 @@ function S.ScheduleHello(minDelay, maxDelay)
         helloScheduled = false
         local g = ns.G()
         if not g then return end
-        if heardHelloHash and heardHelloHash == vvHash(g.vv) then return end
+        -- Officers always announce. Their hello is what lets everyone else get
+        -- relayed history confirmed, so it must not be skipped because a
+        -- member with the same history spoke first.
+        if heardHelloHash and heardHelloHash == vvHash(g.vv) and not isOfficer(ns.MyGUID()) then return end
         S.SendHello()
     end)
 end
@@ -91,7 +94,7 @@ local function accept(e, confirmed, vouched)
         local mine = Log.AdoptFork(g, e)
         if mine then
             ns.Fire("LOG_CHANGED")
-            if mine.ok and Log.KINDS[mine.k] then Log.New(mine.k, mine.d) end
+            if mine.ok and Log.KINDS[mine.k] and mine.k ~= "NOOP" then Log.New(mine.k, mine.d) end
         end
     elseif res == false and why == "unknownAuthor" and #pending < 500 then
         pending[#pending + 1] = { e = e, c = confirmed }
@@ -118,6 +121,36 @@ local function continueCatchup()
     catchup.hash, catchup.tries = hash, catchup.tries + 1
     lastWantAt = GetTime()
     send("WHISPER", catchup.peer, { t = "W", v = g.vv })
+end
+
+-- Getting relayed (provisional) events confirmed. The peer can confirm the
+-- events it wrote itself, and, if it is an Officer, any event it holds as
+-- confirmed. Its own events go first. Asked 40 at a time, round after round
+-- while the answers keep coming, so a long history doesn't wait for the
+-- next quarter-hour hello.
+local confirming = nil        -- { peer, sguid, v, asked = { [id] = true }, tries }
+
+local function askConfirm()
+    local g = ns.G()
+    if not confirming or not g then return end
+    local c = confirming
+    local officer = isOfficer(c.sguid)
+    local own, rest = {}, {}
+    for id, e in pairs(g.log) do
+        if not e.ok and not c.asked[id] and (c.v[e.a] or 0) >= e.s then
+            if e.a == c.sguid then own[#own + 1] = id elseif officer then rest[#rest + 1] = id end
+        end
+    end
+    local ids = {}
+    for _, id in ipairs(own) do if #ids < 40 then ids[#ids + 1] = id end end
+    for _, id in ipairs(rest) do if #ids < 40 then ids[#ids + 1] = id end end
+    if #ids == 0 or c.tries >= 25 then
+        confirming = nil
+        return
+    end
+    for _, id in ipairs(ids) do c.asked[id] = true end
+    c.tries = c.tries + 1
+    send("WHISPER", c.peer, { t = "C", ids = ids })
 end
 
 local handlers = {}
@@ -156,17 +189,13 @@ handlers.H = function(msg, sender, sguid)
             end
         end
     end
-    -- Ask an officer to confirm relayed events it can vouch for.
-    if isOfficer(sguid) then
-        local ids = {}
-        for id, e in pairs(g.log) do
-            if not e.ok and (msg.v[e.a] or 0) >= e.s then
-                ids[#ids + 1] = id
-                if #ids >= 40 then break end
-            end
-        end
-        if #ids > 0 then send("WHISPER", sender, { t = "C", ids = ids }) end
-    end
+    -- Ask them to confirm the relayed events they can: their own, and, from
+    -- an Officer, everything they hold as confirmed. A hello from someone who
+    -- can confirm nothing leaves a round already under way alone.
+    local before = confirming
+    confirming = { peer = sender, sguid = sguid, v = msg.v, asked = {}, tries = 0 }
+    askConfirm()
+    if not confirming then confirming = before end
 end
 
 local function sendBatches(target, events)
@@ -190,21 +219,33 @@ handlers.W = function(msg, sender)
     if not g or type(msg.v) ~= "table" then return end
     local out = {}
     for _, e in pairs(g.log) do
-        if e.s > (msg.v[e.a] or 0) then
-            out[#out + 1] = e
-            if #out >= 400 then break end
-        end
+        if e.s > (msg.v[e.a] or 0) then out[#out + 1] = e end
+    end
+    -- At most 400 a round, each author's lowest numbers first. The asker
+    -- counts an author's history up to its first missing number, so the
+    -- lowest ones are what move it forward and bring on the next round.
+    if #out > 400 then
+        table.sort(out, function(x, y)
+            if x.s ~= y.s then return x.s < y.s end
+            return x.id < y.id
+        end)
+        for i = #out, 401, -1 do out[i] = nil end
     end
     if #out > 0 then sendBatches(sender, out) end
 end
 
 handlers.C = function(msg, sender)
     local g = ns.G()
-    if not g or type(msg.ids) ~= "table" or not isOfficer(ns.MyGUID()) then return end
+    if not g or type(msg.ids) ~= "table" then return end
+    -- An Officer vouches for what it holds as confirmed. Anyone can answer
+    -- for the events they wrote themselves: coming from their author is what
+    -- makes those count.
+    local me = ns.MyGUID()
+    local officer = isOfficer(me)
     local out = {}
     for i = 1, math.min(#msg.ids, 40) do
         local e = g.log[msg.ids[i]]
-        if e and e.ok then out[#out + 1] = e end
+        if e and e.ok and (officer or e.a == me) then out[#out + 1] = e end
     end
     if #out > 0 then sendBatches(sender, out) end
 end
@@ -229,8 +270,21 @@ handlers.B = function(msg, sender, sguid)
     batchGen = batchGen + 1
     local gen = batchGen
     C_Timer.After(8, function()
-        if gen == batchGen then continueCatchup() end
+        if gen == batchGen then
+            continueCatchup()
+            askConfirm()
+        end
     end)
+end
+
+-- Close the holes in this player's own numbering (see Log.FillHoles) and
+-- send the fillers out. Returns how many were written.
+function S.FillHoles()
+    if not canSync() then return 0 end
+    local filled = Log.FillHoles()
+    for i = 1, math.min(#filled, 40) do S.Broadcast(filled[i]) end
+    if #filled > 0 then S.ScheduleHello(2, 10) end
+    return #filled
 end
 
 -- Register a handler for a short-lived message type (not stored in the log).
@@ -266,5 +320,8 @@ ns.Listen("ROSTER_CHANGED", function()
         if g and Log.Revalidate(g) > 0 then ns.Fire("LOG_CHANGED") end
         S.ScheduleHello(8, 40)
         C_Timer.NewTicker(900, function() S.ScheduleHello(0, 60) end)
+        -- Once the first round has brought in anything of ours that the guild
+        -- holds, close the holes in our own numbering and tell the guild.
+        C_Timer.After(150, S.FillHoles)
     end
 end)
