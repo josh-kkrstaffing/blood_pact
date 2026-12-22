@@ -661,7 +661,20 @@ local SETTING_GROUPS = {
     { key = "wipe", title = "5. Wipe data and start fresh", rows = {}, extra = 124 },
 }
 
-local CHIP_GROUP = { key = "chips", title = "6. Casino chips (ADMIN only)", rows = {}, extra = 96 }
+-- Open Settings on the chips group with a member's name filled in (ADMIN only).
+function UI.GiveChipsTo(name)
+    if not ns.RBAC.ICan("devtools") then return false end
+    UI.Go("settings")
+    local p = ns.settingsPanel
+    if not (p and p.chipsFold and p.chipName) then return false end
+    if not p.chipsFold.open then p.chipsFold:SetOpen(true) end
+    p.chipName:SetText(name or "")
+    p.chipSuggest()
+    p.chipBoxes[1]:SetFocus()
+    return true
+end
+
+local CHIP_GROUP = { key = "chips", title = "6. Casino chips (ADMIN only)", rows = {}, extra = 122 }
 
 UI.AddTab("settings", "Settings", "settings", function(p)
     ns.settingsPanel = p
@@ -796,7 +809,7 @@ UI.AddTab("settings", "Settings", "settings", function(p)
     -- The ADMIN assigns chips to a guild member. It is written to the guild's log.
     if p.chipsFold then
         local cb = p.chipsFold.body
-        local hint = W.Text(cb, "Give chips to a guild member. No gold is involved, and the gift is written to the guild's log under your name.", "GameFontDisableSmall")
+        local hint = W.Text(cb, "Give chips to a guild member. No gold is involved, and the gift is written to the guild's log under your name. Type part of a name without its special letters and pick the member below, or use Give chips on the Roster.", "GameFontDisableSmall")
         hint:SetPoint("TOPLEFT", 4, -2)
         hint:SetWidth(690)
         W.Text(cb, "Guild member", "GameFontHighlight"):SetPoint("TOPLEFT", 4, -30)
@@ -819,8 +832,39 @@ UI.AddTab("settings", "Settings", "settings", function(p)
             end
         end, "accent")
         p.chipGive:SetPoint("TOPLEFT", 540, -26)
+        -- Members that match what is typed, marks ignored. Press one to fill in the name as spelled.
+        p.chipPicks = {}
+        for i = 1, 4 do
+            local b
+            b = W.Button(cb, "", 150, 20, function()
+                if b.member then
+                    p.chipName:SetText(b.member)
+                    p.chipBoxes[1]:SetFocus()
+                end
+            end)
+            b:SetPoint("TOPLEFT", 100 + (i - 1) * 156, -56)
+            b:Hide()
+            p.chipPicks[i] = b
+        end
+        p.chipMore = W.Text(cb, "", "GameFontDisableSmall")
+        p.chipMore:SetPoint("TOPLEFT", 4, -60)
+        p.chipMore:SetWidth(92)
+        function p.chipSuggest()
+            local typed = p.chipName:GetText() or ""
+            local found = #typed >= 2 and ns.FindMembers(typed) or {}
+            -- Nothing to offer once the box holds one member's name as spelled.
+            if #found == 1 and found[1].name == typed then found = {} end
+            for i, b in ipairs(p.chipPicks) do
+                local m = found[i]
+                b.member = m and m.name or nil
+                b:SetText(m and U.Safe(m.name, 24) or "")
+                b:SetShown(m ~= nil)
+            end
+            p.chipMore:SetText(#found > 4 and ("+" .. (#found - 4) .. " more") or (#found > 0 and "Pick one:" or ""))
+        end
+        p.chipName:SetScript("OnTextChanged", function() p.chipSuggest() end)
         p.chipLast = W.Text(cb, "", "GameFontDisableSmall")
-        p.chipLast:SetPoint("TOPLEFT", 4, -60)
+        p.chipLast:SetPoint("TOPLEFT", 4, -86)
         p.chipLast:SetWidth(690)
     end
     p.place()

@@ -2652,6 +2652,37 @@ run(gm, "the second gift", function()
     local st = gm.ns.Reducer.State()
     check(st.chipGrants[gm.guid] == 4000 and #st.chipGrantLog == 2, "a gift from the Settings tab reaches the member")
 end)
+-- Names with special letters: found by typing them plain, or picked from the roster.
+run(officer, "chips: a name with special letters", function()
+    local ns, C = officer.ns, officer.ns.Chips
+    local r, other = ns.roster.byGUID[member.guid], ns.roster.byGUID[gm.guid]
+    local was, wasOther = r.name, other.name
+    r.name, other.name = "Shadøw Pick", "Grosse Épéee"
+    check(ns.GUIDForName("shadow pick") == nil, "the strict lookup that checks senders still wants the name as spelled")
+    check(ns.FindMembers("shadow pick")[1].guid == member.guid and ns.FindMembers("EPEE")[1].guid == gm.guid, "typing a name plain finds the member")
+    check(ns.GUIDForTyped("shad") == member.guid, "part of a name is enough when only one member matches")
+    local before = #ns.Reducer.State().chipGrantLog
+    local ok, who = C.Grant("shadow pick", "1", "", "")
+    check(ok and who == member.guid and #ns.Reducer.State().chipGrantLog == before + 1, "chips can be given by typing the name without its special letters")
+    other.name = "Shadöwfax"
+    local none, why = C.Grant("shado", "1", "", "")
+    check(none == nil and why == "2 guild members match shado: Shadöwfax, Shadøw Pick. Pick one or type more of the name.", "when several match nobody is picked, and it says who matched")
+    check(#ns.Reducer.State().chipGrantLog == before + 1, "and nothing is given")
+    local p = ns.settingsPanel
+    p.chipName:SetText("shado")
+    p.chipSuggest()
+    check(p.chipPicks[1].member == "Shadöwfax" and p.chipPicks[2].member == "Shadøw Pick" and p.chipPicks[3].member == nil, "the box offers the members that match")
+    p.chipPicks[2]:GetScript("OnClick")(p.chipPicks[2], "LeftButton")
+    p.chipSuggest()
+    check(p.chipName:GetText() == "Shadøw Pick" and p.chipPicks[1].member == nil, "pressing one fills in the name as spelled")
+    p.chipName:SetText("")
+    check(ns.UI.GiveChipsTo("Shadøw Pick") and p.chipName:GetText() == "Shadøw Pick" and p.chipsFold.open, "the roster's Give chips button opens Settings with the member filled in")
+    p.chipName:SetText("")
+    r.name, other.name = was, wasOther
+end)
+run(gm, "chips: not for a Guild Master", function()
+    check(gm.ns.UI.GiveChipsTo(member.name) == false, "Give chips from the roster is for the ADMIN only")
+end)
 for _, c in ipairs({ gm, officer, member }) do c.ns.RBAC.ROOT_ADMINS[2] = nil end
 run(gm, "close party", function() gm.ns.Party.frame:Hide() end)
 
