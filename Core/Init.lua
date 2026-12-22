@@ -148,6 +148,38 @@ function ns.GUIDForName(name)
     return nil
 end
 
+-- Guild members whose name holds what was typed, marks and capitals ignored,
+-- so "shadow" finds "Shadøw Pick". Best match first: the whole name, then
+-- names that start with it, then the rest, each by name.
+function ns.FindMembers(text)
+    local want = ns.U.Fold(tostring(text or "")):gsub("^%s+", ""):gsub("%s+$", "")
+    local out = {}
+    if want == "" then return out end
+    for guid, m in pairs(ns.roster.byGUID) do
+        local name = m.name or ""
+        local plain = ns.U.Fold(name)
+        local at = plain:find(want, 1, true)
+        if at then out[#out + 1] = { guid = guid, name = name, order = (plain == want and 0) or (at == 1 and 1) or 2 } end
+    end
+    table.sort(out, function(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        return a.name < b.name
+    end)
+    return out
+end
+
+-- The one member a typed name means, for a person filling in a box. The name
+-- as spelled wins; then the only member it matches once marks are ignored.
+-- With several matches it picks nobody and hands back the list.
+function ns.GUIDForTyped(text)
+    local guid = ns.GUIDForName(text)
+    if guid and ns.roster.byGUID[guid] then return guid end
+    local found = ns.FindMembers(text)
+    if #found == 1 then return found[1].guid end
+    if #found > 1 and found[1].order == 0 and found[2].order ~= 0 then return found[1].guid end
+    return nil, found
+end
+
 function ns.NameForGUID(guid)
     local r = ns.roster.byGUID[guid]
     return r and r.name or nil
