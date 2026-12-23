@@ -76,7 +76,10 @@ def weights(label):
     """(pre-raid weight, raid weight) for a rank label such as 'Great, Pre-raid BiS' or 'Good (Budget Pre-BiS)'."""
     parts = [p.strip() for p in re.split(r"[,/()]", label) if p.strip()]
     pre = [p for p in parts if re.search(r"(?i)pre[- ]?(raid|bis)", p)]
-    other = [p for p in parts if p not in pre and not re.fullmatch(r"(?i)set|hit|technical|realistic", p)]
+    # "BiS vs Demons" / "BiS in Marsh and Swamp" is the best only against one kind of enemy or in one kind of
+    # place: it stays as the row's note and doesn't count as BiS.
+    other = [p for p in parts if p not in pre and not re.fullmatch(r"(?i)set|hit|technical|realistic", p)
+             and not re.match(r"(?i)bis (vs|in|on|against)\b", p)]
     if pre:
         realistic = any(re.search(r"(?i)realistic|budget", p) for p in pre)
         pre_w = 0.75 if realistic else 1.0

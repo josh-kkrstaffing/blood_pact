@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.19.2
+
+Affliction Warlock gear list reread.
+
+- Affliction Warlock: the list is rebuilt from the Wowhead guide as updated on Dec 22. The guide's pre-raid best in slot is the same in every slot, so nobody's readiness score moves because of it
+- New backup picks from the guide, shown below the best ones: Ritssyn's Wand of Bad Mojo, Rune Band of Wizardry, Abyss Shard, Emberfury Talisman, Felcloth Robe, Black Sandals (Tailors only) and High Councillor's Scepter of Shadow Wrath. Raid list: Drape of the Black March, Demonheart Leggings and Defiance Waistcord
+- An item the guide calls best only against one kind of enemy or in one kind of place (for example "BiS vs Demons" or "BiS in Marsh and Swamp") no longer counts as best in slot overall. It keeps its note and ranks by its ordinary label, so a raider wearing one (Briarwood Reed is the common one) scores a little lower in that slot. This also moves a few rows for Destruction Warlock and one for Protection Paladin
+- The version shown at login and in About said 2.18.0 on 2.19.0 and 2.19.1. It now shows the real version
+
+## 2.19.1
+
+Giving chips to members whose names have special letters.
+
+- Settings, Casino chips: type a name on a plain keyboard and it finds the member. "shadow pick" finds Shadøw Pick, and part of a name is enough when only one member matches
+- As you type, the members that match show as buttons under the box. Press one to fill in the name as it is spelled
+- When several members match and you haven't picked one, no chips are given and the message lists who matched
+- Roster: the ADMIN has a Give chips button next to Invite to group. Pick a member, press it, and Settings opens with that member filled in
+- Roster search ignores special letters the same way
+
 ## 2.19.0
 
 A first version of Builds, to try out.

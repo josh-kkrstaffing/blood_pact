@@ -59,3 +59,15 @@ Edits while copying: Horde name first (=Alliance name); "Level 50+ greens of the
   the six suffixes the page names; raid boss sources prefixed with the raid name by build.py.
 Fury: the Onyxia Tooth Pendant quest needs the Head of Onyxia, so it is a raid row.
 legacy/ removed: all four specs that used it (Fury, Ret, Assassination, Disc) now have readable guide pages.
+
+# 2026-12-23 (Blind Tiger 2.19.2): Affliction Warlock reread
+Wowhead guide by Zephan, updated 2026-12-22 (page read in three parts, offsets 0 / 100000 / 200000). Pre-raid labels are the
+same items as on Dec 16. Added the ranked rows that are new on the page; unranked rows and PvP rank rows are left out as before.
+The page gives simulated DPS for its Raid BiS set (1,099) and the Demonheart set (1,057); it lists no pre-raid set figure
+that could be tied to a set, so none is recorded here.
+Crafted Demonheart pieces stay on the raid list: the patterns are sold in Mount Hyjal, but every one needs Malleable Essence
+of Nature, which only comes from disenchanting Hyjal Summit / Barrow Deeps loot.
+Boss names kept as the addon's raid loot data has them (The Wild King for King's Covenant and Bracers of the Unmade King,
+where the page now says Valdrus Blackthorne). Tempestwing Circlet stays first in Head: it carries the page's Raid BiS tag.
+build.py: a label part "BiS vs X" / "BiS in X" no longer counts as BiS (it was scoring situational picks as 1). Changes
+rows for Affliction, Destruction Warlock and Protection Paladin only.
