@@ -53,6 +53,7 @@ load("Modules/Drinks.lua")
 load("Modules/Chips.lua")
 load("Modules/Cards.lua")
 load("Modules/Sevens.lua")
+load("Modules/GoFish.lua")
 load("Modules/Casino.lua")
 load("Modules/Party.lua")
 load("Modules/MiniButton.lua")
@@ -2909,6 +2910,90 @@ test("names: Fold gives a name as typed on a plain keyboard", function()
     eq(U.Fold("Danye Wes"), "danye wes")
     eq(U.Fold("Ærøß"), "aeross")
     eq(U.Fold(nil), "")
+end)
+
+test("go fish: asking, fishing, books and the turn", function()
+    local F = ns.GoFish
+    local function card(r, s) return { r = r, s = s } end
+    -- A stacked deck. Dealt one at a time from seat 1: seat 1 gets the odd cards, seat 2 the even ones.
+    -- Seat 1: 5 5 5 9 K K 2.  Seat 2: 5 9 9 Q Q 3 4.  Pond (drawn from the end): ... 9 on top, then a 7.
+    local deck = { card(5, 1), card(5, 2), card(5, 3), card(9, 1), card(5, 4), card(9, 2), card(9, 3), card(12, 1),
+        card(13, 1), card(12, 2), card(13, 2), card(3, 1), card(2, 1), card(4, 1) }
+    local rest = {}
+    for r = 2, 14 do for su = 1, 4 do
+        local used = false
+        for _, c in ipairs(deck) do used = used or (c.r == r and c.s == su) end
+        if not used and not (r == 9 and su == 4) and not (r == 7 and su == 1) then rest[#rest + 1] = card(r, su) end
+    end end
+    for _, c in ipairs(rest) do deck[#deck + 1] = c end
+    deck[#deck + 1] = card(7, 1)
+    deck[#deck + 1] = card(9, 4)          -- the top of the pond
+    local g = F.Deal(deck, 1)
+    eq(#g.hands[1], 7); eq(#g.hands[2], 7); eq(#g.pond, 38); eq(g.turn, 1)
+    eq(F.Count(g.hands[1], 5), 3); eq(F.Count(g.hands[2], 9), 2)
+    -- You may only ask for a rank you hold, and only on your turn.
+    local none, why = F.Ask(g, 1, 12)
+    eq(none, nil); eq(why, "You can only ask for a rank you hold.")
+    eq(select(2, F.Ask(g, 2, 9)), "It isn't that seat's turn.")
+    -- A hit: all of them come over, a book is made, and you ask again.
+    local ev = F.Ask(g, 1, 5)
+    eq(ev.got, 1); eq(ev.booked[1], 5); eq(#g.books[1], 1); eq(F.Count(g.hands[1], 5), 0); eq(g.turn, 1)
+    eq(#g.hands[1], 4); eq(#g.hands[2], 6)
+    -- A miss that fishes the rank asked for: the card is shown and you ask again.
+    ev = F.Ask(g, 1, 9)
+    eq(ev.got, 2); eq(g.turn, 1); eq(F.Count(g.hands[1], 9), 3); eq(g.seen[1][9], 3); eq(g.none[2][9], true)
+    ev = F.Ask(g, 1, 9)                    -- the Dealer has none now; the top of the pond is the last 9
+    eq(ev.got, 0); eq(ev.lucky, true); eq(ev.drew.r, 9); eq(ev.booked[1], 9); eq(#g.books[1], 2); eq(g.turn, 1)
+    -- A plain miss: draw a card nobody sees, and the turn passes.
+    ev = F.Ask(g, 1, 13)
+    eq(ev.got, 0); eq(ev.lucky, false); eq(ev.drew.r, 7); eq(g.turn, 2); eq(#g.pond, 36)
+    eq(g.seen[1][13], 1, "asking shows the table you hold one")
+    eq(g.none[2][13], true, "and that the Dealer had none")
+    -- The Dealer works from that: it holds no King, so it can't use it; it asks for what it holds most of.
+    eq(F.Pick(g, 2, function() return 1 end), 12)
+    -- Give the Dealer a King: now it knows where another one is, and asks for it.
+    g.hands[2][#g.hands[2] + 1] = card(13, 3)
+    eq(F.Pick(g, 2, function() return 1 end), 13)
+    ev = F.Ask(g, 2, 13)
+    eq(ev.got, 2); eq(g.turn, 2); eq(F.Count(g.hands[1], 13), 0)
+    eq(F.Plural(13), "Kings"); eq(F.Plural(7), "7s"); eq(F.Single(14), "Ace")
+end)
+
+test("go fish: whole games end with thirteen books, and the stake math", function()
+    local F = ns.GoFish
+    local seed = 4242
+    local function rng(n) seed = (seed * 16807) % 2147483647; return seed % n + 1 end
+    local wins = { 0, 0 }
+    for _ = 1, 300 do
+        local d = {}
+        for s = 1, 4 do for r = 2, 14 do d[#d + 1] = { r = r, s = s } end end
+        for i = #d, 2, -1 do local j = rng(i); d[i], d[j] = d[j], d[i] end
+        local g = F.Deal(d, rng(2))
+        local guard = 0
+        while not g.over do
+            guard = guard + 1
+            assert(guard < 1000, "a game that doesn't end")
+            local seat = g.turn
+            assert(#g.hands[seat] > 0, "the seat to play always has a card")
+            local rank = F.Pick(g, seat, rng)
+            assert(F.Count(g.hands[seat], rank) > 0, "the house only asks for a rank it holds")
+            -- What the table believes is never more than the truth.
+            for s = 1, 2 do
+                for r, n in pairs(g.seen[s]) do assert(F.Count(g.hands[s], r) >= n, "seen is a floor") end
+                for r in pairs(g.none[s]) do assert(F.Count(g.hands[s], r) == 0, "none means none") end
+            end
+            assert(F.Ask(g, seat, rank))
+            assert(#g.hands[1] + #g.hands[2] + #g.pond + 4 * (#g.books[1] + #g.books[2]) == 52, "no card lost")
+        end
+        eq(#g.books[1] + #g.books[2], 13)
+        eq(g.winner, #g.books[1] > #g.books[2] and 1 or 2)
+        wins[g.winner] = wins[g.winner] + 1
+        local back = F.Back(g, 1000)
+        eq(back, g.winner == 1 and 1000 + 1000 * (100 - F.CUT_PCT) / 100 or 0)
+    end
+    eq(wins[1] > 100 and wins[2] > 100, true, "two seats playing alike both win their share")
+    eq(F.Back({ over = true, winner = 1 }, 3), 3 + 2, "a win is rounded down, in the house's favour")
+    eq(F.Back({ over = false }, 100), 0)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

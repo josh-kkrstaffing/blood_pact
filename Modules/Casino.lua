@@ -11,7 +11,7 @@ local _, ns = ...
 local G = {}
 ns.Casino = G
 
-local U, Red, Chips, K, V = ns.U, ns.Reducer, ns.Chips, ns.Cards, ns.Sevens
+local U, Red, Chips, K, V, F = ns.U, ns.Reducer, ns.Chips, ns.Cards, ns.Sevens, ns.GoFish
 
 G.MAX_MULT = 100          -- the most any game returns on one stake (the slots jackpot)
 G.COMMIT_EVERY = 25       -- plays before a session is written to the log
@@ -154,10 +154,10 @@ end
 
 -- Chips I can stake right now: confirmed chips, plus or minus what I've played,
 -- less what is sitting on a table in a hand that isn't over.
-local inPlay, heldAtSevens = 0, 0
+local inPlay, heldAtSevens, heldAtFish = 0, 0, 0
 function G.Available()
     local mine = Chips.Balances(Red.State())[ns.MyGUID()]
-    return math.max(0, (mine and mine.ok or 0) + (G.Unwritten()) - inPlay - heldAtSevens)
+    return math.max(0, (mine and mine.ok or 0) + (G.Unwritten()) - inPlay - heldAtSevens - heldAtFish)
 end
 
 -- Write my finished plays to the guild's log, one entry per game.
@@ -1027,6 +1027,80 @@ end)
 ---------------------------------------------------------------------------
 -- How to play: a page of plain steps for each game, behind the How to play button.
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Go Fish against the Dealer: one game at one stake, most books wins.
+-- The rules, the money and the Dealer's way of playing are in GoFish.lua.
+---------------------------------------------------------------------------
+local GOFISH = "Go Fish"
+local gf                  -- the game in progress, or the last one finished
+
+function G.FishMatch() return gf end
+
+local function fishDone()
+    gf.phase, gf.staked, gf.back = "done", gf.stake, F.Back(gf.game, gf.stake)
+    heldAtFish = 0
+    ns.Char().gofish = nil
+    settle(GOFISH, gf.stake, gf.back)
+end
+
+-- Deal a game. Who asks first is drawn. -> the match, or nil and why.
+function G.FishStart(stake)
+    if gf and gf.phase ~= "done" then return nil, "Finish this game first, or give it up." end
+    local ok, why = canStake(stake or 0)
+    if not ok then return nil, why end
+    gf = { stake = stake, phase = "play", game = F.Deal(shuffled(), G.rng(F.SEATS)) }
+    heldAtFish = stake
+    ns.Char().gofish = { stake = stake }          -- so a game that is walked away from still costs its stake
+    if gf.game.over then fishDone() end
+    return gf
+end
+
+-- Ask the Dealer for a rank you hold.
+function G.FishAsk(rank)
+    if not (gf and gf.phase == "play") then return nil, "Deal a game first." end
+    if gf.game.turn ~= 1 then return nil, "Wait for the Dealer to play." end
+    local ev, why = F.Ask(gf.game, 1, rank)
+    if not ev then return nil, why end
+    if gf.game.over then fishDone() end
+    return gf
+end
+
+local function fishHouseToMove() return gf ~= nil and gf.phase == "play" and not gf.game.over and gf.game.turn == 2 end
+
+-- One ask by the Dealer, if it is the Dealer's turn. -> did it move
+function G.FishStep()
+    if not fishHouseToMove() then return false end
+    F.Ask(gf.game, 2, F.Pick(gf.game, 2, think))
+    if gf.game.over then fishDone() end
+    return true
+end
+
+-- Walk away from a game: the stake is lost.
+function G.FishGiveUp()
+    if not (gf and gf.phase ~= "done") then return nil, "There is no game to give up." end
+    gf.phase, gf.staked, gf.back, gf.gaveUp = "done", gf.stake, 0, true
+    heldAtFish = 0
+    ns.Char().gofish = nil
+    settle(GOFISH, gf.stake, 0)
+    return gf
+end
+
+-- A game left unfinished by logging out or reloading is lost the same way.
+function G.FishLeftBehind()
+    local c = ns.db and ns.Char()
+    if not c then return end
+    local left = c.gofish
+    c.gofish, gf, heldAtFish = nil, nil, 0
+    if type(left) == "table" and type(left.stake) == "number" and left.stake >= 1 and left.stake <= 1e9 then
+        local t = tally()
+        local s = t[GOFISH] or { n = 0, bet = 0, net = 0 }
+        t[GOFISH] = s
+        s.n, s.bet, s.net = s.n + 1, s.bet + left.stake, s.net - left.stake
+        G.fishLeft = left.stake
+    end
+end
+ns.On("PLAYER_LOGIN", G.FishLeftBehind)
+
 G.HOWTO = {}
 G.HOWTO["Roulette"] = {
     "|cffffd100How to play Roulette|r",
@@ -1100,6 +1174,18 @@ G.HOWTO["Seven of Clubs"] = {
     "Holding back a card the others need can leave one of them with the Box. The house counts cards and plays to win, but it never looks at your hand.",
 }
 
+G.HOWTO["Go Fish"] = {
+    "|cffffd100How to play Go Fish|r",
+    ("1. Type a stake and click Deal. You and the Dealer get %d cards each. The rest go face down in the pond. Who asks first is drawn."):format(F.HAND),
+    "2. On your turn, click a card in your hand to ask the Dealer for that rank. You can only ask for a rank you hold.",
+    "3. If the Dealer has any, you get all of them and ask again.",
+    "4. If not, you go fish: you draw the top card of the pond. If it is the rank you asked for, you show it and ask again. Otherwise it is the Dealer's turn.",
+    "5. Four of a rank is a book. It leaves your hand and is laid on the table.",
+    "6. Out of cards? You draw one from the pond. The game ends when all 13 books are made.",
+    ("7. The most books wins. Thirteen books can't be split evenly, so there is always a winner. A win pays your stake again, less the house's %d%%."):format(F.CUT_PCT),
+    "Watch what the Dealer asks for: it holds that rank, so ask for it back when you draw one. The Dealer remembers what you ask for the same way, but it never looks at your hand or the pond.",
+}
+
 ---------------------------------------------------------------------------
 -- The art. Every picture is the addon's own, drawn by tools/art.py: a sheet
 -- of cards, the wheel and its ball, the reel symbols, the felt and a chip.
@@ -1158,7 +1244,7 @@ local game = "Roulette"
 -- Room's are played out a hand at a time.
 local ROOMS = {
     { name = "The Floor", pages = { "Roulette", "Slots" } },
-    { name = "The Card Room", pages = { "Blackjack", "Baccarat", "Hold'em", SEVENS } },
+    { name = "The Card Room", pages = { "Blackjack", "Baccarat", "Hold'em", SEVENS, GOFISH } },
     { name = "Chips", pages = { "Chips" } },
 }
 local lastIn = {}         -- the page last open in each room
@@ -1171,10 +1257,34 @@ local sevensRounds = 3
 local helping = false     -- is the How to play page showing
 local GIVE_UP = "Giving up loses your stake. Click Give up again to do it."
 local HOUSE_PACE = 0.7    -- seconds between the house's moves at Seven of Clubs
+local FISH_PACE = 1.5     -- seconds between the Dealer's asks at Go Fish, slow enough to read each one
 local HOUSE_CHUNK = 4     -- deals the house thinks through per frame while it waits
 local RANK_WORDS = { [11] = "jack", [12] = "queen", [13] = "king", [14] = "ace" }
 local SUIT_WORDS = { "spades", "hearts", "diamonds", "clubs" }
 local function cardWords(card) return (RANK_WORDS[card.r] or tostring(card.r)) .. " of " .. SUIT_WORDS[card.s] end
+
+-- One line for something that happened at Go Fish. Your own fished card is named; the Dealer's is not.
+function G.FishWords(ev)
+    local you = ev.seat == 1
+    local who = you and "You" or "The Dealer"
+    if ev.refill then return who .. (you and " were" or " was") .. " out of cards and drew one from the pond." end
+    local line = ("%s asked for %s"):format(who, F.Plural(ev.rank))
+    if ev.got > 0 then
+        line = ("%s and got %d."):format(line, ev.got)
+    elseif not ev.drew then
+        line = line .. ". Go fish, but the pond is empty."
+    elseif ev.lucky then
+        line = ("%s. Go fish: %s drew the %s and %s again."):format(line, you and "you" or "it", cardWords(ev.drew), you and "ask" or "asks")
+    elseif you then
+        line = ("%s. Go fish: you drew the %s."):format(line, cardWords(ev.drew))
+    else
+        line = line .. ". Go fish: it drew a card."
+    end
+    for _, r in ipairs(ev.booked or {}) do
+        line = ("%s %s a book of %s."):format(line, you and "You made" or "The Dealer made", F.Plural(r))
+    end
+    return line
+end
 local bets, lastSpin, lastPull, note = {}, nil, nil, nil
 local COLOR = { red = "|cffff4040", black = "|cffd0d0d0", green = "|cff40d060" }
 
@@ -1332,6 +1442,16 @@ function G.Tick(dt)
             if not houseToMove() then anim = nil end
             G.Refresh()
         end
+    elseif anim.kind == "fish" then
+        if not fishHouseToMove() then
+            anim = nil
+            G.Refresh()
+        elseif anim.t >= FISH_PACE then
+            G.FishStep()
+            anim.t = 0
+            if not fishHouseToMove() then anim = nil end
+            G.Refresh()
+        end
     elseif anim.kind == "wheel" then
         if anim.t >= WHEEL_TIME then
             stopMoving()
@@ -1428,9 +1548,10 @@ local function build()
         b:SetPoint("TOPLEFT", 12 + (i - 1) * 156, -40)
         f.rooms[room.name] = b
         if #room.pages > 1 then
+            local tw = math.min(120, math.floor((536 - (#room.pages - 1) * 6) / #room.pages))      -- five games still fit the row
             for k, page in ipairs(room.pages) do
-                local t = W.Button(f, page, 120, 22, function() open(page) end)
-                t:SetPoint("TOPLEFT", 12 + (k - 1) * 126, -68)
+                local t = W.Button(f, page, tw, 22, function() open(page) end)
+                t:SetPoint("TOPLEFT", 12 + (k - 1) * (tw + 6), -68)
                 f.tabs[page] = t
             end
         end
@@ -1808,6 +1929,108 @@ local function build()
     v.rules:SetJustifyH("LEFT")
     v.rules:SetWordWrap(true)
 
+    -- Go Fish: the Dealer's cards face down on top, both seats' books on the felt, your hand below.
+    local gv = CreateFrame("Frame", nil, f)
+    gv:SetPoint("TOPLEFT", 12, -124)
+    gv:SetSize(536, 500)
+    f.gofish = gv
+    gv.terms = W.Text(gv, "", "GameFontHighlightSmall")
+    gv.terms:SetPoint("TOPLEFT", 0, -5)
+    gv.terms:SetWidth(536)
+    gv.terms:SetJustifyH("LEFT")
+    gv.terms:SetWordWrap(false)
+    gv.seats = {}
+    for i, y in ipairs({ -258, -26 }) do
+        local t = W.Text(gv, "", "GameFontHighlight")
+        t:SetPoint("TOPLEFT", 0, y)
+        t:SetWidth(536)
+        t:SetJustifyH("LEFT")
+        t:SetWordWrap(false)
+        gv.seats[i] = t
+    end
+    gv.backs = {}
+    for i = 1, 30 do
+        local c = gv:CreateTexture(nil, "ARTWORK", nil, math.min(i - 23, 7))       -- later backs overlap earlier ones
+        c:SetTexture(G.ART .. "cards")
+        c:SetTexCoord(G.CardCoords(nil))
+        c:SetSize(28, 40)
+        c:Hide()
+        gv.backs[i] = c
+    end
+    local pondCloth = gv:CreateTexture(nil, "BACKGROUND")
+    pondCloth:SetTexture(G.ART .. "felt")
+    pondCloth:SetPoint("TOPLEFT", 0, -92)
+    pondCloth:SetSize(536, 158)
+    -- A book shows as one card of its rank: the Dealer's row on top, yours underneath.
+    gv.books = {}
+    for seat, y in ipairs({ -190, -98 }) do
+        gv.books[seat] = {}
+        for i = 1, F.BOOKS do
+            local c = gv:CreateTexture(nil, "ARTWORK")
+            c:SetTexture(G.ART .. "cards")
+            c:SetSize(38, 54)
+            c:SetPoint("TOPLEFT", 8 + (i - 1) * 40, y)
+            c:Hide()
+            gv.books[seat][i] = c
+        end
+    end
+    gv.pond = W.Text(gv, "", "GameFontHighlightSmall")
+    gv.pond:SetPoint("TOPLEFT", 8, -164)
+    gv.pond:SetWidth(520)
+    gv.pond:SetJustifyH("CENTER")
+    gv.hand = {}
+    for i = 1, 40 do
+        local b = CreateFrame("Button", nil, gv)
+        b:SetSize(38, 54)
+        b:SetFrameLevel(gv:GetFrameLevel() + i)         -- later cards overlap earlier ones
+        b.art = b:CreateTexture(nil, "ARTWORK")
+        b.art:SetTexture(G.ART .. "cards")
+        b.art:SetAllPoints()
+        b:SetScript("OnClick", function()
+            local ok, why = G.FishAsk(b.card and b.card.r)
+            note = (not ok) and why or nil
+            G.Refresh()
+        end)
+        b:Hide()
+        gv.hand[i] = b
+    end
+    gv.log = W.Text(gv, "", "GameFontHighlightSmall")
+    gv.log:SetPoint("TOPLEFT", 0, -340)
+    gv.log:SetWidth(536)
+    gv.log:SetJustifyH("LEFT")
+    gv.log:SetJustifyV("TOP")
+    gv.log:SetHeight(40)
+    gv.msg = W.Text(gv, "", "GameFontNormalLarge")
+    gv.msg:SetPoint("TOPLEFT", 0, -384)
+    gv.msg:SetWidth(536)
+    gv.msg:SetJustifyH("LEFT")
+    gv.msg:SetWordWrap(false)
+    gv.deal = W.Button(gv, "Deal", 120, 26, function()
+        local st = stake()
+        local ok, why
+        if st then ok, why = G.FishStart(st) else why = note end
+        note = (not ok) and why or nil
+        G.Refresh()
+    end, "accent")
+    gv.deal:SetPoint("TOPLEFT", 0, -410)
+    gv.giveUp = W.Button(gv, "Give up", 90, 26, function()
+        if not gv.sure then
+            gv.sure, note = true, GIVE_UP
+        else
+            local ok, why = G.FishGiveUp()
+            gv.sure, note = nil, (not ok) and why or nil
+        end
+        G.Refresh()
+    end)
+    gv.giveUp:SetPoint("TOPLEFT", 126, -410)
+    gv.rules = W.Text(gv, ("Click a card to ask the Dealer for that rank. If it has any you get them all and ask again; if not you go fish, and ask again only if you fish the rank you asked for. "
+        .. "Four of a rank is a book. When all %d books are made the most books wins: a win pays your stake again, less the house's %d%%. "
+        .. "The Dealer remembers what you have asked for and plays to win. It never looks at your hand or the pond."):format(F.BOOKS, F.CUT_PCT), "GameFontDisableSmall")
+    gv.rules:SetPoint("TOPLEFT", 0, -444)
+    gv.rules:SetWidth(536)
+    gv.rules:SetJustifyH("LEFT")
+    gv.rules:SetWordWrap(true)
+
     -- Chips: your count, donating at the guild bank, and the leaderboard.
     f.chipsPage = Chips.BuildPanel(f)
     f.chipsPage:SetPoint("TOPLEFT", 12, -68)
@@ -1868,12 +2091,12 @@ function G.Refresh()
     local f = G.frame
     if not (f and f:IsShown()) then return end
     local atTable = seat ~= nil and seat.game == game
-    f:SetHeight(helping and 580 or (game == SEVENS and 708 or (atTable and 534 or 484)))
+    f:SetHeight(helping and 580 or ((game == SEVENS or game == GOFISH) and 708 or (atTable and 534 or 484)))
     applyScale()
     f.bigger:SetEnabled(G.Scale() < G.SCALE_MAX)
     f.smaller:SetEnabled(G.Scale() > G.SCALE_MIN)
     -- While the wheel or the reels are moving, nothing on screen gives the result away.
-    if not anim or anim.kind == "house" then
+    if not anim or anim.kind == "house" or anim.kind == "fish" then
         local _, house = G.Nets(Red.State())
         f.chips:SetText(("Your chips: |cffffd100%s|r    The house is %s %s"):format(G.ChipIcons(G.Available()),
             house >= 0 and "up" or "down", Chips.Text(math.abs(house))))
@@ -1889,12 +2112,13 @@ function G.Refresh()
         b:SetEnabled(name ~= game)
     end
     f.sevens:SetShown(game == SEVENS)
+    f.gofish:SetShown(game == GOFISH)
     f.how:SetShown(game ~= "Chips")
     f.how:SetText(helping and "Back to the game" or "How to play")
     f.help:SetShown(helping)
     if helping then
         -- The instructions take the game's place until Back to the game is clicked.
-        f.roulette:Hide(); f.slots:Hide(); f.blackjack:Hide(); f.baccarat:Hide(); f.holdem:Hide(); f.sevens:Hide(); f.chipsPage:Hide()
+        f.roulette:Hide(); f.slots:Hide(); f.blackjack:Hide(); f.baccarat:Hide(); f.holdem:Hide(); f.sevens:Hide(); f.gofish:Hide(); f.chipsPage:Hide()
         f.help:SetText(table.concat(G.HOWTO[game] or {}, "\n\n"))
         f.status:Hide()
         return
@@ -2082,6 +2306,80 @@ function G.Refresh()
         v.box:SetText(extra and "End turn" or "Take the Box")
         v.box:SetEnabled(mine and (extra or can == 0))
         v.giveUp:SetEnabled(live)
+    elseif game == GOFISH then
+        local v = f.gofish
+        if not G.ANIMATE then while G.FishStep() do end end        -- without the moving pictures the Dealer plays at once
+        local m = gf
+        local g = m and m.game
+        local playing = m ~= nil and m.phase == "play"
+        local mine = playing and g.turn == 1
+        if playing and not mine and G.ANIMATE and not anim then anim = { kind = "fish", t = 0 } end
+        if note ~= GIVE_UP then v.sure = nil end
+        v.terms:SetText(playing and ("Go Fish at %s. The most books wins."):format(Chips.Text(m.stake))
+            or "You against the Dealer. The most books of four wins the stake.")
+        for i = 1, F.SEATS do
+            local name = i == 1 and "Your hand" or F.NAMES[i]
+            if g then
+                local n, b = #g.hands[i], #g.books[i]
+                name = ("%s   %d card%s   %d book%s"):format(name, n, n == 1 and "" or "s", b, b == 1 and "" or "s")
+            end
+            v.seats[i]:SetText(name)
+        end
+        local theirs = g and #g.hands[2] or 0
+        local shownBacks = math.min(theirs, #v.backs)
+        local backGap = shownBacks > 1 and math.min(30, (536 - 28) / (shownBacks - 1)) or 0
+        for i, c in ipairs(v.backs) do
+            c:ClearAllPoints()
+            c:SetPoint("TOPLEFT", (i - 1) * backGap, -46)
+            c:SetShown(i <= shownBacks)
+        end
+        for seat = 1, F.SEATS do
+            for i, c in ipairs(v.books[seat]) do
+                local r = g and g.books[seat][i]
+                if r then c:SetTexCoord(G.CardCoords({ r = r, s = 1 })) end
+                c:SetShown(r ~= nil)
+            end
+        end
+        v.pond:SetText(g and ("The pond: %d card%s"):format(#g.pond, #g.pond == 1 and "" or "s") or "")
+        local hand = g and g.hands[1] or {}
+        local gap = #hand > 1 and math.min(40, (536 - 38) / (#hand - 1)) or 0
+        for i, b in ipairs(v.hand) do
+            local card = hand[i]
+            if card then
+                b.card = card
+                b.art:SetTexCoord(G.CardCoords(card))
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT", (i - 1) * gap, mine and -278 or -284)     -- your cards stand up when it is your turn
+                b:SetEnabled(mine)
+                b:Show()
+            else
+                b.card = nil
+                b:Hide()
+            end
+        end
+        local lines = {}
+        if g then
+            for i = math.max(1, #g.log - 2), #g.log do lines[#lines + 1] = G.FishWords(g.log[i]) end
+        end
+        v.log:SetText(table.concat(lines, "\n"))
+        local msg
+        if not m then
+            msg = G.fishLeft and ("You left a game unfinished, so its stake of " .. Chips.Text(G.fishLeft) .. " was lost.")
+                or "Set a stake and deal."
+            G.fishLeft = nil
+        elseif m.phase == "done" then
+            local won = m.back - m.staked
+            msg = m.gaveUp and ("|cffff6040You gave up. The house takes " .. Chips.Text(m.staked) .. "|r")
+                or won > 0 and ("|cff40ff40%d books to %d. You won %s|r"):format(#g.books[1], #g.books[2], Chips.Text(won))
+                or ("|cffff6040%d books to %d. The house takes %s|r"):format(#g.books[1], #g.books[2], Chips.Text(-won))
+        elseif mine then
+            msg = "Your turn. Click a card to ask the Dealer for that rank."
+        else
+            msg = "The Dealer is thinking..."
+        end
+        v.msg:SetText(msg)
+        v.deal:SetEnabled(not playing)
+        v.giveUp:SetEnabled(playing)
     elseif game == "Roulette" then
         local r = f.roulette
         local spinning = anim ~= nil

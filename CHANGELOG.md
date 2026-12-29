@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.20.0
+
+Go Fish in the Casino.
+
+- New game in the Card Room: Go Fish, you against the Dealer. Seven cards each, the rest in the pond. Click a card in your hand to ask the Dealer for that rank
+- If the Dealer has any you get them all and ask again. If not you go fish, and ask again only when you fish the rank you asked for. Four of a rank is a book, and the most books wins. Thirteen books can't be split evenly, so there is always a winner
+- A win pays your stake again, less the house's 10%. Giving up, or logging out in the middle of a game, loses the stake
+- The Dealer remembers what you have asked for and plays to win. It never looks at your hand or the pond
+- The page shows the Dealer's cards face down, both seats' books, the pond's count and the last three things that happened. How to play has the full rules
+- The house's edge was measured by playing 200,000 games for each kind of player (`tools/gofish_sim.lua`, which runs the addon's own rules): 5.0% against a player who remembers as well as the Dealer, 24.3% against one who asks for the rank they hold most of and remembers nothing, and 27.8% against one who asks for any rank
+- The Card Room's game buttons are a little narrower so five fit in the row
+
 ## 2.19.2
 
 Affliction Warlock gear list reread.
