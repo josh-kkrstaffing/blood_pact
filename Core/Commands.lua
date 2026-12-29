@@ -66,6 +66,8 @@ SlashCmdList.BLINDTIGER = function(input)
             for a in pairs(authors) do if #ns.Log.Holes(g, a) > 0 then holed = holed + 1 end end
             if holed > 0 then ns.Print(("Histories with a skipped number: %d (mine: %d skipped)"):format(holed, #ns.Log.Holes(g, ns.MyGUID()))) end
         end
+        -- For working out why text looks the wrong size.
+        if ns.W and ns.W.FontReport then ns.W.KeepFonts(); ns.Print(ns.W.FontReport()) end
         -- For working out why data looks lost or stuck.
         local mine, own = 0, ns.MyGUID()
         if g then for _, e in pairs(g.log) do if e.a == own then mine = mine + 1 end end end

@@ -132,6 +132,7 @@ end
 
 function UI.Refresh()
     if not frame or not frame:IsShown() then return end
+    W.KeepFonts()
     local role = RBAC.RoleOf(ns.MyGUID())
     roleText:SetText("Your role: " .. (role and RBAC.Label(role) or "not in a guild"))
     local g = ns.G()

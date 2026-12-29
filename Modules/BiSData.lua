@@ -3097,11 +3097,11 @@ ns.BiSData.WARLOCK = {
             { name = "Abyss Shard", how = "Quest: Trolls of a Feather", score = 0.5 },
         } },
         { slot = "Main hand", inv = { 16 }, items = {
+            { name = "Headmaster's Charge", how = "Darkmaster Gandling (Scholomance)", score = 1, two = true, note = "Two-hander: also covers the off hand; Guild pick" },
             { name = "Ironbark Staff", how = "The Defilers / League of Arathor, Exalted", score = 1, two = true, note = "Two-hander: also covers the off hand" },
             { name = "Sageblade", how = "Blacksmithing", score = 0.75 },
             { name = "Mindfang", how = "The Defilers / League of Arathor, Exalted", score = 0.75, ally = "Sageclaw" },
             { name = "Blade of the New Moon", how = "Immol'thar (Dire Maul)", score = 0.75 },
-            { name = "Rod of the Ogre Magi", how = "Dire Maul tribute", score = 0.75, two = true, note = "Two-hander: also covers the off hand" },
         } },
         { slot = "Off hand", inv = { 17 }, items = {
             { name = "Book of the Dead", how = "Balnazzar (Stratholme)", score = 1 },

@@ -2091,6 +2091,7 @@ end
 function G.Refresh()
     local f = G.frame
     if not (f and f:IsShown()) then return end
+    ns.W.KeepFonts()
     local atTable = seat ~= nil and seat.game == game
     f:SetHeight(helping and 580 or ((game == SEVENS or game == GOFISH) and 708 or (atTable and 534 or 484)))
     applyScale()

@@ -41,6 +41,7 @@ W.C = {
 local BODY = "Fonts\\ARIALN.TTF"
 local TITLE = "Fonts\\FRIZQT__.TTF"
 
+local FONTS = {}          -- every font Blind Tiger made, with the size it was given
 local function font(name, file, size, color, base)
     local f = CreateFont(name)
     if base and _G[base] then f:CopyFontObject(_G[base]) end
@@ -48,7 +49,45 @@ local function font(name, file, size, color, base)
     f:SetTextColor(color[1], color[2], color[3])
     f:SetShadowColor(0, 0, 0, 0.8)
     f:SetShadowOffset(1, -1)
+    FONTS[#FONTS + 1] = { font = f, file = file, size = size, name = name }
     return f
+end
+
+-- Blind Tiger's fonts are shared objects with names, so the game's own text
+-- settings or another addon can resize them after they are made. Put back any
+-- that no longer have the size they were given. Called every time a window
+-- draws. -> how many were put back
+W.fontFixes = 0
+function W.KeepFonts()
+    local fixed = 0
+    for _, e in ipairs(FONTS) do
+        local ok, _, size = pcall(e.font.GetFont, e.font)
+        if not ok or type(size) ~= "number" or math.abs(size - e.size) > 0.05 then
+            e.font:SetFont(e.file, e.size, "")
+            fixed = fixed + 1
+        end
+    end
+    W.fontFixes = W.fontFixes + fixed
+    return fixed
+end
+
+-- One line for /tiger status: the size the small text was given, the size the
+-- font reports now, and how tall a fresh piece of text really draws.
+function W.FontReport()
+    local e
+    for _, f in ipairs(FONTS) do if f.name == "BlindTigerFontBodySmall" then e = f end end
+    if not e then return "Text: no fonts made." end
+    local ok, _, size = pcall(e.font.GetFont, e.font)
+    local drawn
+    if UIParent and UIParent.CreateFontString then
+        W.probe = W.probe or UIParent:CreateFontString(nil, "OVERLAY")
+        W.probe:SetFontObject(e.font)
+        W.probe:SetText("Ag")
+        drawn = W.probe.GetStringHeight and tonumber(W.probe:GetStringHeight()) or nil
+        W.probe:SetText("")
+    end
+    return ("Text: small text is set to %d, the font says %s, and it draws %s high. Sizes put back this session: %d."):format(
+        e.size, ok and type(size) == "number" and ("%.1f"):format(size) or "?", drawn and ("%.1f"):format(drawn) or "?", W.fontFixes)
 end
 
 W.F = {
