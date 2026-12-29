@@ -65,7 +65,7 @@ end
 
 local function noop() end
 for _, name in ipairs({ "SetPoint", "ClearAllPoints", "SetAllPoints", "SetColorTexture", "SetFontObject", "SetJustifyH",
-    "SetJustifyV", "SetWordWrap", "SetTextColor", "SetShadowColor", "SetShadowOffset", "SetFont", "CopyFontObject",
+    "SetJustifyV", "SetWordWrap", "SetTextColor", "SetShadowColor", "SetShadowOffset", "CopyFontObject",
     "SetNormalFontObject", "SetHighlightFontObject", "SetDisabledFontObject", "SetAutoFocus", "SetMaxLetters",
     "SetTextInsets", "ClearFocus", "SetFocus", "HighlightText", "SetMultiLine", "SetCheckedTexture", "RegisterForClicks",
     "RegisterForDrag", "SetScrollChild", "SetFrameStrata", "SetClampedToScreen", "SetMovable", "EnableMouse",
@@ -101,6 +101,9 @@ function M:SetText(t)
 end
 function M:GetText() return self._.text end
 function M:GetStringWidth() return 7 * #self._.text end
+function M:GetStringHeight() return 13 end
+function M:SetFont(file, size, flags) self._.font = { file, size, flags } end
+function M:GetFont() local f = self._.font or {}; return f[1], f[2], f[3] end
 function M:GetFontString() self._.fs = self._.fs or widget("FontString", self); self._.fs._.text = self._.text; return self._.fs end
 function M:SetScript(name, fn) self._.scripts[name] = fn end
 function M:GetScript(name) return self._.scripts[name] end
@@ -2990,6 +2993,27 @@ run(member, "go fish: walking away", function()
     G.ANIMATE = false
     G.rng = math.random
     G.frame:Hide()
+end)
+
+-- Text sizes: something outside Blind Tiger resizes its shared fonts; drawing a window puts them back.
+run(member, "fonts: put back", function()
+    local W = member.ns.W
+    open(member)
+    member.ns.UI.Refresh()
+    local small = W.F.bodySm
+    local file, size = small:GetFont()
+    check(size == 13 and W.KeepFonts() == 0, "a font that still has its size is left alone")
+    small:SetFont(file, 21, "")                        -- what the screenshot showed: list and button text far too big
+    W.F.muted:SetFont(file, 19, "")
+    member.ns.UI.Refresh()
+    check(select(2, small:GetFont()) == 13 and select(2, W.F.muted:GetFont()) == 12, "drawing the window puts resized fonts back")
+    small:SetFont(file, 21, "")
+    member.ns.Casino.Toggle("Roulette")
+    check(select(2, small:GetFont()) == 13, "and so does drawing the Casino")
+    member.ns.Casino.frame:Hide()
+    local line = W.FontReport()
+    check(line:find("small text is set to 13, the font says 13.0", 1, true) ~= nil and line:find("put back this session", 1, true) ~= nil,
+        "/tiger status can say what size the text really is")
 end)
 
 -- Baccarat: one click bets and deals, and the cards play themselves out.

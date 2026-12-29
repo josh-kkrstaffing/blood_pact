@@ -71,3 +71,8 @@ Boss names kept as the addon's raid loot data has them (The Wild King for King's
 where the page now says Valdrus Blackthorne). Tempestwing Circlet stays first in Head: it carries the page's Raid BiS tag.
 build.py: a label part "BiS vs X" / "BiS in X" no longer counts as BiS (it was scoring situational picks as 1). Changes
 rows for Affliction, Destruction Warlock and Protection Paladin only.
+
+# 2026-12-29 (Blind Tiger 2.20.2): Headmaster's Charge, a guild pick
+Affliction Warlock, Two-hand: "Pre-raid BiS (guild pick)|Headmaster's Charge|Darkmaster Gandling (Scholomance)". Added at the
+guild master's request as a 100% pre-raid item. It is not a row of the Wowhead guide; the "(guild pick)" part of the label
+shows as the row's note so nobody takes it for the guide's ranking. If the guide file is reread, keep this row.

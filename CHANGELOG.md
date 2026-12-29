@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.20.2
+
+- Affliction Warlock: Headmaster's Charge (Darkmaster Gandling, Scholomance) is now a 100% pre-raid pick for the weapon slot, beside Ironbark Staff. It is the guild's own pick, not the guide's, and is marked "Guild pick". As a two-hander it also covers the off hand
+- Oversized text: Blind Tiger has no text-size setting, so text that is too big means its fonts were resized from outside (the game's own text settings or another addon). Each time a window draws, Blind Tiger now puts its fonts back to the sizes it set
+- `/tiger status` has a new Text line: the size small text is set to, the size the font reports, how tall text really draws, and how many times a size was put back. If text is still big after this update, that line says where the size is coming from
+
 ## 2.20.1
 
 - Fixed the Casino window in 2.20.0: every game was drawn on top of the others and nothing could be played. The new Go Fish table asked the game for a drawing order it doesn't allow, which stopped the window being built partway. The tests now refuse the same values the game refuses

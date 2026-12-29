@@ -110,6 +110,7 @@ Main hand|Good|Dream's Divide|Hyjal Summit trash
 Main hand|Optional, Pre-raid Realistic|Blade of the New Moon|Immol'thar (Dire Maul)
 Two-hand|BiS|Soulrip Staff|Kathris
 Two-hand|Great|Key to the Kingdom|Onyxia
+Two-hand|Pre-raid BiS (guild pick)|Headmaster's Charge|Darkmaster Gandling (Scholomance)
 Two-hand|Great, Pre-raid Technical|Ironbark Staff|The Defilers / League of Arathor, Exalted
 Two-hand|Good|Parallax|Raid drop (unconfirmed)
 Two-hand|Pre-raid Realistic|Rod of the Ogre Magi|Dire Maul tribute
