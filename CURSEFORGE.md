@@ -63,6 +63,7 @@ Everything syncs between guild members inside the game. There is no website, no 
 - Hold'em tables too: one deck, one flop and one dealer for up to five guildmates
 - Hold'em against the dealer
 - Seven of Clubs, the Finnish card game Ristiseiska, with the penalty Box. A game of skill against a house that counts cards
+- Go Fish against the Dealer. The most books wins, and the Dealer remembers what you ask for
 
 The games play in pictures, and all of the art is Blind Tiger's own.
 

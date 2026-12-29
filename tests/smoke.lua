@@ -2897,6 +2897,93 @@ run(member, "seven of clubs: walking away", function()
     G.frame:Hide()
 end)
 
+-- Go Fish: whole games through the window, against the Dealer.
+local fishBefore
+run(member, "go fish: the page", function()
+    local G, F = member.ns.Casino, member.ns.GoFish
+    local seed = 11
+    G.rng = function(n) seed = (seed * 16807) % 2147483647; return seed % n + 1 end
+    G.Toggle("Go Fish")
+    local f = G.frame
+    fishBefore = G.Available()
+    check(f.gofish:IsShown() and not f.sevens:IsShown() and f.tabs["Go Fish"]:IsShown() and f.tabs["Seven of Clubs"]:IsShown(), "Go Fish sits in the Card Room with the other card games")
+    check(f.gofish.msg:GetText() == "Set a stake and deal." and not f.gofish.giveUp:IsEnabled()
+        and f.gofish.rules:GetText():find("never looks at your hand", 1, true) ~= nil
+        and f.gofish.rules:GetText():find(F.CUT_PCT .. "%", 1, true) ~= nil, "before a game: the rules, the house's cut and how the Dealer plays are on the page")
+    check(G.FishAsk(5) == nil and G.FishStart(0) == nil, "no asking before a deal, and no deal without a stake")
+end)
+check(clickText(member, "Deal"), "deal a game of Go Fish")
+run(member, "go fish: a game", function()
+    local G, F = member.ns.Casino, member.ns.GoFish
+    local v, m = G.frame.gofish, G.FishMatch()
+    check(m ~= nil and m.phase == "play" and m.game.turn == 1, "the game is dealt, and the Dealer has played up to your turn")
+    check(G.Available() == fishBefore - 100 and member.ns.Char().gofish.stake == 100, "the stake is held while the game is on")
+    check(select(2, G.FishStart(100)) == "Finish this game first, or give it up.", "one game at a time")
+    check(v.seats[2]:GetText():find("The Dealer", 1, true) ~= nil and v.pond:GetText():find("The pond:", 1, true) ~= nil and not v.deal:IsEnabled()
+        and v.hand[1]:IsShown() and v.hand[1]:IsEnabled(), "the page shows both seats, the pond and your hand")
+    check(select(2, G.FishAsk(99)) == "You can only ask for a rank you hold.", "you can only ask for a rank you hold")
+    local guard, asked = 0, 0
+    while m.phase == "play" and guard < 600 do
+        guard = guard + 1
+        -- Click the first card of the hand: that asks for its rank. The Dealer answers at once with the pictures off.
+        local b = v.hand[1]
+        if b:IsShown() and b:IsEnabled() then press(b); asked = asked + 1 else G.Refresh() end
+    end
+    local g = m.game
+    check(m.phase == "done" and g.over and #g.books[1] + #g.books[2] == 13 and asked > 5, "clicking cards plays the game through to thirteen books")
+    local won = g.winner == 1
+    check(m.back == (won and 100 + 100 * (100 - F.CUT_PCT) / 100 or 0) and G.Available() == fishBefore - 100 + m.back,
+        "the most books wins: a win pays the stake again less the cut, a loss costs the stake")
+    check(v.msg:GetText():find(("%d books to %d"):format(#g.books[1], #g.books[2]), 1, true) ~= nil and v.deal:IsEnabled() and not v.giveUp:IsEnabled()
+        and v.books[1][1]:IsShown() == (#g.books[1] > 0), "the page shows the score and the books")
+    check(v.log:GetText():find("asked for", 1, true) ~= nil, "and the last things that happened")
+    fishBefore = G.Available()
+end)
+clock = clock + 1                                          -- buttons ignore a second click inside a second
+check(clickText(member, "Deal"), "deal another")
+check(clickText(member, "Give up"), "Give up asks first")
+run(member, "go fish: are you sure", function()
+    local G = member.ns.Casino
+    check(G.FishMatch().phase == "play" and G.frame.status:GetText():find("Giving up loses your stake", 1, true) ~= nil, "the first click only warns")
+end)
+clock = clock + 1
+check(clickText(member, "Give up"), "give up for real")
+run(member, "go fish: walking away", function()
+    local G = member.ns.Casino
+    local m = G.FishMatch()
+    check(m.phase == "done" and m.gaveUp and m.back == 0 and G.Available() == fishBefore - 100, "giving up loses the stake")
+    check(G.FishStart(100) ~= nil and member.ns.Char().gofish.stake == 100, "a new game holds its stake")
+    G.FishLeftBehind()                                     -- what logging in does when a game was left unfinished
+    check(G.FishMatch() == nil and G.Available() == fishBefore - 200 and G.fishLeft == 100, "a game left by logging out is lost too")
+    G.Refresh()
+    check(G.frame.gofish.msg:GetText():find("left a game unfinished", 1, true) ~= nil, "and the page says so once")
+    -- With the moving pictures on, the Dealer takes its turns one at a time.
+    G.ANIMATE = true
+    local match = G.FishStart(100)
+    local g, guard = match.game, 0
+    while g.turn == 1 and not g.over and guard < 200 do
+        guard = guard + 1
+        G.FishAsk(g.hands[1][1].r)
+    end
+    G.Refresh()
+    check(g.turn == 2 and G.Moving() and G.frame.gofish.msg:GetText() == "The Dealer is thinking...", "the Dealer thinks before it asks")
+    local before = #g.log
+    G.Tick(0.5)
+    check(#g.log == before and g.turn == 2, "not at once")
+    G.Tick(1.2)
+    check(#g.log > before, "then it asks")
+    local spins = 0
+    while match.phase == "play" and spins < 6000 do
+        spins = spins + 1
+        if g.turn == 1 then G.FishAsk(g.hands[1][1].r); G.Refresh() else G.Tick(0.8) end
+    end
+    G.Tick(0.8)
+    check(match.phase == "done" and g.over and not G.Moving() and G.frame.gofish.deal:IsEnabled(), "and the game plays through to its end with the pictures moving")
+    G.ANIMATE = false
+    G.rng = math.random
+    G.frame:Hide()
+end)
+
 -- Baccarat: one click bets and deals, and the cards play themselves out.
 local bacBefore
 run(member, "baccarat: open", function()
