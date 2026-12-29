@@ -130,7 +130,15 @@ function M:SetEnabled(v)
 end
 function M:IsEnabled() return self._.enabled end
 function M:SetParent(parent) locked(self, "SetParent"); self._.parent = parent end
-function M:CreateTexture() return widget("Texture", self) end
+function M:CreateTexture(_, layer, _, sub)
+    -- The game refuses a draw layer it doesn't know and a sublevel outside -8 to 7, and the window stops building.
+    local LAYERS = { BACKGROUND = true, BORDER = true, ARTWORK = true, OVERLAY = true, HIGHLIGHT = true }
+    if layer ~= nil and not LAYERS[layer] then error("CreateTexture: unknown draw layer " .. tostring(layer), 2) end
+    if sub ~= nil and (type(sub) ~= "number" or sub < -8 or sub > 7 or sub ~= math.floor(sub)) then
+        error("CreateTexture: sublevel must be a whole number from -8 to 7, got " .. tostring(sub), 2)
+    end
+    return widget("Texture", self)
+end
 function M:CreateLine() return widget("Line", self) end
 function M:CreateFontString() return widget("FontString", self) end
 function M:HasFocus() return false end

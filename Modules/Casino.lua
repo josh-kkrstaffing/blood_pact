@@ -1950,7 +1950,8 @@ local function build()
     end
     gv.backs = {}
     for i = 1, 30 do
-        local c = gv:CreateTexture(nil, "ARTWORK", nil, math.min(i - 23, 7))       -- later backs overlap earlier ones
+        -- Later backs overlap earlier ones. A sublevel must stay between -8 and 7, or the game stops building the window.
+        local c = gv:CreateTexture(nil, "ARTWORK", nil, math.max(-8, math.min(7, i - 9)))
         c:SetTexture(G.ART .. "cards")
         c:SetTexCoord(G.CardCoords(nil))
         c:SetSize(28, 40)
