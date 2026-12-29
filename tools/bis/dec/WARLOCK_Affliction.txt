@@ -1,4 +1,4 @@
-AUTHOR=Zephan|UPDATED=2026-12-16
+AUTHOR=Zephan|UPDATED=2026-12-22
 Head|BiS|Tempestwing Circlet|Sylvestris Dusksong
 Head|BiS|Shawl of the Seventh Vision|Ancient of Decay
 Head|BiS|Crown of the Hollow Queen|Chillhowl
@@ -6,12 +6,15 @@ Head|Great (set)|Demonheart Skullcap|Onyxia (token)
 Head|Great, Pre-raid BiS|Spellweaver's Turban|General Drakkisath (Blackrock Spire)
 Head|Great|Master's Hat of Shadow Wrath|World drop
 Head|Good|Hood of Twisted Renewal|Ancient of Decay
+Head|Optional|Crimson Felt Hat|Magistrate Barthilas (Stratholme)
 Neck|BiS|King's Covenant|The Wild King
 Neck|Great|Shockseed Amulet|Sylvestris Dusksong
 Neck|Good|Orb of the Darkmoon|Darkmoon Faire, 1200 tickets
 Neck|Good, Pre-raid BiS|Dark Advisor's Pendant|Vectus (Scholomance)
 Neck|Good|Whisperchain Amulet|Kathris
 Neck|Good|Nacreous Shell Necklace|Cannon Master Willey (Stratholme)
+Neck|Optional|Emberfury Talisman|Pyroguard Emberseer (Blackrock Spire)
+Neck|Optional|Beads of Ogre Mojo|Quest: Falrin's Vendetta
 Shoulder|BiS|Deepburn Mantle|Barrow Deeps
 Shoulder|Great (set)|Demonheart Spaulders|Kathris (token) or Tailoring
 Shoulder|Good|Dreamless Sky Epaulets|Gharalis the Abyssal
@@ -19,6 +22,7 @@ Shoulder|Optional, Pre-raid Technical|Mantle of the Timbermaw|Tailoring
 Shoulder|Optional|Master's Mantle of Shadow Wrath|World drop
 Shoulder|Optional, Pre-raid Realistic|Felcloth Shoulders|Tailoring
 Back|BiS|Astral Veil|Vaelorian
+Back|Great|Drape of the Black March|Raid drop (unconfirmed)
 Back|Great|Fel Cape|Tailoring
 Back|Great|Sapphiron Drape|Onyxia
 Back|Great|Decayer's Drape|Ancient of Decay
@@ -30,26 +34,35 @@ Chest|Great|Robe of Withered Boughs|Ancient of Decay
 Chest|Great (set)|Demonheart Robes|The Wild King (token)
 Chest|Good, Pre-raid Realistic|Robe of Winter Night|Tailoring
 Chest|Good|Master's Vest of Shadow Wrath|World drop
+Chest|Optional (BiS vs Humanoids)|Vest of Unshackled Beasts|Elder Minderel
+Chest|Optional|Felcloth Robe|Tailoring
+Chest|Optional|Robes of Dark Summons|Impaan the Imprisoner (Blackmaw Hold)
 Wrist|BiS, Pre-raid Technical|Dryad's Wrist Bindings|Warsong Outriders / Silverwing Sentinels, Exalted
 Wrist|Great|Moonwake Bands|Bandalar
 Wrist|Great|Tearfall Bracers of Shadow Wrath|The Unforgiven (Stratholme)
 Wrist|Great|Bracers of the Unmade King|The Wild King
 Wrist|Great|High Councillor's Bracers of Shadow Wrath|World drop
+Wrist|Good (Tailors only)|Netherpearl Cuffs|Tailoring
+Wrist|Good|Shackles of Lost Sisters|Kathris
 Wrist|Good, Pre-raid Realistic|Sublime Wristguards|Guard Slip'kik (Dire Maul)
 Hands|BiS|Gloves of Distant Self|Barrow Deeps
 Hands|Great (set)|Demonheart Gloves|Raid token or Tailoring
 Hands|Great|Mirewoven Mitts|Old Gloomlurker
 Hands|Great, Pre-raid BiS|Felcloth Gloves|Tailoring
 Hands|Great|Gloves of Spell Mastery|Tailoring
+Hands|Good|Grips of Tortured Worlds|Raid drop (unconfirmed)
 Hands|Good|Master's Gloves of Shadow Wrath|World drop
 Waist|BiS, Pre-raid Technical|Belt of the Archmage|Tailoring
 Waist|Great|Master's Belt of Shadow Wrath|World drop
 Waist|Good|Defiler's Cloth Girdle=Highlander's Cloth Girdle|The Defilers / League of Arathor, Honored
+Waist|Good|Defiance Waistcord|Umbrinoth
 Waist|Optional, Pre-raid Realistic|Magician's Cord|Pix Xizzix, 100 Tarnished Undermine Real
-Waist|Optional|Webwoven Sash|Khalith the Dreadspinner
+Waist|Optional (BiS vs Beasts)|Webwoven Sash|Khalith the Dreadspinner
+Waist|Optional|Ban'thok Sash|Ok'thor the Breaker (Blackrock Depths)
 Legs|BiS|Leggings of Overwhelming Power|Well of Sorrow
 Legs|Great|Dreadspun Legwraps|Khalith the Dreadspinner
 Legs|Great|Wildweave Pants|Tracker Stillwind
+Legs|Great|Demonheart Leggings|Raid token or Tailoring
 Legs|Great|High Councillor's Pants of Shadow Wrath|World drop
 Legs|Good|Moonscribe Trousers|Vaelorian
 Legs|Good, Pre-raid BiS|Leggings of Torment|Lord Valthalak (Blackrock Spire)
@@ -57,22 +70,38 @@ Feet|BiS|Shriekstep Slippers|Kathris
 Feet|Great|Blackthorne Boots|Elder Minderel
 Feet|Great, Pre-raid Technical|Master's Boots of Shadow Wrath|World drop
 Feet|Great (set)|Demonheart Boots|Tracker Stillwind (token) or Tailoring
+Feet|Good|Footwraps of Serenity|Hyjal Summit, Elder Sendariel
 Feet|Good, Pre-raid Realistic|Omnicast Boots|Golem Lord Argelmach (Blackrock Depths)
 Feet|Good|Venomspew Footpads|Tailoring
+Feet|Good (Tailors only)|Black Sandals|Tailoring
+Feet|Good|Footwraps of the Fallen Watch|Vaelorian
+Feet|Good|Dragonrider Boots|Warchief Rend Blackhand (Blackrock Spire)
 Ring|BiS|Warden's Signet of Brilliance|The Watchers, Exalted
 Ring|BiS|Signet of Darkhallow|Barrow Deeps
 Ring|Great|Watcher's Signet of Brilliance|The Watchers, Revered
 Ring|Great (BiS vs Demons)|Band of the Bound Wyrm|Nythus the Dreambound
 Ring|Great|Emperor's Seal of Shadow Wrath|Emperor Dagran Thaurissan (Blackrock Depths)
-Ring|Good, Pre-raid BiS|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
-Ring|Good, Pre-raid BiS|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
 Ring|Good|Don Mauricio's Band of Domination|Darkmaster Gandling (Scholomance)
+Ring|Good|Ring of Violet Diamonds|Amethrax
+Ring|Good, Pre-raid BiS|Eye of Orgrimmar=Songstone of Ironforge|Quest: The Princess Saved? / The Princess's Surprise
+Ring|Good|Dragonslayer's Signet|Onyxia (quest: Head of Onyxia)
+Ring|Good|Rune Band of Wizardry|Lord Valthalak (Blackrock Spire)
+Ring|Good|Tracker's Signet of Brilliance|The Watchers, Honored
+Ring|Good|Maiden's Circle|Crimson Battle Mage (Stratholme)
+Ring|Good, Pre-raid BiS|Channeler's Ring|Pix Xizzix, 75 Tarnished Undermine Real
+Ring|Good|Don Julio's Band|Frostwolf Clan / Stormpike Guard, Exalted
+Ring|Optional|Initiate's Signet of Brilliance|The Watchers, Friendly
 Trinket|BiS, Pre-raid BiS|Weakness Analyzer|Pix Xizzix, 125 Tarnished Undermine Real
 Trinket|BiS, Pre-raid BiS|Royal Seal of Eldre'Thalas|Quest: Harnessing Shadows
 Trinket|Great|Eye of the Beast|Quest: For The Horde! / General Drakkisath's Demise
 Trinket|Great (BiS in Marsh and Swamp)|Briarwood Reed|Jed Runewatcher (Blackrock Spire)
 Trinket|Good (BiS vs Elves)|Prism of Duality|Anara Chillwind
-Trinket|Good|Frozen Heart of the Mountain|Enchanting
+Trinket|Good|Abyss Shard|Quest: Trolls of a Feather
+Trinket|Good (Enchanters only)|Frozen Heart of the Mountain|Enchanting
+Trinket|Optional (BiS vs Dragonkin)|Shard of the Scale|Onyxia
+Trinket|Optional (BiS vs Elementals)|Old Gloomlurker Eye|Old Gloomlurker
+Trinket|Optional (BiS vs Dragonkin)|Bark of the Scale|Onyxia
+Trinket|Situational (BiS in Forest and Grassland)|Jewel of the Guard Captain=Cleansed Vilebranch Icon|Quest: Job Opening: Guard Captain of Revantusk Village / Saving Sharpbeak
 Main hand|BiS|Eventide Blade|Anara Chillwind
 Main hand|Great|Sageblade|Blacksmithing
 Main hand|Great (BiS vs Elementals)|Astralthorn Dagger|Lady Starsong
@@ -88,9 +117,15 @@ Off hand|BiS|Ancient Cornerstone Grimoire|Onyxia
 Off hand|Great, Pre-raid BiS|Book of the Dead|Balnazzar (Stratholme)
 Off hand|Good|Tome of Shadow Force|Frostwolf Clan / Stormpike Guard, Exalted
 Off hand|Good|Therazane's Touch|Frostwolf Clan / Stormpike Guard, Exalted
+Off hand|Optional|High Councillor's Scepter of Shadow Wrath|World drop
 Off hand|Optional|Obsidian Bauble|Pusillin (Dire Maul)
+Off hand|Optional|Spirit of Aquementas|Quest: It's Dangerous to Go Alone
+Off hand|Optional|Tome of the Lost|General Drakkisath (Blackrock Spire)
 Wand|BiS|Wand of Forgotten Wails|Old Gloomlurker
 Wand|Great, Pre-raid BiS|Skul's Ghastly Touch|Skul (Stratholme)
 Wand|Great|Sorrow's Reflection|Well of Sorrow
 Wand|Great|Lunar Wand of Shadow Wrath|World drop
 Wand|Great|Bonecreeper Stylus|Darkmaster Gandling (Scholomance)
+Wand|Great|Ritssyn's Wand of Bad Mojo|Baron Rivendare (Stratholme)
+Wand|Good|Oblivion's Touch|Death Knight Darkreaver (Scholomance)
+Wand|Good|Lethtendris's Wand|Lethtendris (Dire Maul)
