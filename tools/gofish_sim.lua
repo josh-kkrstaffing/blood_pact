@@ -42,7 +42,7 @@ function P.memory(game) return F.Pick(game, 1, rng) end -- plays exactly as the 
 
 local kind, games = arg[1] or "memory", tonumber(arg[2]) or 20000
 local play = assert(P[kind], "player: random, most or memory")
-local won, turns, cards = 0, 0, 0
+local won, turns = 0, 0
 for _ = 1, games do
     local game = F.Deal(shuffled(), rng(2))
     local guard = 0
