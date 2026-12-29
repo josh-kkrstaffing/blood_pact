@@ -17,6 +17,24 @@ function U.Safe(text, maxLen)
 end
 
 ---------------------------------------------------------------------------
+-- A name as someone would type it on a plain keyboard: small letters, with
+-- the marks taken off ("Shadøw Pick" -> "shadow pick", "Épéee" -> "epeee").
+-- Used to find a member by typing; never to decide who sent a message.
+---------------------------------------------------------------------------
+local PLAIN = {}
+for plain, marked in pairs({
+    a = "àáâãäåāăąÀÁÂÃÄÅĀĂĄ", ae = "æÆ", c = "çćčÇĆČ", d = "ďđðĎĐÐ", e = "èéêëēĕėęěÈÉÊËĒĔĖĘĚ",
+    g = "ğĞ", i = "ìíîïīĭįıÌÍÎÏĪĬĮİ", l = "łĺľŁĹĽ", n = "ñńňÑŃŇ", o = "òóôõöøōŏőÒÓÔÕÖØŌŎŐ", oe = "œŒ",
+    r = "ŕřŔŘ", s = "śšşŚŠŞ", ss = "ß", t = "ťţŤŢ", th = "þÞ", u = "ùúûüūŭůűųÙÚÛÜŪŬŮŰŲ", y = "ýÿÝŸ", z = "źżžŹŻŽ",
+}) do
+    for ch in marked:gmatch("[\194-\244][\128-\191]*") do PLAIN[ch] = plain end
+end
+function U.Fold(text)
+    if text == nil then return "" end
+    return (tostring(text):gsub("[\194-\244][\128-\191]*", PLAIN):lower())
+end
+
+---------------------------------------------------------------------------
 -- 32-bit djb2 hash, arithmetic only (WoW's Lua 5.1 and test Lua 5.3 agree).
 ---------------------------------------------------------------------------
 function U.Hash(s)

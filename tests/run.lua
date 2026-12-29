@@ -2901,5 +2901,15 @@ test("builds: marks what is taken, names the next point, and flags points off th
     eq(done.next, nil)
 end)
 
+test("names: Fold gives a name as typed on a plain keyboard", function()
+    local U = ns.U
+    eq(U.Fold("Shadøw Pick"), "shadow pick")
+    eq(U.Fold("Grosse Épéee"), "grosse epeee")
+    eq(U.Fold("Irøn Fur"), "iron fur")
+    eq(U.Fold("Danye Wes"), "danye wes")
+    eq(U.Fold("Ærøß"), "aeross")
+    eq(U.Fold(nil), "")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

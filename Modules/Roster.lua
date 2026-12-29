@@ -281,7 +281,7 @@ function R.Rows(st)
         local known = st and st.members[guid]
         local main = st and st.alts[guid]
         local nm = m.name or "?"
-        if (filter == "" or nm:lower():find(filter, 1, true)) and (m.online or not onlineOnly)
+        if (filter == "" or U.Fold(nm):find(filter, 1, true)) and (m.online or not onlineOnly)
             and (classFilter == nil or (m.class or "UNKNOWN") == classFilter) then
             local level = "unknown"
             if st then level = ns.Officer.Level(ns.Officer.ActiveDays(st, ns.roster.byGUID, guid, ns.Now()), st.settings) end
@@ -415,7 +415,7 @@ ns.UI.AddTab("roster", "Roster", "view", function(p)
     p.search = W.Edit(p, 120, 30)
     p.search:SetPoint("TOPLEFT", 448, -1)
     p.search:SetScript("OnTextChanged", function(self)
-        filter = (self:GetText() or ""):lower()
+        filter = U.Fold(self:GetText() or "")   -- "shadow" finds "Shadøw"
         if view == "members" then ns.UI.Refresh() end
     end)
     p.count = W.Text(p, "", "GameFontDisableSmall")
@@ -483,6 +483,13 @@ ns.UI.AddTab("roster", "Roster", "view", function(p)
         ns.UI.Say(line or why or "That didn't work.")
     end, "accent")
     p.invite:SetPoint("RIGHT", p.pvpHow, "LEFT", -8, 0)
+    -- The ADMIN gives chips from here: it opens Settings with the member filled in.
+    p.chips = W.Button(p, "Give chips", 100, 20, function()
+        local m = selected and ns.roster.byGUID[selected]
+        if not m then ns.UI.Say("Pick a member from the list first."); return end
+        if not ns.UI.GiveChipsTo(m.name) then ns.UI.Say("Only the ADMIN can assign chips.") end
+    end)
+    p.chips:SetPoint("RIGHT", p.invite, "LEFT", -8, 0)
     p.list.key = "guid"
 
     -- Detail of the selected member
@@ -696,6 +703,7 @@ end, function(p)
     local sel
     for _, r in ipairs(rows) do if r.guid == selected then sel = r end end
     p.list.selected = sel
+    p.chips:SetShown(ns.RBAC.ICan("devtools"))
     p.unlink:SetEnabled(sel ~= nil and sel.main ~= nil)
     p.link:SetEnabled(sel ~= nil and sel.main == nil)
     p.detailBtn:SetShown(sel ~= nil)

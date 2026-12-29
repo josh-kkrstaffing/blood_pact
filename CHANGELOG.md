@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.19.1
+
+Giving chips to members whose names have special letters.
+
+- Settings, Casino chips: type a name on a plain keyboard and it finds the member. "shadow pick" finds Shadøw Pick, and part of a name is enough when only one member matches
+- As you type, the members that match show as buttons under the box. Press one to fill in the name as it is spelled
+- When several members match and you haven't picked one, no chips are given and the message lists who matched
+- Roster: the ADMIN has a Give chips button next to Invite to group. Pick a member, press it, and Settings opens with that member filled in
+- Roster search ignores special letters the same way
+
 ## 2.19.0
 
 A first version of Builds, to try out.

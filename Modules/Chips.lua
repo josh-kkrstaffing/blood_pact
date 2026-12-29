@@ -289,8 +289,16 @@ function C.Grant(name, gold, silver, copper)
     if not RBAC.ICan("devtools") then return nil, "Only the ADMIN can assign chips." end
     name = tostring(name or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if name == "" then return nil, "Type the guild member's name." end
-    local guid = ns.GUIDForName(name)
-    if not (guid and ns.roster.byGUID[guid]) then return nil, "No guild member is named " .. U.Safe(name, 30) .. "." end
+    local guid, found = ns.GUIDForTyped(name)
+    if not guid then
+        if found and #found > 1 then
+            local names = {}
+            for i = 1, math.min(3, #found) do names[i] = U.Safe(found[i].name, 30) end
+            return nil, ("%d guild members match %s: %s%s. Pick one or type more of the name."):format(#found, U.Safe(name, 30),
+                table.concat(names, ", "), #found > 3 and " and others" or "")
+        end
+        return nil, "No guild member is named " .. U.Safe(name, 30) .. "."
+    end
     local amount, why = C.Amount(gold, silver, copper)
     if not amount then return nil, (why == "Type how much to donate.") and "Type how many chips to give." or why end
     local e, err = ns.Log.New("CHIP_GRANT", { to = guid, amt = amount })
